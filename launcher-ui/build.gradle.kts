@@ -17,3 +17,10 @@ compose.desktop {
         mainClass = "launcher.ui.MainKt"
     }
 }
+
+// 无头 UI 流程测试（与界面按钮调用相同的 LauncherModel API）
+tasks.register<JavaExec>("uiFlowTest") {
+    mainClass.set("launcher.ui.UiFlowTestKt")
+    classpath = sourceSets["main"].runtimeClasspath
+    args = (project.findProperty("uiFlowArgs") as String? ?: "1.21.11").split(" ")
+}

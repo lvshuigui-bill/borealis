@@ -179,6 +179,7 @@ class GameFilesInstaller(
 /** 数据目录布局的统一入口（core.LauncherPaths 的具体化） */
 object LauncherLayout {
     fun versionDir(dataDir: Path, id: String): Path = dataDir.resolve("versions").resolve(sanitize(id))
+    fun versionJar(dataDir: Path, id: String): Path = versionDir(dataDir, id).resolve("$id.jar")
     fun librariesDir(dataDir: Path): Path = dataDir.resolve("libraries")
     fun assetsDir(dataDir: Path): Path = dataDir.resolve("assets")
 

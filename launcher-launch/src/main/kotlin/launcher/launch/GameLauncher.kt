@@ -1,6 +1,7 @@
 package launcher.launch
 
 import java.nio.file.Files
+import java.util.concurrent.TimeUnit
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption
 import java.time.LocalDateTime
@@ -40,8 +41,18 @@ class GameLauncher(private val bufferSize: Int = 4000) {
 
     fun tail(n: Int = 200): List<String> = synchronized(lock) { buffer.takeLast(n).toList() }
 
+    /** 优雅停止：先 SIGTERM（游戏会走 "Stopping!" 正常退出路径），超时再 SIGKILL 兜底 */
     fun kill() {
-        current?.destroyForcibly()
+        val p = current ?: return
+        p.destroy()
+        Thread {
+            try {
+                if (!p.waitFor(8, TimeUnit.SECONDS)) {
+                    p.destroyForcibly()
+                }
+            } catch (_: InterruptedException) {
+            }
+        }.apply { isDaemon = true }.start()
     }
 
     /** 阻塞式运行（CLI 用）：拉起 → 读流 → 等待退出，返回退出码 */

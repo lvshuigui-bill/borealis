@@ -8,7 +8,7 @@ import androidx.compose.ui.window.rememberWindowState
 fun main() = application {
     Window(
         onCloseRequest = ::exitApplication,
-        state = rememberWindowState(width = 1120.dp, height = 740.dp),
+        state = rememberWindowState(width = 1280.dp, height = 800.dp),
         title = "Minecraft 启动器",
     ) {
         LauncherScreen()

@@ -5,6 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,11 +14,13 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -30,6 +34,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -105,6 +110,7 @@ private fun TypeBadge(type: String, modifier: Modifier = Modifier) {
 
 // ---------- 版本选择面板（搜索 + 类型筛选 + 列表） ----------
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun VersionPicker(
     versions: List<ManifestVersion>,
@@ -115,13 +121,23 @@ private fun VersionPicker(
     modifier: Modifier = Modifier,
 ) {
     var query by remember { mutableStateOf("") }
-    var typeFilter by remember { mutableStateOf<String?>(null) }
+    // 默认只看正式版 —— 快照版默认混排在列表顶部，用户很难找到想要的版本
+    var typeFilter by remember { mutableStateOf<String?>("release") }
 
     val filtered = remember(versions, query, typeFilter) {
         val q = query.trim().lowercase()
         versions.filter {
             (q.isEmpty() || it.id.lowercase().contains(q)) &&
                 (typeFilter == null || it.type == typeFilter)
+        }
+    }
+
+    // 选中项自动滚入视野
+    val listState = rememberLazyListState()
+    LaunchedEffect(filtered, selected) {
+        val idx = filtered.indexOfFirst { it.id == selected }
+        if (idx >= 0) {
+            listState.animateScrollToItem(idx)
         }
     }
 
@@ -155,7 +171,10 @@ private fun VersionPicker(
             ),
         )
 
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
             listOf(null, "release", "snapshot", "old_beta", "old_alpha").forEach { t ->
                 FilterChip(
                     selected = typeFilter == t,
@@ -184,6 +203,7 @@ private fun VersionPicker(
                 }
             } else {
                 LazyColumn(
+                    state = listState,
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                     contentPadding = PaddingValues(2.dp),
                 ) {
@@ -255,7 +275,7 @@ fun LauncherScreen(model: LauncherModel = remember { LauncherModel() }) {
                 ) {
                     // 左：版本选择
                     Card(
-                        modifier = Modifier.width(310.dp).fillMaxHeight(),
+                        modifier = Modifier.width(340.dp).fillMaxHeight(),
                         shape = RoundedCornerShape(16.dp),
                         colors = CardDefaults.cardColors(containerColor = CardBg),
                     ) {
@@ -290,7 +310,7 @@ fun LauncherScreen(model: LauncherModel = remember { LauncherModel() }) {
                                 }
                             }
                         }
-                        LogPanel(s.lines, modifier = Modifier.weight(1f))
+                        LogPanel(s.lines, modifier = Modifier.weight(1f).heightIn(min = 160.dp))
                     }
                 }
             }
@@ -417,29 +437,60 @@ private fun StatItem(label: String, value: String) {
 
 @Composable
 private fun ActionButtons(s: LauncherModel.State, onInstall: () -> Unit, onLaunch: () -> Unit) {
+    val downloading = s.busy != null && s.progress != null
+    val launching = s.busy != null && s.lines.isNotEmpty()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Button(
+            FilledTonalButton(
                 onClick = onInstall,
                 enabled = s.info != null && s.busy == null,
                 shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = CardBg, contentColor = Color(0xFFE6E9EF)),
-                modifier = Modifier.height(44.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF232B36),
+                    contentColor = Color(0xFFDDE4EE),
+                    disabledContainerColor = Color(0xFF1B212B),
+                    disabledContentColor = Color(0xFF5A6472),
+                ),
+                modifier = Modifier.height(46.dp),
             ) {
-                Text("下载游戏文件", fontWeight = FontWeight.SemiBold)
+                if (downloading) {
+                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                    Spacer(Modifier.width(8.dp))
+                    Text("下载中 …", fontWeight = FontWeight.SemiBold)
+                } else {
+                    Text(
+                        if (s.installed) "重新校验文件" else "下载游戏文件",
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
             }
             Button(
                 onClick = onLaunch,
                 enabled = s.installed && s.javaInstall != null && s.busy == null,
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Green, contentColor = Color(0xFF0C2410)),
-                modifier = Modifier.height(44.dp),
+                modifier = Modifier.height(46.dp),
             ) {
-                Text("▶ 启动游戏", fontWeight = FontWeight.Bold)
+                if (launching) {
+                    CircularProgressIndicator(
+                        Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                        color = Color(0xFF0C2410),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text("游戏运行中 …", fontWeight = FontWeight.Bold)
+                } else {
+                    Text("▶ 启动游戏", fontWeight = FontWeight.Bold)
+                }
             }
-            s.status?.let {
-                Text(it, color = TextDim, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
+            Text(
+                s.status.orEmpty(),
+                color = TextDim,
+                fontSize = 12.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
         }
 
         s.progress?.let { p ->

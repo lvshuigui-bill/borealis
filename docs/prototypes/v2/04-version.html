@@ -1,71 +1,73 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><title>原型v2 · 版本与加载器</title>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>原型v3 · 版本与加载器</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
-body{width:1320px;background:#0A0D11;color:#E8EDF4;font-family:"Noto Sans CJK SC",sans-serif;padding:20px;}
+body{width:1320px;background:#07090D;color:#E9EDF5;font-family:"Noto Sans CJK SC",sans-serif;padding:20px;}
 .caption{font-size:14px;margin:0 0 10px 2px;color:#C7CFDA;height:22px;}
-.caption b{color:#55C157;}.caption span{color:#6B7686;font-size:12px;}
-.mock{width:1280px;height:760px;background:#0F1216;border:1px solid #2E3947;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;position:relative;}
-.topbar{height:40px;flex:0 0 40px;display:flex;align-items:center;gap:10px;padding:0 14px;background:#12161C;border-bottom:1px solid #232B36;}
-.mc-logo{width:24px;height:24px;border-radius:6px;background:linear-gradient(135deg,#55C157,#3E9E41);color:#0B2B0D;font-weight:800;font-size:10px;display:flex;align-items:center;justify-content:center;}
-.app-name{font-size:13.5px;font-weight:700;}
+.caption b{color:#9DB1FF;}.caption span{color:#66738A;font-size:12px;}
+.mock{width:1280px;height:760px;background:#0D1119;border:1px solid rgba(255,255,255,.08);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:0 24px 70px rgba(0,0,0,.55);}
+.topbar{height:40px;flex:0 0 40px;display:flex;align-items:center;gap:10px;padding:0 14px;background:#10151F;border-bottom:1px solid rgba(255,255,255,.05);}
+.mc-logo{width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,#93ACFF,#5E7BF5);color:#0A1030;font-weight:800;font-size:10px;display:flex;align-items:center;justify-content:center;}
+.app-name{font-size:13.5px;font-weight:700;letter-spacing:.3px;}
 .sp{flex:1;}
-.acct{display:flex;align-items:center;gap:7px;background:#1A2029;border:1px solid #2E3947;border-radius:999px;padding:4px 11px 4px 5px;font-size:12px;}
-.avatar{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#8BC34A,#4E8D3A);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#12300F;}
-.abadge{font-size:10px;background:#232B36;color:#9AA4B2;padding:1px 6px;border-radius:4px;}
-.icon-btn{width:28px;height:28px;border-radius:7px;border:1px solid #2E3947;background:#1A2029;color:#9AA4B2;display:flex;align-items:center;justify-content:center;font-size:13px;}
-.wbtn{width:30px;height:26px;display:flex;align-items:center;justify-content:center;color:#6B7686;font-size:12px;border-radius:6px;}
+.acct{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.05);border-radius:999px;padding:4px 11px 4px 5px;font-size:12px;}
+.avatar{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#6FA8DC,#3B6EA5);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#EAF3FC;}
+.abadge{font-size:10px;background:rgba(255,255,255,.07);color:#9AA6B8;padding:1px 6px;border-radius:5px;}
+.icon-btn{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.05);color:#9AA6B8;display:flex;align-items:center;justify-content:center;font-size:13px;}
+.wbtn{width:30px;height:26px;display:flex;align-items:center;justify-content:center;color:#66738A;font-size:12px;border-radius:7px;}
 .mock-body{flex:1;display:flex;min-height:0;}
-.nav{width:200px;flex:0 0 200px;background:#12161C;border-right:1px solid #232B36;padding:14px 10px;display:flex;flex-direction:column;gap:4px;}
-.nav-group{font-size:10.5px;color:#5A6472;padding:8px 10px 4px;letter-spacing:1px;}
-.nav-item{display:flex;align-items:center;gap:10px;height:38px;padding:0 10px;border-radius:9px;font-size:13px;color:#C7CFDA;}
-.nav-item .ic{width:18px;text-align:center;opacity:.85;}
-.nav-item.sel{background:rgba(85,193,87,.13);color:#55C157;font-weight:600;}
-.nav-foot{margin-top:auto;padding:10px;font-size:11px;color:#5A6472;display:flex;align-items:center;gap:6px;}
-.content{flex:1;min-width:0;background:#0F1216;display:flex;flex-direction:column;}
-.pill{background:rgba(85,193,87,.14);color:#55C157;border:1px solid rgba(85,193,87,.4);font-size:10.5px;padding:2px 8px;border-radius:999px;white-space:nowrap;}
-.pill.gray{background:#232B36;color:#9AA4B2;border-color:#2E3947;}
-.pill.blue{background:rgba(91,155,213,.15);color:#5B9BD5;border-color:rgba(91,155,213,.4);}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;font-weight:700;font-size:13px;height:40px;}
-.btn.pri{background:linear-gradient(135deg,#5ECF60,#46B24A);color:#07230B;}
-.iicon{border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;color:rgba(255,255,255,.92);text-shadow:0 1px 2px rgba(0,0,0,.4);}
-.d-top{height:64px;flex:0 0 64px;display:flex;align-items:center;gap:12px;padding:0 16px;background:#12161C;border-bottom:1px solid #232B36;}
+.nav{width:200px;flex:0 0 200px;background:#0F131C;padding:16px 10px;display:flex;flex-direction:column;gap:5px;}
+.nav-group{font-size:10.5px;color:#4E5B72;padding:10px 12px 3px;letter-spacing:2px;}
+.nav-item{display:flex;align-items:center;gap:11px;height:40px;padding:0 12px;border-radius:11px;font-size:13px;color:#AAB6C9;}
+.nav-item .ic{width:18px;text-align:center;opacity:.8;}
+.nav-item.sel{background:rgba(124,155,255,.14);color:#B9C8FF;font-weight:600;}
+.nav-foot{margin-top:auto;padding:12px;font-size:11px;color:#4E5B72;display:flex;align-items:center;gap:7px;}
+.content{flex:1;min-width:0;background:#0D1119;display:flex;flex-direction:column;}
+.pill{background:rgba(124,155,255,.14);color:#9DB1FF;font-size:11px;padding:3px 10px;border-radius:999px;white-space:nowrap;font-weight:600;}
+.pill.gray{background:rgba(255,255,255,.06);color:#9AA6B8;font-weight:500;}
+.pill.steel{background:rgba(111,168,220,.16);color:#8FC3EC;font-weight:600;}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;font-weight:700;font-size:13px;height:40px;}
+.btn.pri{background:linear-gradient(135deg,#8FA6FF,#5E7BF5);color:#081022;box-shadow:0 8px 24px rgba(94,123,245,.35);}
+.iicon{border-radius:11px;display:flex;align-items:center;justify-content:center;font-weight:800;color:rgba(255,255,255,.94);text-shadow:0 1px 3px rgba(0,0,0,.45);}
+.d-top{height:64px;flex:0 0 64px;display:flex;align-items:center;gap:12px;padding:0 18px;background:#10151F;border-bottom:1px solid rgba(255,255,255,.04);}
 .d-rest{flex:1;display:flex;min-height:0;}
-.subnav{width:180px;flex:0 0 180px;border-right:1px solid #232B36;padding:14px 8px;display:flex;flex-direction:column;gap:3px;background:#0E1116;}
-.sub-item{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:8px;font-size:12.5px;color:#9AA4B2;border-left:3px solid transparent;}
-.sub-item .bdg{margin-left:auto;font-size:10.5px;color:#5A6472;}
-.sub-item.sel{background:rgba(85,193,87,.12);color:#55C157;font-weight:600;border-left-color:#55C157;}
-.main{flex:1;display:flex;flex-direction:column;min-width:0;padding:16px;gap:14px;}
-.loaders{display:flex;gap:12px;align-items:flex-start;}
-.ltile{width:96px;height:104px;background:#1A2029;border:1.5px solid #2E3947;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;}
-.ltile.sel{border-color:#55C157;background:rgba(85,193,87,.07);}
+.subnav{width:180px;flex:0 0 180px;padding:16px 10px;display:flex;flex-direction:column;gap:5px;background:#0E121A;}
+.sub-item{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:10px;font-size:12.5px;color:#8B98AE;}
+.sub-item .bdg{margin-left:auto;font-size:10.5px;color:#4E5B72;}
+.sub-item.sel{background:rgba(124,155,255,.14);color:#B9C8FF;font-weight:600;}
+.sub-item.sel .bdg{color:#9DB1FF;}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;padding:18px;gap:16px;}
+.loaders{display:flex;gap:14px;align-items:flex-start;}
+.ltile{width:100px;height:106px;background:#151B26;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.2);}
+.ltile.sel{background:rgba(124,155,255,.12);box-shadow:inset 0 0 0 1.5px rgba(124,155,255,.5),0 6px 20px rgba(94,123,245,.18);}
 .ltile .nm{font-size:11.5px;font-weight:700;}
-.ltile .st{font-size:10px;color:#5A6472;}
-.ltile.sel .st{color:#55C157;}
-.ver-area{flex:1;display:flex;gap:14px;min-height:0;}
-.track{width:150px;flex:0 0 150px;display:flex;flex-direction:column;gap:6px;}
-.t-item{height:36px;display:flex;align-items:center;padding:0 14px;border-radius:9px;font-size:12.5px;color:#9AA4B2;background:#141920;border:1px solid transparent;}
-.t-item .n{margin-left:auto;font-size:10.5px;color:#5A6472;}
-.t-item.sel{background:rgba(85,193,87,.12);border-color:rgba(85,193,87,.4);color:#55C157;font-weight:600;}
-.t-item.sel .n{color:#55C157;}
-.search{height:34px;background:#0F1319;border:1px solid #2E3947;border-radius:9px;display:flex;align-items:center;gap:8px;padding:0 12px;color:#6B7686;font-size:12.5px;margin-top:6px;}
-.v-list{flex:1;background:#141920;border:1px solid #2E3947;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;}
-.v-head{display:grid;grid-template-columns:1fr 110px 90px 90px 110px;gap:10px;padding:9px 16px;font-size:11px;color:#5A6472;border-bottom:1px solid #1B222C;}
-.v-row{display:grid;grid-template-columns:1fr 110px 90px 90px 110px;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid #161C24;font-size:12.5px;}
-.v-row.cur{background:rgba(85,193,87,.09);}
-.v-row .vid{font-weight:700;font-size:13px;}
-.v-row.cur .vid{color:#55C157;}
-.v-row .dim{color:#6B7686;font-size:11.5px;}
-.dl-chip{font-size:11px;padding:3.5px 12px;border-radius:999px;border:1px solid #2E3947;color:#DDE4EE;background:#232B36;justify-self:start;}
-.note{margin-top:12px;font-size:12px;color:#6B7686;line-height:1.75;}
+.ltile .st{font-size:10px;color:#5E6B82;}
+.ltile.sel .st{color:#9DB1FF;}
+.ver-area{flex:1;display:flex;gap:16px;min-height:0;}
+.track{width:150px;flex:0 0 150px;display:flex;flex-direction:column;gap:7px;}
+.t-item{height:38px;display:flex;align-items:center;padding:0 15px;border-radius:11px;font-size:12.5px;color:#8B98AE;background:rgba(255,255,255,.04);}
+.t-item .n{margin-left:auto;font-size:10.5px;color:#4E5B72;}
+.t-item.sel{background:rgba(124,155,255,.15);color:#B9C8FF;font-weight:600;}
+.t-item.sel .n{color:#9DB1FF;}
+.search{height:34px;background:rgba(7,10,16,.55);border-radius:11px;display:flex;align-items:center;gap:8px;padding:0 13px;color:#5E6B82;font-size:12.5px;margin-top:8px;}
+.v-list{flex:1;background:#131926;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;padding:6px 0;}
+.v-head{display:grid;grid-template-columns:1fr 110px 90px 90px 120px;gap:10px;padding:9px 20px;font-size:11px;color:#4E5B72;letter-spacing:.5px;}
+.v-row{display:grid;grid-template-columns:1fr 110px 90px 90px 120px;gap:10px;align-items:center;padding:11px 20px;font-size:12.5px;border-radius:12px;margin:1px 6px;}
+.v-row:hover{background:rgba(255,255,255,.03);}
+.v-row.cur{background:rgba(124,155,255,.12);}
+.v-row .vid{font-weight:700;font-size:13px;letter-spacing:.3px;}
+.v-row.cur .vid{color:#B9C8FF;}
+.v-row .dim{color:#66738A;font-size:11.5px;}
+.dl-chip{font-size:11px;padding:4.5px 13px;border-radius:999px;color:#C9D3E2;background:rgba(255,255,255,.07);justify-self:start;font-weight:500;}
+.note{margin-top:12px;font-size:12px;color:#66738A;line-height:1.75;}
 .note li{margin-left:18px;}
 </style></head><body>
-<div class="caption"><b>④ 实例详情 · 版本与加载器</b> <span>—— 加载器互斥单选 + 版本四轨道（官方四类全暴露，不藏进设置）</span></div>
+<div class="caption"><b>④ 实例详情 · 版本与加载器</b> <span>—— 加载器磁贴选中态用内嵌光环，版本列表圆角块间留白</span></div>
 <div class="mock">
   <div class="topbar">
     <div class="mc-logo">MC</div><div class="app-name">Minecraft 启动器</div>
     <div class="sp"></div>
-    <div class="acct"><div class="avatar">S</div>Steve<span class="abadge">微软</span><span style="color:#5A6472;font-size:10px;">▾</span></div>
+    <div class="acct"><div class="avatar">S</div>Steve<span class="abadge">微软</span><span style="color:#4E5B72;font-size:10px;">▾</span></div>
     <div class="icon-btn">⚙</div><div class="icon-btn">?</div>
     <div class="wbtn">—</div><div class="wbtn">□</div><div class="wbtn">✕</div>
   </div>
@@ -85,8 +87,8 @@ body{width:1320px;background:#0A0D11;color:#E8EDF4;font-family:"Noto Sans CJK SC
       <div class="d-top">
         <div class="icon-btn">←</div>
         <div class="iicon" style="width:40px;height:40px;font-size:16px;background:linear-gradient(135deg,#7CB342,#33691E);">生</div>
-        <span style="font-size:15px;font-weight:700;">生存主实例 <span style="color:#5A6472;font-size:11px;">✎</span></span>
-        <span class="pill">1.21.11</span><span class="pill blue">Fabric</span>
+        <span style="font-size:15px;font-weight:700;letter-spacing:.3px;">生存主实例 <span style="color:#4E5B72;font-size:11px;">✎</span></span>
+        <span class="pill">1.21.11</span><span class="pill steel">Fabric</span>
         <div class="sp"></div>
         <div class="btn pri" style="width:150px;height:44px;">▶ 启动游戏</div>
         <div class="icon-btn">▣</div>
@@ -95,21 +97,21 @@ body{width:1320px;background:#0A0D11;color:#E8EDF4;font-family:"Noto Sans CJK SC
         <div class="subnav">
           <div class="sub-item">模组管理<span class="bdg">6</span></div>
           <div class="sub-item sel">版本与加载器</div>
-          <div class="sub-item">游戏文件<span class="bdg">✓</span></div>
+          <div class="sub-item">游戏文件<span class="bdg" style="color:#45D6A4;">✓</span></div>
           <div class="sub-item">游戏设置</div>
           <div class="sub-item">联机</div>
           <div class="sub-item">备注</div>
         </div>
         <div class="main">
           <div>
-            <div style="font-size:12px;color:#6B7686;margin-bottom:8px;">加载器 <span style="font-size:10.5px;color:#3E4856;">（一个实例一种，互斥单选）</span></div>
+            <div style="font-size:12px;color:#5E6B82;margin-bottom:10px;letter-spacing:.5px;">加载器 <span style="font-size:10.5px;color:#3E4A5F;">（一个实例一种，互斥单选）</span></div>
             <div class="loaders">
               <div class="ltile sel"><span class="iicon" style="width:40px;height:40px;font-size:14px;background:linear-gradient(135deg,#43A047,#1B5E20);">Fa</span><span class="nm">Fabric</span><span class="st">✓ 已装 0.17.2</span></div>
               <div class="ltile"><span class="iicon" style="width:40px;height:40px;font-size:14px;background:linear-gradient(135deg,#EF5350,#7F1D1D);">Fo</span><span class="nm">Forge</span><span class="st">可用</span></div>
               <div class="ltile"><span class="iicon" style="width:40px;height:40px;font-size:13px;background:linear-gradient(135deg,#66BB6A,#2E7D32);">Nf</span><span class="nm">NeoForge</span><span class="st">可用</span></div>
-              <div class="ltile"><span class="iicon" style="width:40px;height:40px;font-size:12px;background:linear-gradient(135deg,#FFB74D,#BF6900);">OF</span><span class="nm">OptiFine</span><span class="st">此版本不可用</span></div>
+              <div class="ltile"><span class="iicon" style="width:40px;height:40px;font-size:12px;background:linear-gradient(135deg,#FFB74D,#BF6900);">OF</span><span class="nm">OptiFine</span><span class="st">此版本未发布</span></div>
             </div>
-            <div style="margin-top:8px;font-size:11px;color:#5A6472;">Fabric 加载器版本：0.17.2 ▾ <span style="color:#3E4856;">· 默认附带 Fabric API（可取消）</span> · 安装光影建议改用 Iris（见模组页）</div>
+            <div style="margin-top:10px;font-size:11px;color:#5E6B82;">Fabric 加载器版本：0.17.2 ▾ <span style="color:#3E4A5F;">· 默认附带 Fabric API（可取消） · 安装光影建议改用 Iris（见模组页）</span></div>
           </div>
           <div class="ver-area">
             <div class="track">
@@ -121,13 +123,13 @@ body{width:1320px;background:#0A0D11;color:#E8EDF4;font-family:"Noto Sans CJK SC
             </div>
             <div class="v-list">
               <div class="v-head"><span>版本</span><span>发布日期</span><span>客户端</span><span>所需 Java</span><span>状态</span></div>
-              <div class="v-row cur"><span class="vid">1.21.11</span><span class="dim">2025-12-09</span><span class="dim">29.7 MB</span><span class="pill gray">Java 21</span><span class="pill">✓ 当前版本</span></div>
+              <div class="v-row cur"><span class="vid">1.21.11</span><span class="dim">2025-12-09</span><span class="dim">29.7 MB</span><span class="pill gray">Java 21</span><span class="pill" style="background:rgba(69,214,164,.13);color:#45D6A4;">✓ 当前版本</span></div>
               <div class="v-row"><span class="vid">1.21.10</span><span class="dim">2025-10-07</span><span class="dim">29.2 MB</span><span class="pill gray">Java 21</span><span class="dl-chip">下载并切换</span></div>
               <div class="v-row"><span class="vid">1.21.9</span><span class="dim">2025-09-30</span><span class="dim">29.1 MB</span><span class="pill gray">Java 21</span><span class="dl-chip">下载并切换</span></div>
               <div class="v-row"><span class="vid">1.21.4</span><span class="dim">2025-05-28</span><span class="dim">29.0 MB</span><span class="pill gray">Java 21</span><span class="dl-chip">下载并切换</span></div>
               <div class="v-row"><span class="vid">1.20.4</span><span class="dim">2024-12-03</span><span class="dim">54.0 MB</span><span class="pill gray">Java 17</span><span class="dl-chip">下载并切换</span></div>
-              <div class="v-row"><span class="vid">1.19.2</span><span class="dim">2022-08-05</span><span class="dim">49.0 MB</span><span class="pill gray">Java 17</span><span class="pill">✓ 已安装</span></div>
-              <div class="v-row"><span class="vid">1.8.9</span><span class="dim">2015-09-16</span><span class="dim">7.6 MB</span><span class="pill gray">Java 8</span><span class="pill">✓ 已安装</span></div>
+              <div class="v-row"><span class="vid">1.19.2</span><span class="dim">2022-08-05</span><span class="dim">49.0 MB</span><span class="pill gray">Java 17</span><span class="pill" style="background:rgba(69,214,164,.13);color:#45D6A4;">✓ 已安装</span></div>
+              <div class="v-row"><span class="vid">1.8.9</span><span class="dim">2015-09-16</span><span class="dim">7.6 MB</span><span class="pill gray">Java 8</span><span class="pill" style="background:rgba(69,214,164,.13);color:#45D6A4;">✓ 已安装</span></div>
             </div>
           </div>
         </div>
@@ -136,9 +138,8 @@ body{width:1320px;background:#0A0D11;color:#E8EDF4;font-family:"Noto Sans CJK SC
   </div>
 </div>
 <ul class="note">
-  <li>加载器四选项带<b>可用性判断</b>：按当前 MC 版本显示"可用 / 不可用"（1.21 线推 Fabric/Forge 新版，1.20.1+ 推 NeoForge，老版本 Forge/OptiFine）；切换加载器 = 下载对应 loader 并改实例配置，模组兼容性会给出提示</li>
-  <li>版本列表四类轨道全暴露（官方 Launcher 把老版本藏进设置开关是公认痛点）；搜索框支持子串（"1.8" 会命中 1.21.8，属正常子串匹配）</li>
-  <li>"下载并切换"= 游戏文件进实例目录 + 更新实例版本指针，复用全局下载托盘与 SHA-1 校验流水线</li>
-  <li>所需 Java 徽章与设置→Java 联动：点徽章可"下载 Java 17 并启动"（一键补装，Prism/HMCL 模式）</li>
+  <li>加载器磁贴：选中 = 靛蓝内嵌光环 + 微光底，无描边；可用性状态（已装/可用/此版本未发布）直接写在磁贴上</li>
+  <li>版本列表整块是一个圆角容器，行与行之间留白 + hover，不再逐行画线</li>
+  <li>"✓ 当前版本 / 已安装" 用薄荷绿（成功语义），"下载并切换" 用中性胶囊（动作）</li>
 </ul>
 </body></html>

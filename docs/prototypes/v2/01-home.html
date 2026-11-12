@@ -1,50 +1,50 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><title>原型v2 · 首页</title>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>原型v3 · 首页</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
-body{width:1320px;background:#0A0D11;color:#E8EDF4;font-family:"Noto Sans CJK SC",sans-serif;padding:20px;}
+body{width:1320px;background:#07090D;color:#E9EDF5;font-family:"Noto Sans CJK SC",sans-serif;padding:20px;}
 .caption{font-size:14px;margin:0 0 10px 2px;color:#C7CFDA;height:22px;}
-.caption b{color:#55C157;}.caption span{color:#6B7686;font-size:12px;}
-.mock{width:1280px;height:760px;background:#0F1216;border:1px solid #2E3947;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;position:relative;}
-.topbar{height:40px;flex:0 0 40px;display:flex;align-items:center;gap:10px;padding:0 14px;background:#12161C;border-bottom:1px solid #232B36;}
-.mc-logo{width:24px;height:24px;border-radius:6px;background:linear-gradient(135deg,#55C157,#3E9E41);color:#0B2B0D;font-weight:800;font-size:10px;display:flex;align-items:center;justify-content:center;}
-.app-name{font-size:13.5px;font-weight:700;}
+.caption b{color:#9DB1FF;}.caption span{color:#66738A;font-size:12px;}
+.mock{width:1280px;height:760px;background:#0D1119;border:1px solid rgba(255,255,255,.08);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:0 24px 70px rgba(0,0,0,.55);}
+.topbar{height:40px;flex:0 0 40px;display:flex;align-items:center;gap:10px;padding:0 14px;background:#10151F;border-bottom:1px solid rgba(255,255,255,.05);}
+.mc-logo{width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,#93ACFF,#5E7BF5);color:#0A1030;font-weight:800;font-size:10px;display:flex;align-items:center;justify-content:center;}
+.app-name{font-size:13.5px;font-weight:700;letter-spacing:.3px;}
 .sp{flex:1;}
-.acct{display:flex;align-items:center;gap:7px;background:#1A2029;border:1px solid #2E3947;border-radius:999px;padding:4px 11px 4px 5px;font-size:12px;}
-.avatar{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#8BC34A,#4E8D3A);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#12300F;}
-.abadge{font-size:10px;background:#232B36;color:#9AA4B2;padding:1px 6px;border-radius:4px;}
-.icon-btn{width:28px;height:28px;border-radius:7px;border:1px solid #2E3947;background:#1A2029;color:#9AA4B2;display:flex;align-items:center;justify-content:center;font-size:13px;}
-.wbtn{width:30px;height:26px;display:flex;align-items:center;justify-content:center;color:#6B7686;font-size:12px;border-radius:6px;}
+.acct{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.05);border-radius:999px;padding:4px 11px 4px 5px;font-size:12px;}
+.avatar{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#6FA8DC,#3B6EA5);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#EAF3FC;}
+.abadge{font-size:10px;background:rgba(255,255,255,.07);color:#9AA6B8;padding:1px 6px;border-radius:5px;}
+.icon-btn{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.05);color:#9AA6B8;display:flex;align-items:center;justify-content:center;font-size:13px;}
+.wbtn{width:30px;height:26px;display:flex;align-items:center;justify-content:center;color:#66738A;font-size:12px;border-radius:7px;}
 .mock-body{flex:1;display:flex;min-height:0;}
-.nav{width:200px;flex:0 0 200px;background:#12161C;border-right:1px solid #232B36;padding:14px 10px;display:flex;flex-direction:column;gap:4px;}
-.nav-group{font-size:10.5px;color:#5A6472;padding:8px 10px 4px;letter-spacing:1px;}
-.nav-item{display:flex;align-items:center;gap:10px;height:38px;padding:0 10px;border-radius:9px;font-size:13px;color:#C7CFDA;}
-.nav-item .ic{width:18px;text-align:center;opacity:.85;}
-.nav-item.sel{background:rgba(85,193,87,.13);color:#55C157;font-weight:600;}
-.nav-foot{margin-top:auto;padding:10px;font-size:11px;color:#5A6472;display:flex;align-items:center;gap:6px;}
-.nav-foot .dot{width:7px;height:7px;border-radius:50%;background:#E5A355;}
+.nav{width:200px;flex:0 0 200px;background:#0F131C;padding:16px 10px;display:flex;flex-direction:column;gap:5px;}
+.nav-group{font-size:10.5px;color:#4E5B72;padding:10px 12px 3px;letter-spacing:2px;}
+.nav-item{display:flex;align-items:center;gap:11px;height:40px;padding:0 12px;border-radius:11px;font-size:13px;color:#AAB6C9;}
+.nav-item .ic{width:18px;text-align:center;opacity:.8;}
+.nav-item.sel{background:rgba(124,155,255,.14);color:#B9C8FF;font-weight:600;box-shadow:0 4px 14px rgba(94,123,245,.12);}
+.nav-foot{margin-top:auto;padding:12px;font-size:11px;color:#4E5B72;display:flex;align-items:center;gap:7px;}
+.nav-foot .dot{width:7px;height:7px;border-radius:50%;background:#E8A857;}
 .content{flex:1;position:relative;min-width:0;background:
- radial-gradient(1000px 520px at 68% 18%,rgba(85,193,87,.10),transparent 62%),
- radial-gradient(700px 420px at 18% 92%,rgba(91,155,213,.07),transparent 60%),
- linear-gradient(180deg,#12161D 0%,#0D1015 100%);}
-.pill{background:rgba(85,193,87,.14);color:#55C157;border:1px solid rgba(85,193,87,.4);font-size:10.5px;padding:2px 8px;border-radius:999px;white-space:nowrap;}
-.pill.gray{background:#232B36;color:#9AA4B2;border-color:#2E3947;}
-.pill.blue{background:rgba(91,155,213,.15);color:#5B9BD5;border-color:rgba(91,155,213,.4);}
-.pill.orange{background:rgba(229,163,85,.15);color:#E5A355;border-color:rgba(229,163,85,.4);}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;font-weight:700;font-size:13px;height:40px;}
-.btn.pri{background:linear-gradient(135deg,#5ECF60,#46B24A);color:#07230B;}
-.btn.sec{background:#232B36;color:#DDE4EE;border:1px solid #2E3947;}
-.chip{font-size:11.5px;padding:4px 11px;border-radius:999px;border:1px solid #2E3947;color:#9AA4B2;background:#141920;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;}
-.iicon{border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;color:rgba(255,255,255,.92);text-shadow:0 1px 2px rgba(0,0,0,.4);}
-.note{margin-top:12px;font-size:12px;color:#6B7686;line-height:1.75;}
+ radial-gradient(1000px 540px at 68% 16%,rgba(94,123,245,.13),transparent 62%),
+ radial-gradient(720px 440px at 16% 94%,rgba(111,168,220,.09),transparent 60%),
+ linear-gradient(180deg,#10151F 0%,#0B0F16 100%);}
+.pill{background:rgba(124,155,255,.14);color:#9DB1FF;font-size:11px;padding:3px 10px;border-radius:999px;white-space:nowrap;font-weight:600;}
+.pill.gray{background:rgba(255,255,255,.06);color:#9AA6B8;font-weight:500;}
+.pill.steel{background:rgba(111,168,220,.16);color:#8FC3EC;font-weight:600;}
+.pill.orange{background:rgba(232,168,87,.15);color:#E8A857;font-weight:600;}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;font-weight:700;font-size:13px;height:40px;}
+.btn.pri{background:linear-gradient(135deg,#8FA6FF,#5E7BF5);color:#081022;box-shadow:0 8px 24px rgba(94,123,245,.35);}
+.btn.sec{background:rgba(255,255,255,.06);color:#C9D3E2;}
+.chip{font-size:11.5px;padding:5px 13px;border-radius:999px;color:#9AA6B8;background:rgba(255,255,255,.05);white-space:nowrap;display:inline-flex;align-items:center;gap:6px;font-weight:500;}
+.iicon{border-radius:11px;display:flex;align-items:center;justify-content:center;font-weight:800;color:rgba(255,255,255,.94);text-shadow:0 1px 3px rgba(0,0,0,.45);}
+.note{margin-top:12px;font-size:12px;color:#66738A;line-height:1.75;}
 .note li{margin-left:18px;}
 </style></head><body>
-<div class="caption"><b>① 首页 · 实例驾驶舱</b> <span>—— 打开即用：左上当前实例，右下常驻启动面板（所有页面不消失不换位）</span></div>
+<div class="caption"><b>① 首页 · 实例驾驶舱</b> <span>—— v3：靛蓝主题 + 软化卡片（无描边 / 大圆角 / 内嵌输入 / 柔影）</span></div>
 <div class="mock">
   <div class="topbar">
     <div class="mc-logo">MC</div><div class="app-name">Minecraft 启动器</div>
     <div class="sp"></div>
-    <div class="acct"><div class="avatar">S</div>Steve<span class="abadge">微软</span><span style="color:#5A6472;font-size:10px;">▾</span></div>
+    <div class="acct"><div class="avatar">S</div>Steve<span class="abadge">微软</span><span style="color:#4E5B72;font-size:10px;">▾</span></div>
     <div class="icon-btn">⚙</div><div class="icon-btn">?</div>
     <div class="wbtn">—</div><div class="wbtn">□</div><div class="wbtn">✕</div>
   </div>
@@ -61,47 +61,47 @@ body{width:1320px;background:#0A0D11;color:#E8EDF4;font-family:"Noto Sans CJK SC
       <div class="nav-foot"><span class="dot"></span>v0.1 · 有更新</div>
     </div>
     <div class="content">
-      <!-- 当前实例卡 -->
-      <div style="position:absolute;top:20px;left:20px;width:252px;background:rgba(20,25,32,.88);border:1px solid #2E3947;border-radius:12px;display:flex;align-items:center;gap:12px;padding:12px 14px;">
+      <!-- 当前实例卡（软化：无描边 + 柔影） -->
+      <div style="position:absolute;top:22px;left:22px;width:252px;background:rgba(21,27,38,.82);border-radius:16px;display:flex;align-items:center;gap:13px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3);backdrop-filter:blur(6px);">
         <div class="iicon" style="width:52px;height:52px;font-size:20px;background:linear-gradient(135deg,#7CB342,#33691E);">生</div>
         <div><div style="font-size:14px;font-weight:700;">生存主实例</div>
-        <div style="margin-top:7px;display:flex;gap:6px;"><span class="pill">1.21.11</span><span class="pill blue">Fabric</span></div></div>
+        <div style="margin-top:8px;display:flex;gap:6px;"><span class="pill">1.21.11</span><span class="pill steel">Fabric</span></div></div>
       </div>
-      <!-- 中部 hero 文本（壁纸上） -->
+      <!-- 中部 hero -->
       <div style="position:absolute;top:50%;left:47%;transform:translate(-50%,-58%);text-align:center;">
-        <div style="font-size:30px;font-weight:800;letter-spacing:10px;color:rgba(232,237,244,.10);">MINECRAFT</div>
-        <div style="margin-top:10px;font-size:12px;color:#5A6472;">壁纸 = 当前实例的游戏截图 · 设置→外观 可更换</div>
+        <div style="font-size:30px;font-weight:800;letter-spacing:12px;color:rgba(157,177,255,.10);">MINECRAFT</div>
+        <div style="margin-top:12px;font-size:12px;color:#4E5B72;">壁纸 = 当前实例的游戏截图 · 设置→外观 可更换</div>
       </div>
-      <!-- 中部信息条（只提示需要关注的） -->
-      <div style="position:absolute;bottom:20px;left:20px;width:430px;height:36px;background:rgba(20,25,32,.8);border:1px solid #232B36;border-radius:10px;display:flex;align-items:center;gap:10px;padding:0 14px;font-size:12px;color:#9AA4B2;">
-        <span class="pill orange">2 个模组可更新</span>Sodium · Lithium<span class="sp"></span><span style="color:#5A6472;">管理 ▸</span>
+      <!-- 信息条（软化） -->
+      <div style="position:absolute;bottom:22px;left:22px;width:430px;height:38px;background:rgba(21,27,38,.72);border-radius:12px;display:flex;align-items:center;gap:10px;padding:0 16px;font-size:12px;color:#9AA6B8;backdrop-filter:blur(4px);">
+        <span class="pill orange">2 个模组可更新</span>Sodium · Lithium<span class="sp"></span><span style="color:#5E7BF5;">管理 ▸</span>
       </div>
-      <!-- 全局下载托盘（收起态） -->
-      <div style="position:absolute;right:20px;bottom:236px;width:360px;height:34px;background:rgba(22,27,34,.92);border:1px solid #2E3947;border-radius:9px;display:flex;align-items:center;gap:8px;padding:0 12px;font-size:12px;color:#9AA4B2;">
-        ⇣ 2 项下载中<span style="color:#55C157;">· 3.2 MB/s</span><span class="sp"></span><span style="color:#5A6472;">展开 ▴</span>
+      <!-- 下载托盘 -->
+      <div style="position:absolute;right:22px;bottom:246px;width:360px;height:36px;background:rgba(21,27,38,.85);border-radius:11px;display:flex;align-items:center;gap:9px;padding:0 14px;font-size:12px;color:#9AA6B8;box-shadow:0 8px 24px rgba(0,0,0,.28);">
+        ⇣ 2 项下载中<span style="color:#9DB1FF;font-weight:600;">· 3.2 MB/s</span><span class="sp"></span><span style="color:#4E5B72;">展开 ▴</span>
       </div>
-      <!-- 右下启动面板 -->
-      <div style="position:absolute;right:20px;bottom:20px;width:360px;background:rgba(22,27,34,.94);border:1px solid #2E3947;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;">
-        <div style="display:flex;align-items:center;gap:10px;background:#0F1319;border:1px solid #2E3947;border-radius:9px;padding:7px 10px;font-size:12.5px;font-weight:600;">
-          <div class="iicon" style="width:22px;height:22px;font-size:10px;border-radius:5px;background:linear-gradient(135deg,#7CB342,#33691E);">生</div>
-          生存主实例<span class="sp"></span><span style="color:#5A6472;">▾</span>
+      <!-- 启动面板 -->
+      <div style="position:absolute;right:22px;bottom:22px;width:360px;background:rgba(19,24,35,.9);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:9px;box-shadow:0 18px 50px rgba(0,0,0,.45);backdrop-filter:blur(8px);">
+        <div style="display:flex;align-items:center;gap:10px;background:rgba(7,10,16,.55);border-radius:11px;padding:9px 12px;font-size:12.5px;font-weight:600;">
+          <div class="iicon" style="width:22px;height:22px;font-size:10px;border-radius:6px;background:linear-gradient(135deg,#7CB342,#33691E);">生</div>
+          生存主实例<span class="sp"></span><span style="color:#4E5B72;">▾</span>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;background:#0F1319;border:1px solid #2E3947;border-radius:9px;padding:7px 10px;font-size:12.5px;">
-          <span style="font-weight:600;">1.21.11</span><span class="pill blue">Fabric</span>
-          <span style="font-size:10.5px;color:#5A6472;">Java 21 ✓ · 文件 ✓</span><span class="sp"></span><span style="color:#5A6472;">▾</span>
+        <div style="display:flex;align-items:center;gap:8px;background:rgba(7,10,16,.55);border-radius:11px;padding:9px 12px;font-size:12.5px;">
+          <span style="font-weight:700;">1.21.11</span><span class="pill steel">Fabric</span>
+          <span style="font-size:10.5px;color:#4E5B72;">Java 21 <span style="color:#45D6A4;">✓</span> · 文件 <span style="color:#45D6A4;">✓</span></span><span class="sp"></span><span style="color:#4E5B72;">▾</span>
         </div>
-        <div class="btn pri" style="height:52px;font-size:16px;border-radius:12px;">▶&nbsp; 启动游戏</div>
+        <div class="btn pri" style="height:54px;font-size:16px;border-radius:14px;">▶&nbsp; 启动游戏</div>
         <div style="display:flex;gap:8px;">
-          <span class="chip">离线启动 ▾</span><span class="chip">控制台</span><span class="sp"></span><span class="chip" style="padding:4px 9px;">⚙ 实例</span>
+          <span class="chip">离线启动 ▾</span><span class="chip">控制台</span><span class="sp"></span><span class="chip" style="padding:5px 11px;">⚙ 实例</span>
         </div>
       </div>
     </div>
   </div>
 </div>
 <ul class="note">
-  <li>启动面板<b>固定右下、所有页面常驻</b>（官方/HMCL/TLauncher 的肌肉记忆惯例）；按钮只变文案与颜色（下载中内嵌进度 / 缺 Java 变"下载 Java 17 并启动" / 运行中变"运行中…"），从不消失、不换位置</li>
-  <li>顶栏右：账号 chip（MS 皮肤头像 + 类型徽标）→ 下拉滚轮切换；支持微软 OAuth + 离线账号</li>
-  <li>中部信息条只显示"需要关注的"（可更新/公告），不堆内容；壁纸用当前实例的游戏截图</li>
-  <li>下载托盘全局共享：版本文件 / 模组 / Java 下载都汇总在右下角，可展开看每项进度与取消</li>
+  <li>主题色改为<b>靛蓝 #7C9BFF</b>（偏紫一侧，避开 PCL2 的标准亮蓝）；底色同步调成蓝灰黑（#0D1119 系），绿色只保留语义色：运行中 / 就绪 ✓（薄荷绿 #45D6A4）</li>
+  <li>软化：卡片去 1px 描边 → 色阶分层 + 大圆角（14~18）+ 柔影；下拉框改"内嵌深色"无描边；pill 徽章去描边只留半透明填充</li>
+  <li>启动面板固定右下、所有页面常驻；按钮任何阶段不消失不换位（状态机见调研报告 4.4）</li>
+  <li>顶栏右：账号 chip 下拉滚轮切换（微软 OAuth + 离线账号）；中部信息条只显示需要关注的事项</li>
 </ul>
 </body></html>

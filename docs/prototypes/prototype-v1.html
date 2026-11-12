@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>启动器页面原型 v1</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    width:1360px; background:#0A0D11; color:#E8EDF4;
+    font-family:"Noto Sans CJK SC","WenQuanYi Micro Hei",sans-serif;
+    padding:28px 40px 40px;
+  }
+  .page-head { margin-bottom:24px; }
+  .page-head h1 { font-size:22px; font-weight:700; }
+  .page-head p { font-size:13px; color:#9AA4B2; margin-top:6px; }
+  .variant { margin-bottom:36px; }
+  .caption { font-size:14px; margin:0 0 10px 2px; color:#C7CFDA; }
+  .caption b { color:#55C157; }
+  .caption span { color:#6B7686; font-size:12.5px; }
+  .mock {
+    width:1280px; height:760px; background:#0F1216; border:1px solid #2E3947;
+    border-radius:14px; overflow:hidden; position:relative;
+    box-shadow:0 8px 30px rgba(0,0,0,.5);
+  }
+  .mc-logo {
+    width:30px; height:30px; border-radius:8px; background:linear-gradient(135deg,#55C157,#3E9E41);
+    color:#0B2B0D; font-weight:800; font-size:12px; display:flex; align-items:center; justify-content:center;
+  }
+  .topbar {
+    height:56px; display:flex; align-items:center; gap:12px; padding:0 20px;
+    background:#12161C; border-bottom:1px solid #232B36;
+  }
+  .topbar .title { font-size:15px; font-weight:700; }
+  .topbar .dir { font-size:11.5px; color:#6B7686; }
+  .topbar .sp { flex:1; }
+  .icon-btn {
+    width:30px; height:30px; border-radius:8px; border:1px solid #2E3947; background:#1A2029;
+    color:#9AA4B2; display:flex; align-items:center; justify-content:center; font-size:15px;
+  }
+  .pill {
+    background:rgba(85,193,87,.14); color:#55C157; border:1px solid rgba(85,193,87,.4);
+    font-size:11px; padding:2px 9px; border-radius:999px; white-space:nowrap;
+  }
+  .pill.gray { background:#232B36; color:#9AA4B2; border-color:#2E3947; }
+  /* ============ 方案 A ============ */
+  .a-hero {
+    position:absolute; inset:56px 0 44px 0;
+    background:
+      radial-gradient(900px 420px at 62% 38%, rgba(85,193,87,.07), transparent 70%),
+      linear-gradient(180deg,#10141A,#0D1015);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .a-ver { font-size:54px; font-weight:800; letter-spacing:.5px; display:flex; align-items:center; gap:16px; }
+  .a-meta { margin-top:14px; font-size:13.5px; color:#9AA4B2; display:flex; gap:10px; align-items:center; }
+  .a-meta .ok { color:#55C157; }
+  .a-meta .sep { color:#39424E; }
+  .a-btn {
+    margin-top:38px; width:240px; height:54px; border-radius:27px;
+    background:linear-gradient(135deg,#5ECF60,#46B24A); color:#07230B;
+    font-size:17px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:10px;
+    box-shadow:0 6px 24px rgba(85,193,87,.28);
+  }
+  .a-sub { margin-top:16px; font-size:12.5px; color:#6B7686; }
+  .a-sub a { color:#9AA4B2; text-decoration:none; border-bottom:1px dashed #39424E; padding-bottom:1px; }
+  .a-bottom {
+    position:absolute; left:0; right:0; bottom:0; height:44px; background:#12161C;
+    border-top:1px solid #232B36; display:flex; align-items:center; padding:0 20px; gap:14px;
+  }
+  .a-bottom .log { font-family:ui-monospace,monospace; font-size:11.5px; color:#6B7686; cursor:pointer; }
+  .a-bottom .sp { flex:1; }
+  .a-bottom .st { font-size:11.5px; color:#9AA4B2; }
+  /* 版本下拉（打开态） */
+  .a-picker { position:absolute; top:76px; left:20px; z-index:5; }
+  .a-pill {
+    display:inline-flex; align-items:center; gap:10px; background:#1A2029; border:1px solid #2E3947;
+    border-radius:10px; padding:8px 14px; font-size:13.5px; font-weight:600;
+  }
+  .a-pill .caret { color:#6B7686; font-size:11px; }
+  .a-pop {
+    margin-top:8px; width:340px; background:#151A21; border:1px solid #2E3947; border-radius:12px;
+    box-shadow:0 16px 44px rgba(0,0,0,.6); overflow:hidden;
+  }
+  .a-pop .search {
+    margin:10px; height:36px; background:#0F1319; border:1px solid #2E3947; border-radius:9px;
+    display:flex; align-items:center; gap:8px; padding:0 12px; color:#6B7686; font-size:12.5px;
+  }
+  .a-row { height:44px; display:flex; align-items:center; padding:0 16px; gap:10px; font-size:13px; }
+  .a-row .sp { flex:1; }
+  .a-row .date { font-size:11px; color:#5A6472; }
+  .a-row.sel { background:rgba(85,193,87,.13); }
+  .a-row.sel .vid { color:#55C157; font-weight:700; }
+  .a-row .vid { font-weight:600; }
+  .a-pop .foot {
+    border-top:1px solid #232B36; padding:9px 16px; font-size:11px; color:#5A6472;
+    display:flex; gap:12px;
+  }
+  /* ============ 方案 B ============ */
+  .b-body { position:absolute; inset:56px 0 0 0; padding:16px; display:flex; gap:14px; }
+  .b-left { width:300px; background:#1A2029; border:1px solid #2E3947; border-radius:12px; display:flex; flex-direction:column; padding:12px; }
+  .b-sec-head { display:flex; align-items:center; height:26px; margin:2px 2px 10px; }
+  .b-sec-head .t { font-size:13px; font-weight:700; }
+  .b-sec-head .sp { flex:1; }
+  .b-sec-head .latest { font-size:11.5px; color:#55C157; }
+  .b-search {
+    height:38px; background:#0F1319; border:1px solid #2E3947; border-radius:9px;
+    display:flex; align-items:center; gap:8px; padding:0 12px; color:#6B7686; font-size:12.5px; margin-bottom:10px;
+  }
+  .b-chips { display:flex; gap:6px; margin-bottom:10px; }
+  .chip {
+    font-size:11.5px; padding:4px 11px; border-radius:999px; border:1px solid #2E3947;
+    color:#9AA4B2; background:#141920; white-space:nowrap;
+  }
+  .chip.on { background:rgba(85,193,87,.14); border-color:rgba(85,193,87,.45); color:#55C157; font-weight:600; }
+  .b-list { flex:1; overflow:hidden; }
+  .b-row { height:46px; display:flex; align-items:center; padding:0 10px; border-radius:8px; gap:8px; }
+  .b-row .sp { flex:1; }
+  .b-row .vid { font-size:13px; font-weight:600; }
+  .b-row .date { font-size:10.5px; color:#5A6472; margin-top:1px; }
+  .b-row .col { display:flex; flex-direction:column; gap:1px; }
+  .b-row .badge { font-size:10px; padding:1.5px 7px; border-radius:5px; background:#232B36; color:#9AA4B2; }
+  .b-row.sel { background:rgba(85,193,87,.13); }
+  .b-row.sel .vid { color:#55C157; }
+  .b-row.sel .badge { background:rgba(85,193,87,.2); color:#55C157; }
+  .b-right { flex:1; display:flex; flex-direction:column; gap:12px; min-width:0; }
+  .b-info { background:#1A2029; border:1px solid #2E3947; border-radius:12px; padding:18px 20px; }
+  .b-info .row1 { display:flex; align-items:center; gap:12px; }
+  .b-info .ver { font-size:29px; font-weight:800; }
+  .b-info .row1 .sp { flex:1; }
+  .b-info .ready { font-size:13px; color:#55C157; font-weight:600; }
+  .b-info .ready .dim { color:#6B7686; font-weight:400; }
+  .b-info .row2 { margin-top:12px; display:flex; gap:8px; align-items:center; font-size:12.5px; color:#6B7686; }
+  .b-info .row2 b { color:#E8EDF4; font-weight:600; font-size:13px; margin:0 2px 0 4px; }
+  .b-info .row2 .ok { color:#55C157; font-size:11px; }
+  .b-info .row2 .dot { color:#39424E; }
+  .b-actions { display:flex; gap:10px; align-items:center; }
+  .btn {
+    height:46px; border-radius:10px; display:flex; align-items:center; justify-content:center; gap:8px;
+    font-size:13.5px; font-weight:700;
+  }
+  .btn.sec { width:150px; background:#232B36; color:#DDE4EE; border:1px solid #2E3947; }
+  .btn.pri { width:200px; background:linear-gradient(135deg,#5ECF60,#46B24A); color:#07230B; font-size:14.5px; box-shadow:0 4px 18px rgba(85,193,87,.22); }
+  .b-actions .sp { flex:1; }
+  .b-actions .st { font-size:11.5px; color:#6B7686; }
+  .b-log { flex:1; background:#0B0E14; border:1px solid #232B36; border-radius:12px; display:flex; flex-direction:column; overflow:hidden; }
+  .b-log .head {
+    display:flex; align-items:center; padding:10px 16px; border-bottom:1px solid #1B222C; gap:12px;
+  }
+  .b-log .head .t { font-size:12.5px; font-weight:700; }
+  .b-log .head .n { font-size:11.5px; color:#5A6472; }
+  .b-log .head .sp { flex:1; }
+  .b-log .head .src { font-size:11px; color:#5A6472; font-family:ui-monospace,monospace; }
+  .b-log .body { flex:1; padding:12px 16px; font-family:ui-monospace,monospace; font-size:12px; color:#5A6472; line-height:1.7; }
+  .note { margin-top:10px; font-size:12px; color:#6B7686; line-height:1.7; padding:0 2px; }
+  .note li { margin-left:18px; }
+</style>
+</head>
+<body>
+  <div class="page-head">
+    <h1>启动器页面原型 v1（数据为 1.21.11 真实状态）</h1>
+    <p>两个方案供审核：A = Hero 大按钮（版本选择收进下拉）；B = 双栏优化（保留常驻版本列表，修正信息卡/按钮行/日志占比）。审核通过后改 Compose 实现。</p>
+  </div>
+
+  <!-- ================= 方案 A ================= -->
+  <div class="variant">
+    <div class="caption"><b>方案 A · Hero 风格</b> <span>—— 主区域只剩"版本 + 启动"，版本列表收进下拉面板；适合"选完就玩"的主流程，屏幕空间利用率最高</span></div>
+    <div class="mock">
+      <div class="topbar">
+        <div class="mc-logo">MC</div>
+        <div class="title">Minecraft 启动器</div>
+        <div class="dir">数据目录 ~/.mc-launcher</div>
+        <div class="sp"></div>
+        <div class="icon-btn">↻</div>
+      </div>
+      <div class="a-hero">
+        <div class="a-ver">1.21.11 <span class="pill">正式版</span></div>
+        <div class="a-meta">
+          <span>2025-12-09</span><span class="sep">·</span>
+          <span>Java 21 <span class="ok">✓ 就绪</span></span><span class="sep">·</span>
+          <span>客户端 29.7 MB</span><span class="sep">·</span>
+          <span>文件 <span class="ok">✓ 已就绪</span></span>
+        </div>
+        <div class="a-btn">▶&nbsp; 启动游戏</div>
+        <div class="a-sub"><a>下载 / 校验游戏文件</a></div>
+      </div>
+      <div class="a-picker">
+        <div class="a-pill">1.21.11 <span class="caret">▼</span></div>
+        <div class="a-pop">
+          <div class="search">🔍 搜索版本号，如 1.21.11 / 1.8.9</div>
+          <div class="a-row"><span class="vid">26.3</span><span class="pill">最新</span><span class="sp"></span><span class="date">2026-09-15</span></div>
+          <div class="a-row"><span class="vid">26.2</span><span class="sp"></span><span class="date">2026-06-16</span></div>
+          <div class="a-row sel"><span class="vid">1.21.11</span><span class="sp"></span><span class="date">2025-12-09</span></div>
+          <div class="a-row"><span class="vid">1.21.10</span><span class="sp"></span><span class="date">2025-10-07</span></div>
+          <div class="a-row"><span class="vid">1.21.9</span><span class="sp"></span><span class="date">2025-09-30</span></div>
+          <div class="a-row"><span class="vid">1.8.9</span><span class="sp"></span><span class="date">2015-09-16</span></div>
+          <div class="foot"><span>正式版 62</span><span>快照 48</span><span>Beta 12</span><span>Alpha 9</span></div>
+        </div>
+      </div>
+      <div class="a-bottom">
+        <div class="log">▸ 运行日志 · 0 行（点击展开）</div>
+        <div class="sp"></div>
+        <div class="st">文件已就绪 · 上次运行 2026-11-12</div>
+      </div>
+    </div>
+    <ul class="note">
+      <li>版本选择器（左上 pill）点开才出现列表：搜索 + 分组计数 + 最新标记，不选版本时零干扰</li>
+      <li>日志默认收起成 44px 底栏，展开后占半屏 —— 平时不再有一大块空白</li>
+      <li>风险：列表非常驻，"随便翻翻版本"的路径变长（点开→滚动→点选）</li>
+    </ul>
+  </div>
+
+  <!-- ================= 方案 B ================= -->
+  <div class="variant">
+    <div class="caption"><b>方案 B · 双栏优化</b> <span>—— 保留常驻版本列表；修正现版的四处别扭：信息卡技术参数改单行内联、"文件状态"只出现一次、按钮行补齐、日志降为固定 170px</span></div>
+    <div class="mock">
+      <div class="topbar">
+        <div class="mc-logo">MC</div>
+        <div class="title">Minecraft 启动器</div>
+        <div class="dir">数据目录 ~/.mc-launcher</div>
+        <div class="sp"></div>
+        <div class="icon-btn">↻</div>
+      </div>
+      <div class="b-body">
+        <div class="b-left">
+          <div class="b-sec-head"><span class="t">游戏版本</span><span class="sp"></span><span class="latest">最新 26.3 ›</span></div>
+          <div class="b-search">🔍 搜索版本号，如 1.21.11 / 1.8.9</div>
+          <div class="b-chips">
+            <span class="chip">全部</span><span class="chip on">正式版</span><span class="chip">快照版</span><span class="chip">其他</span>
+          </div>
+          <div class="b-list">
+            <div class="b-row sel"><div class="col"><span class="vid">1.21.11</span><span class="date">2025-12-09</span></div><span class="sp"></span><span class="badge">正式版</span></div>
+            <div class="b-row"><div class="col"><span class="vid">1.21.10</span><span class="date">2025-10-07</span></div><span class="sp"></span><span class="badge">正式版</span></div>
+            <div class="b-row"><div class="col"><span class="vid">1.21.9</span><span class="date">2025-09-30</span></div><span class="sp"></span><span class="badge">正式版</span></div>
+            <div class="b-row"><div class="col"><span class="vid">1.21.8</span><span class="date">2025-07-17</span></div><span class="sp"></span><span class="badge">正式版</span></div>
+            <div class="b-row"><div class="col"><span class="vid">1.21.7</span><span class="date">2025-06-30</span></div><span class="sp"></span><span class="badge">正式版</span></div>
+            <div class="b-row"><div class="col"><span class="vid">1.21.6</span><span class="date">2025-06-17</span></div><span class="sp"></span><span class="badge">正式版</span></div>
+            <div class="b-row"><div class="col"><span class="vid">1.21.5</span><span class="date">2025-06-04</span></div><span class="sp"></span><span class="badge">正式版</span></div>
+            <div class="b-row"><div class="col"><span class="vid">1.21.4</span><span class="date">2025-05-28</span></div><span class="sp"></span><span class="badge">正式版</span></div>
+          </div>
+        </div>
+        <div class="b-right">
+          <div class="b-info">
+            <div class="row1">
+              <span class="ver">1.21.11</span><span class="pill">正式版</span><span class="dir" style="color:#6B7686;font-size:12.5px;">2025-12-09</span>
+              <span class="sp"></span>
+              <span class="ready">✓ 文件已就绪 <span class="dim">· 4656 文件 · SHA-1 校验通过</span></span>
+            </div>
+            <div class="row2">
+              <span>所需 Java</span><b>21</b><span class="ok">✓ JRE 就绪</span>
+              <span class="dot">·</span>
+              <span>客户端</span><b>29.7 MB</b>
+              <span class="dot">·</span>
+              <span>资源</span><b>4593</b>
+              <span class="dot">·</span>
+              <span>依赖库</span><b>107</b>
+            </div>
+          </div>
+          <div class="b-actions">
+            <div class="btn sec">重新校验文件</div>
+            <div class="btn pri">▶&nbsp; 启动游戏</div>
+            <span class="sp"></span>
+            <span class="st">文件已就绪 · 点"启动游戏"进入游戏</span>
+          </div>
+          <div class="b-log">
+            <div class="head"><span class="t">运行日志</span><span class="n">0 行</span><span class="sp"></span><span class="src">stdout / stderr</span><span class="icon-btn" style="width:24px;height:24px;font-size:12px;">⧉</span></div>
+            <div class="body">（启动游戏后，输出将显示在这里）</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <ul class="note">
+      <li>信息卡：4 列技术参数改为单行内联（label + 值），"文件状态"只在右上角出现一次（含校验信息）</li>
+      <li>chip 从 5 个减到 4 个（Beta/Alpha 并入"其他"），单行排下不再换行</li>
+      <li>日志从"吃掉半屏"降为固定 170px 卡片，带"复制"按钮；启动后可再展开</li>
+      <li>按钮行：两个按钮 + 右侧一句状态提示，不再有大片死空白</li>
+    </ul>
+  </div>
+</body>
+</html>

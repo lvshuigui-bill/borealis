@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>原型v2 · 实例详情·模组管理</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{width:1320px;background:#0A0D11;color:#E8EDF4;font-family:"Noto Sans CJK SC",sans-serif;padding:20px;}
+.caption{font-size:14px;margin:0 0 10px 2px;color:#C7CFDA;height:22px;}
+.caption b{color:#55C157;}.caption span{color:#6B7686;font-size:12px;}
+.mock{width:1280px;height:760px;background:#0F1216;border:1px solid #2E3947;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;position:relative;}
+.topbar{height:40px;flex:0 0 40px;display:flex;align-items:center;gap:10px;padding:0 14px;background:#12161C;border-bottom:1px solid #232B36;}
+.mc-logo{width:24px;height:24px;border-radius:6px;background:linear-gradient(135deg,#55C157,#3E9E41);color:#0B2B0D;font-weight:800;font-size:10px;display:flex;align-items:center;justify-content:center;}
+.app-name{font-size:13.5px;font-weight:700;}
+.sp{flex:1;}
+.acct{display:flex;align-items:center;gap:7px;background:#1A2029;border:1px solid #2E3947;border-radius:999px;padding:4px 11px 4px 5px;font-size:12px;}
+.avatar{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#8BC34A,#4E8D3A);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#12300F;}
+.abadge{font-size:10px;background:#232B36;color:#9AA4B2;padding:1px 6px;border-radius:4px;}
+.icon-btn{width:28px;height:28px;border-radius:7px;border:1px solid #2E3947;background:#1A2029;color:#9AA4B2;display:flex;align-items:center;justify-content:center;font-size:13px;}
+.wbtn{width:30px;height:26px;display:flex;align-items:center;justify-content:center;color:#6B7686;font-size:12px;border-radius:6px;}
+.mock-body{flex:1;display:flex;min-height:0;}
+.nav{width:200px;flex:0 0 200px;background:#12161C;border-right:1px solid #232B36;padding:14px 10px;display:flex;flex-direction:column;gap:4px;}
+.nav-group{font-size:10.5px;color:#5A6472;padding:8px 10px 4px;letter-spacing:1px;}
+.nav-item{display:flex;align-items:center;gap:10px;height:38px;padding:0 10px;border-radius:9px;font-size:13px;color:#C7CFDA;}
+.nav-item .ic{width:18px;text-align:center;opacity:.85;}
+.nav-item.sel{background:rgba(85,193,87,.13);color:#55C157;font-weight:600;}
+.nav-foot{margin-top:auto;padding:10px;font-size:11px;color:#5A6472;display:flex;align-items:center;gap:6px;}
+.content{flex:1;min-width:0;background:#0F1216;display:flex;flex-direction:column;}
+.pill{background:rgba(85,193,87,.14);color:#55C157;border:1px solid rgba(85,193,87,.4);font-size:10.5px;padding:2px 8px;border-radius:999px;white-space:nowrap;}
+.pill.gray{background:#232B36;color:#9AA4B2;border-color:#2E3947;}
+.pill.blue{background:rgba(91,155,213,.15);color:#5B9BD5;border-color:rgba(91,155,213,.4);}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;font-weight:700;font-size:13px;height:40px;}
+.btn.pri{background:linear-gradient(135deg,#5ECF60,#46B24A);color:#07230B;}
+.btn.sec{background:#232B36;color:#DDE4EE;border:1px solid #2E3947;}
+.iicon{border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;color:rgba(255,255,255,.92);text-shadow:0 1px 2px rgba(0,0,0,.4);}
+/* 详情顶条 */
+.d-top{height:64px;flex:0 0 64px;display:flex;align-items:center;gap:12px;padding:0 16px;background:#12161C;border-bottom:1px solid #232B36;}
+.d-rest{flex:1;display:flex;min-height:0;}
+.subnav{width:180px;flex:0 0 180px;border-right:1px solid #232B36;padding:14px 8px;display:flex;flex-direction:column;gap:3px;background:#0E1116;}
+.sub-item{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:8px;font-size:12.5px;color:#9AA4B2;border-left:3px solid transparent;}
+.sub-item .bdg{margin-left:auto;font-size:10.5px;color:#5A6472;}
+.sub-item.sel{background:rgba(85,193,87,.12);color:#55C157;font-weight:600;border-left-color:#55C157;}
+.sub-item.sel .bdg{color:#55C157;}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;padding:14px 16px 0 16px;}
+.m-head{display:flex;align-items:center;gap:10px;height:36px;flex:0 0 36px;}
+.search{height:34px;background:#0F1319;border:1px solid #2E3947;border-radius:9px;display:flex;align-items:center;gap:8px;padding:0 12px;color:#6B7686;font-size:12.5px;}
+.l-head{display:grid;grid-template-columns:26px 1fr 130px 90px 64px 30px;gap:12px;align-items:center;height:28px;font-size:11px;color:#5A6472;padding:0 12px;flex:0 0 28px;}
+.m-list{flex:1;overflow:hidden;border-top:1px solid #1B222C;}
+.m-row{display:grid;grid-template-columns:26px 1fr 130px 90px 64px 30px;gap:12px;align-items:center;height:52px;padding:0 12px;border-bottom:1px solid #161C24;}
+.m-row:hover{background:#12161D;}
+.m-name{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;}
+.cbx{width:15px;height:15px;border-radius:4px;border:1.5px solid #3A4656;background:#0F1319;position:relative;}
+.cbx.on{background:#55C157;border-color:#55C157;}
+.cbx.on::after{content:"✓";position:absolute;color:#07230B;font-size:10px;font-weight:800;top:-2.5px;left:2px;}
+.tgl{width:32px;height:18px;border-radius:9px;background:#2E3947;position:relative;}
+.tgl::after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:#8A94A6;top:3px;left:3px;}
+.tgl.on{background:rgba(85,193,87,.55);}
+.tgl.on::after{left:17px;background:#55C157;}
+.udot{width:8px;height:8px;border-radius:50%;background:#E5A355;box-shadow:0 0 6px rgba(229,163,85,.8);display:inline-block;}
+.m-bar{height:50px;flex:0 0 50px;display:flex;align-items:center;gap:8px;padding:0 16px;background:#12161C;border-top:1px solid #232B36;font-size:12px;color:#9AA4B2;}
+.note{margin-top:12px;font-size:12px;color:#6B7686;line-height:1.75;}
+.note li{margin-left:18px;}
+</style></head><body>
+<div class="caption"><b>③ 实例详情 · 模组管理（编辑态）</b> <span>—— 行内启停 toggle + 底部固定操作条；"添加模组"进下载中心（页⑤）</span></div>
+<div class="mock">
+  <div class="topbar">
+    <div class="mc-logo">MC</div><div class="app-name">Minecraft 启动器</div>
+    <div class="sp"></div>
+    <div class="acct"><div class="avatar">S</div>Steve<span class="abadge">微软</span><span style="color:#5A6472;font-size:10px;">▾</span></div>
+    <div class="icon-btn">⚙</div><div class="icon-btn">?</div>
+    <div class="wbtn">—</div><div class="wbtn">□</div><div class="wbtn">✕</div>
+  </div>
+  <div class="mock-body">
+    <div class="nav">
+      <div class="nav-group">实例</div>
+      <div class="nav-item"><span class="ic">⌂</span>首页</div>
+      <div class="nav-item"><span class="ic">▤</span>实例列表</div>
+      <div class="nav-item"><span class="ic">＋</span>创建实例</div>
+      <div class="nav-group">内容</div>
+      <div class="nav-item"><span class="ic">⇣</span>下载中心</div>
+      <div class="nav-group">系统</div>
+      <div class="nav-item"><span class="ic">⚙</span>设置</div>
+      <div class="nav-foot">v0.1</div>
+    </div>
+    <div class="content">
+      <div class="d-top">
+        <div class="icon-btn">←</div>
+        <div class="iicon" style="width:40px;height:40px;font-size:16px;background:linear-gradient(135deg,#7CB342,#33691E);">生</div>
+        <span style="font-size:15px;font-weight:700;">生存主实例 <span style="color:#5A6472;font-size:11px;">✎</span></span>
+        <span class="pill">1.21.11</span><span class="pill blue">Fabric</span>
+        <div class="sp"></div>
+        <div class="btn sec" style="width:110px;height:40px;font-size:12.5px;">重新校验</div>
+        <div class="btn pri" style="width:150px;height:44px;">▶ 启动游戏</div>
+        <div class="icon-btn">▣</div>
+      </div>
+      <div class="d-rest">
+        <div class="subnav">
+          <div class="sub-item sel">模组管理<span class="bdg">6</span></div>
+          <div class="sub-item">版本与加载器</div>
+          <div class="sub-item">游戏文件<span class="bdg">✓</span></div>
+          <div class="sub-item">游戏设置</div>
+          <div class="sub-item">联机</div>
+          <div class="sub-item">备注</div>
+        </div>
+        <div class="main">
+          <div class="m-head">
+            <span style="font-size:13.5px;font-weight:700;">已安装模组</span><span class="pill gray">6</span>
+            <div class="sp"></div>
+            <div class="search" style="width:230px;">⌕ 搜索已装模组…</div>
+            <div class="btn pri" style="width:110px;height:34px;font-size:12.5px;">＋ 添加模组</div>
+          </div>
+          <div class="l-head"><span class="cbx on"></span><span>名称</span><span>版本</span><span>启用</span><span>更新</span><span></span></div>
+          <div class="m-list">
+            <div class="m-row">
+              <span class="cbx"></span>
+              <span class="m-name"><span class="iicon" style="width:26px;height:26px;font-size:11px;background:linear-gradient(135deg,#43A047,#1B5E20);">F</span>Fabric API</span>
+              <span style="font-size:12px;color:#9AA4B2;">0.13.8</span>
+              <span class="tgl on"></span><span style="color:#3E4856;">—</span><span style="color:#5A6472;">⋯</span>
+            </div>
+            <div class="m-row">
+              <span class="cbx on"></span>
+              <span class="m-name"><span class="iicon" style="width:26px;height:26px;font-size:11px;background:linear-gradient(135deg,#42A5F5,#0D47A1);">S</span>Sodium</span>
+              <span style="font-size:12px;color:#9AA4B2;">0.6.5 <span style="color:#5A6472;font-size:10px;">▾</span></span>
+              <span class="tgl on"></span><span class="udot"></span><span style="color:#5A6472;">⋯</span>
+            </div>
+            <div class="m-row">
+              <span class="cbx on"></span>
+              <span class="m-name"><span class="iicon" style="width:26px;height:26px;font-size:11px;background:linear-gradient(135deg,#26A69A,#004D40);">L</span>Lithium</span>
+              <span style="font-size:12px;color:#9AA4B2;">0.13.1 <span style="color:#5A6472;font-size:10px;">▾</span></span>
+              <span class="tgl on"></span><span class="udot"></span><span style="color:#5A6472;">⋯</span>
+            </div>
+            <div class="m-row">
+              <span class="cbx"></span>
+              <span class="m-name"><span class="iicon" style="width:26px;height:26px;font-size:11px;background:linear-gradient(135deg,#7E57C2,#311B92);">I</span>Iris</span>
+              <span style="font-size:12px;color:#9AA4B2;">1.8.9</span>
+              <span class="tgl"></span><span style="color:#3E4856;">—</span><span style="color:#5A6472;">⋯</span>
+            </div>
+            <div class="m-row">
+              <span class="cbx"></span>
+              <span class="m-name"><span class="iicon" style="width:26px;height:26px;font-size:11px;background:linear-gradient(135deg,#78909C,#37474F);">St</span>Starlight</span>
+              <span style="font-size:12px;color:#9AA4B2;">1.1.1+build.11</span>
+              <span class="tgl on"></span><span style="color:#3E4856;">—</span><span style="color:#5A6472;">⋯</span>
+            </div>
+            <div class="m-row">
+              <span class="cbx"></span>
+              <span class="m-name"><span class="iicon" style="width:26px;height:26px;font-size:11px;background:linear-gradient(135deg,#FFA726,#E65100);">D</span>Dynamic Lights</span>
+              <span style="font-size:12px;color:#9AA4B2;">1.1.0</span>
+              <span class="tgl on"></span><span style="color:#3E4856;">—</span><span style="color:#5A6472;">⋯</span>
+            </div>
+          </div>
+          <div class="m-bar">
+            <span class="cbx on"></span>2 个已选
+            <div class="sp"></div>
+            <div class="btn sec" style="height:32px;font-size:12px;padding:0 12px;">启用选中</div>
+            <div class="btn sec" style="height:32px;font-size:12px;padding:0 12px;">禁用选中</div>
+            <div class="btn sec" style="height:32px;font-size:12px;padding:0 12px;">删除选中</div>
+            <div class="btn sec" style="height:32px;font-size:12px;padding:0 12px;"><span class="udot"></span> 检查更新</div>
+            <div class="btn sec" style="height:32px;font-size:12px;padding:0 12px;">📂 模组文件夹</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<ul class="note">
+  <li>行 = 复选框 + 图标 + 名称 + 版本下拉（可换版本）+ 启停 toggle + 更新点 + ⋯；列表区 ≥55% 视口高（CurseForge 痛点 CF-I-4226 的反面修正）</li>
+  <li><b>禁用 ≠ 删除</b>：toggle 只改加载顺序/改名，文件保留（HMCL / ATLauncher 一致）；底部操作条常驻，选中后批量生效</li>
+  <li>"添加模组"进入下载中心（页⑤）的浏览态，目标自动锁定当前实例的版本与加载器；也支持直接拖入 .jar（HMCL 能力）</li>
+  <li>顶条右侧 Play 常驻（140×44）：改了模组立即可测；"重新校验"针对游戏文件（页③ 子菜单"游戏文件"有完整校验视图）</li>
+</ul>
+</body></html>

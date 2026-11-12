@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>原型v2 · 实例列表</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{width:1320px;background:#0A0D11;color:#E8EDF4;font-family:"Noto Sans CJK SC",sans-serif;padding:20px;}
+.caption{font-size:14px;margin:0 0 10px 2px;color:#C7CFDA;height:22px;}
+.caption b{color:#55C157;}.caption span{color:#6B7686;font-size:12px;}
+.mock{width:1280px;height:760px;background:#0F1216;border:1px solid #2E3947;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;position:relative;}
+.topbar{height:40px;flex:0 0 40px;display:flex;align-items:center;gap:10px;padding:0 14px;background:#12161C;border-bottom:1px solid #232B36;}
+.mc-logo{width:24px;height:24px;border-radius:6px;background:linear-gradient(135deg,#55C157,#3E9E41);color:#0B2B0D;font-weight:800;font-size:10px;display:flex;align-items:center;justify-content:center;}
+.app-name{font-size:13.5px;font-weight:700;}
+.sp{flex:1;}
+.acct{display:flex;align-items:center;gap:7px;background:#1A2029;border:1px solid #2E3947;border-radius:999px;padding:4px 11px 4px 5px;font-size:12px;}
+.avatar{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#8BC34A,#4E8D3A);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#12300F;}
+.abadge{font-size:10px;background:#232B36;color:#9AA4B2;padding:1px 6px;border-radius:4px;}
+.icon-btn{width:28px;height:28px;border-radius:7px;border:1px solid #2E3947;background:#1A2029;color:#9AA4B2;display:flex;align-items:center;justify-content:center;font-size:13px;}
+.wbtn{width:30px;height:26px;display:flex;align-items:center;justify-content:center;color:#6B7686;font-size:12px;border-radius:6px;}
+.mock-body{flex:1;display:flex;min-height:0;}
+.nav{width:200px;flex:0 0 200px;background:#12161C;border-right:1px solid #232B36;padding:14px 10px;display:flex;flex-direction:column;gap:4px;}
+.nav-group{font-size:10.5px;color:#5A6472;padding:8px 10px 4px;letter-spacing:1px;}
+.nav-item{display:flex;align-items:center;gap:10px;height:38px;padding:0 10px;border-radius:9px;font-size:13px;color:#C7CFDA;}
+.nav-item .ic{width:18px;text-align:center;opacity:.85;}
+.nav-item.sel{background:rgba(85,193,87,.13);color:#55C157;font-weight:600;}
+.nav-foot{margin-top:auto;padding:10px;font-size:11px;color:#5A6472;display:flex;align-items:center;gap:6px;}
+.content{flex:1;min-width:0;background:#0F1216;display:flex;flex-direction:column;}
+.pill{background:rgba(85,193,87,.14);color:#55C157;border:1px solid rgba(85,193,87,.4);font-size:10.5px;padding:2px 8px;border-radius:999px;white-space:nowrap;}
+.pill.gray{background:#232B36;color:#9AA4B2;border-color:#2E3947;}
+.pill.blue{background:rgba(91,155,213,.15);color:#5B9BD5;border-color:rgba(91,155,213,.4);}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;font-weight:700;font-size:13px;height:40px;}
+.btn.pri{background:linear-gradient(135deg,#5ECF60,#46B24A);color:#07230B;}
+.chip{font-size:11.5px;padding:4px 11px;border-radius:999px;border:1px solid #2E3947;color:#9AA4B2;background:#141920;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;}
+.seg{display:flex;background:#141920;border:1px solid #2E3947;border-radius:9px;overflow:hidden;}
+.seg span{font-size:12px;padding:6px 13px;color:#9AA4B2;display:flex;align-items:center;gap:5px;}
+.seg span.on{background:rgba(85,193,87,.15);color:#55C157;font-weight:600;}
+.search{height:36px;background:#0F1319;border:1px solid #2E3947;border-radius:9px;display:flex;align-items:center;gap:8px;padding:0 12px;color:#6B7686;font-size:12.5px;}
+.toolbar{height:56px;flex:0 0 56px;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid #232B36;}
+.grid{flex:1;display:flex;flex-wrap:wrap;gap:16px;padding:20px;align-content:flex-start;overflow:hidden;}
+.card{width:252px;height:148px;background:#1A2029;border:1px solid #2E3947;border-radius:12px;padding:14px;position:relative;display:flex;flex-direction:column;gap:9px;}
+.card.ghost{background:transparent;border:1.5px dashed #2E3947;align-items:center;justify-content:center;color:#5A6472;font-size:13px;}
+.c-dot{width:9px;height:9px;border-radius:50%;margin-left:auto;}
+.c-dot.g{background:#55C157;box-shadow:0 0 8px rgba(85,193,87,.8);}
+.c-dot.o{background:#E5A355;box-shadow:0 0 8px rgba(229,163,85,.7);}
+.c-dot.r{background:#5A6472;}
+.c-name{font-size:14px;font-weight:700;}
+.c-foot{font-size:11px;color:#5A6472;margin-top:auto;}
+.c-hover{position:absolute;right:12px;bottom:12px;display:flex;gap:6px;}
+.mini{width:32px;height:27px;border-radius:7px;background:#232B36;border:1px solid #2E3947;color:#DDE4EE;display:flex;align-items:center;justify-content:center;font-size:12px;}
+.mini.pri{background:linear-gradient(135deg,#5ECF60,#46B24A);color:#07230B;border:none;font-weight:800;}
+.iicon{border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;color:rgba(255,255,255,.92);text-shadow:0 1px 2px rgba(0,0,0,.4);}
+.note{margin-top:12px;font-size:12px;color:#6B7686;line-height:1.75;}
+.note li{margin-left:18px;}
+</style></head><body>
+<div class="caption"><b>② 实例列表</b> <span>—— 卡片网格为主、可切列表视图；卡片即操作中心，悬停浮出 启动/更多</span></div>
+<div class="mock">
+  <div class="topbar">
+    <div class="mc-logo">MC</div><div class="app-name">Minecraft 启动器</div>
+    <div class="sp"></div>
+    <div class="acct"><div class="avatar">S</div>Steve<span class="abadge">微软</span><span style="color:#5A6472;font-size:10px;">▾</span></div>
+    <div class="icon-btn">⚙</div><div class="icon-btn">?</div>
+    <div class="wbtn">—</div><div class="wbtn">□</div><div class="wbtn">✕</div>
+  </div>
+  <div class="mock-body">
+    <div class="nav">
+      <div class="nav-group">实例</div>
+      <div class="nav-item"><span class="ic">⌂</span>首页</div>
+      <div class="nav-item sel"><span class="ic">▤</span>实例列表</div>
+      <div class="nav-item"><span class="ic">＋</span>创建实例</div>
+      <div class="nav-group">内容</div>
+      <div class="nav-item"><span class="ic">⇣</span>下载中心</div>
+      <div class="nav-group">系统</div>
+      <div class="nav-item"><span class="ic">⚙</span>设置</div>
+      <div class="nav-foot">v0.1</div>
+    </div>
+    <div class="content">
+      <div class="toolbar">
+        <span style="font-size:15px;font-weight:700;">实例</span><span class="pill gray">5</span>
+        <div class="sp"></div>
+        <div class="search" style="width:260px;">⌕ 搜索名称 / 版本…</div>
+        <span class="chip">最近游玩 ▾</span>
+        <div class="seg"><span class="on">▦ 卡片</span><span>▤ 列表</span></div>
+        <div class="btn pri" style="width:120px;height:36px;">＋ 新建实例</div>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="iicon" style="width:48px;height:48px;font-size:20px;background:linear-gradient(135deg,#7CB342,#33691E);">生</div><div class="c-dot g"></div>
+          </div>
+          <div class="c-name">生存主实例</div>
+          <div style="display:flex;gap:6px;"><span class="pill">1.21.11</span><span class="pill blue">Fabric</span></div>
+          <div class="c-foot" style="padding-right:84px;">今天 20:12 · 1.2 GB</div>
+          <div class="c-hover"><span class="mini pri">▶</span><span class="mini">⋯</span></div>
+        </div>
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="iicon" style="width:48px;height:48px;font-size:20px;background:linear-gradient(135deg,#8D6E63,#4E342E);">怀</div><div class="c-dot r"></div>
+          </div>
+          <div class="c-name">怀旧服 1.8</div>
+          <div style="display:flex;gap:6px;"><span class="pill">1.8.9</span><span class="pill blue">Forge</span></div>
+          <div class="c-foot">昨天 22:40 · 800 MB</div>
+        </div>
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="iicon" style="width:48px;height:48px;font-size:20px;background:linear-gradient(135deg,#7E57C2,#4527A0);">影</div><div class="c-dot o"></div>
+          </div>
+          <div class="c-name">光影测试</div>
+          <div style="display:flex;gap:6px;"><span class="pill">1.20.1</span><span class="pill blue">OptiFine</span></div>
+          <div class="c-foot">3 天前 · 2.1 GB</div>
+        </div>
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="iicon" style="width:48px;height:48px;font-size:20px;background:linear-gradient(135deg,#5B9BD5,#1565C0);">整</div><div class="c-dot o"></div>
+          </div>
+          <div class="c-name">大型整合包</div>
+          <div style="display:flex;gap:6px;"><span class="pill">1.20.1</span><span class="pill blue">NeoForge</span></div>
+          <div class="c-foot">上周 · 6.8 GB</div>
+        </div>
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="iicon" style="width:48px;height:48px;font-size:20px;background:linear-gradient(135deg,#E5A355,#B26A00);">快</div><div class="c-dot r"></div>
+          </div>
+          <div class="c-name">快照尝鲜</div>
+          <div style="display:flex;gap:6px;"><span class="pill orange" style="background:rgba(229,163,85,.15);color:#E5A355;border-color:rgba(229,163,85,.4);">26.3</span><span class="pill gray">原版</span></div>
+          <div class="c-foot">从未游玩 · 文件未下载</div>
+        </div>
+        <div class="card ghost">＋ 创建实例<br><span style="font-size:11px;color:#3E4856;margin-top:6px;">版本 / 整合包 / 导入文件</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<ul class="note">
+  <li>卡片 252×148、4 列（CurseForge / ATLauncher / Prism 一致）；实例 &gt;20 或窄窗自动建议列表视图（官方/HMCL 习惯），视图选择持久化</li>
+  <li>状态点：绿 = 运行中（脉冲）/ 橙 = 有可更新内容 / 灰 = 异常或未运行；悬停浮出 [▶ 启动] [⋯ 重命名·图标·打开文件夹·复制·删除]</li>
+  <li>搜索匹配名称 + 版本号子串；"新建实例"是主色入口，进 3 步向导（选来源 → 选版本/加载器 → 命名安装）</li>
+</ul>
+</body></html>

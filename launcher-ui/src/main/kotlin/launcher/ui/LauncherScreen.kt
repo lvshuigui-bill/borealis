@@ -132,8 +132,11 @@ private fun VersionPicker(
         }
     }
 
-    // 选中项自动滚入视野
+    // 滚动管理：筛选变化先回到顶部，再滚到选中项（若选中项仍在筛选结果内）
     val listState = rememberLazyListState()
+    LaunchedEffect(query, typeFilter) {
+        listState.scrollToItem(0)
+    }
     LaunchedEffect(filtered, selected) {
         val idx = filtered.indexOfFirst { it.id == selected }
         if (idx >= 0) {

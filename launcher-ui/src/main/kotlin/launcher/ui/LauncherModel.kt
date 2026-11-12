@@ -93,7 +93,7 @@ class LauncherModel(private val dataDir: Path = LauncherPaths.dataDir()) {
         scope.launch {
             _state.update { it.copy(busy = "加载 $clean ...", info = null, javaInstall = null, installed = false, error = null) }
             runCatching {
-                val manifest = api.fetchManifest()
+                val manifest = _state.value.versions.ifEmpty { api.fetchManifest() }
                 val v = manifest.first { it.id == clean }
                 val info = api.fetchVersionInfo(v)
                 val idx = api.fetchAssetIndex(info)
@@ -144,7 +144,7 @@ class LauncherModel(private val dataDir: Path = LauncherPaths.dataDir()) {
                 if (failed.isNotEmpty()) {
                     error("${failed.size} 个文件失败: " + failed.first().message)
                 }
-                _state.update { s -> s.copy(installed = true, busy = null, status = "✔ 文件下载与 SHA-1 校验完成") }
+                _state.update { s -> s.copy(installed = true, busy = null, progress = null, status = "文件下载与 SHA-1 校验完成") }
             }.onFailure { e ->
                 _state.update { it.copy(busy = null, error = "下载失败: ${e.message}") }
             }

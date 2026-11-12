@@ -1,170 +1,518 @@
 package launcher.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.Button
-import androidx.compose.material.CircularProgressIndicator
-import androidx.compose.material.LinearProgressIndicator
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.OutlinedTextField
-import androidx.compose.material.Text
-import androidx.compose.material.TextButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import launcher.core.LauncherPaths
+import launcher.core.ManifestVersion
+import launcher.download.DownloadManager
+
+// ---------- 主题：深色 + Minecraft 绿 ----------
+
+private val Green = Color(0xFF55C157)
+private val GreenDim = Color(0xFF3E9E41)
+private val Bg = Color(0xFF0F1216)
+private val CardBg = Color(0xFF1A2029)
+private val LogBg = Color(0xFF0B0E14)
+private val Outline = Color(0xFF2E3947)
+private val TextDim = Color(0xFF9AA4B2)
+private val TextFaint = Color(0xFF6B7686)
+private val Danger = Color(0xFFE57373)
+
+private fun typeLabel(t: String): String = when (t) {
+    "release" -> "正式版"
+    "snapshot" -> "快照版"
+    "old_beta" -> "Beta"
+    "old_alpha" -> "Alpha"
+    "old_release" -> "旧版"
+    else -> "其他"
+}
+
+private fun typeColor(t: String): Color = when (t) {
+    "release" -> Green
+    "snapshot" -> Color(0xFFFFA726)
+    "old_beta" -> Color(0xFFAB7BF5)
+    "old_alpha" -> Color(0xFFEF6C6C)
+    else -> TextDim
+}
+
+/** 版本类型徽章 */
+@Composable
+private fun TypeBadge(type: String, modifier: Modifier = Modifier) {
+    val c = typeColor(type)
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(6.dp))
+            .background(c.copy(alpha = 0.16f))
+            .padding(horizontal = 8.dp, vertical = 2.dp),
+    ) {
+        Text(typeLabel(type), color = c, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+    }
+}
+
+// ---------- 版本选择面板（搜索 + 类型筛选 + 列表） ----------
+
+@Composable
+private fun VersionPicker(
+    versions: List<ManifestVersion>,
+    selected: String,
+    latestRelease: String,
+    busy: Boolean,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var query by remember { mutableStateOf("") }
+    var typeFilter by remember { mutableStateOf<String?>(null) }
+
+    val filtered = remember(versions, query, typeFilter) {
+        val q = query.trim().lowercase()
+        versions.filter {
+            (q.isEmpty() || it.id.lowercase().contains(q)) &&
+                (typeFilter == null || it.type == typeFilter)
+        }
+    }
+
+    Column(modifier = modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("游戏版本", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.weight(1f))
+            if (latestRelease.isNotBlank()) {
+                TextButton(
+                    onClick = { onSelect(latestRelease) },
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
+                ) {
+                    Text("最新 $latestRelease", color = Green, fontSize = 12.sp)
+                }
+            }
+        }
+
+        TextField(
+            value = query,
+            onValueChange = { query = it },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            placeholder = { Text("搜索版本号，如 1.21.11 / 26.3 ...") },
+            leadingIcon = { Icon(Icons.Outlined.Search, null, tint = TextFaint) },
+            shape = RoundedCornerShape(10.dp),
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = CardBg,
+                unfocusedContainerColor = CardBg,
+                focusedIndicatorColor = Outline,
+                unfocusedIndicatorColor = Outline,
+            ),
+        )
+
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(null, "release", "snapshot", "old_beta", "old_alpha").forEach { t ->
+                FilterChip(
+                    selected = typeFilter == t,
+                    onClick = { typeFilter = t },
+                    label = { Text(t?.let { typeLabel(it) } ?: "全部", fontSize = 12.sp) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = Green.copy(alpha = 0.2f),
+                        selectedLabelColor = Green,
+                        containerColor = CardBg,
+                        labelColor = TextDim,
+                    ),
+                    border = FilterChipDefaults.filterChipBorder(
+                        enabled = true,
+                        selected = typeFilter == t,
+                        borderColor = Outline,
+                        selectedBorderColor = GreenDim,
+                    ),
+                )
+            }
+        }
+
+        Box(Modifier.fillMaxSize()) {
+            if (filtered.isEmpty()) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text("没有匹配的版本", color = TextFaint, fontSize = 13.sp)
+                }
+            } else {
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                    contentPadding = PaddingValues(2.dp),
+                ) {
+                    items(filtered, key = { it.id }) { v ->
+                        VersionRow(v, selected = v.id == selected, enabled = !busy, onClick = { onSelect(v.id) })
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun VersionRow(v: ManifestVersion, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    val date = v.releaseTime.take(10)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (selected) Green.copy(alpha = 0.13f) else Color.Transparent)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                v.id,
+                color = if (selected) Green else Color(0xFFE6E9EF),
+                fontSize = 14.sp,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (date.isNotBlank()) {
+                Text(date, color = TextFaint, fontSize = 11.sp)
+            }
+        }
+        TypeBadge(v.type)
+    }
+}
+
+// ---------- 主屏幕 ----------
 
 @Composable
 fun LauncherScreen(model: LauncherModel = remember { LauncherModel() }) {
     val s by model.state.collectAsState()
-    MaterialTheme {
-        Column(
+    MaterialTheme(
+        colorScheme = darkColorScheme(
+            primary = Green,
+            onPrimary = Color(0xFF0C2410),
+            secondary = Color(0xFF9CCC9F),
+            background = Bg,
+            onBackground = Color(0xFFE6E9EF),
+            surface = Bg,
+            onSurface = Color(0xFFE6E9EF),
+            outline = Outline,
+        ),
+    ) {
+        Surface(modifier = Modifier.fillMaxSize(), color = Bg, contentColor = Color(0xFFE6E9EF)) {
+            Column(
+                modifier = Modifier.fillMaxSize().padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Header(s.busy, onRefresh = { model.refresh() })
+
+                Row(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    // 左：版本选择
+                    Card(
+                        modifier = Modifier.width(310.dp).fillMaxHeight(),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = CardBg),
+                    ) {
+                        VersionPicker(
+                            versions = s.versions,
+                            selected = s.selected,
+                            latestRelease = s.latestRelease,
+                            busy = s.busy != null,
+                            onSelect = { model.selectVersion(it) },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+
+                    // 右：版本信息 / 操作 / 进度 / 日志
+                    Column(
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        VersionInfoCard(s, onEnsureJava = { model.ensureJava() })
+                        ActionButtons(s, onInstall = { model.install() }, onLaunch = { model.launch() })
+                        s.error?.let { msg ->
+                            Card(
+                                shape = RoundedCornerShape(12.dp),
+                                colors = CardDefaults.cardColors(containerColor = Danger.copy(alpha = 0.1f)),
+                            ) {
+                                Row(
+                                    Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text("⚠ $msg", color = Danger, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                                    TextButton(onClick = { model.dismissError() }) { Text("关闭") }
+                                }
+                            }
+                        }
+                        LogPanel(s.lines, modifier = Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Header(busy: String?, onRefresh: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+                .size(42.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(Green),
+            contentAlignment = Alignment.Center,
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("MC Launcher", style = MaterialTheme.typography.h5)
-                Spacer(Modifier.width(12.dp))
-                Text("数据目录: ${LauncherPaths.dataDir()}", color = Color.Gray, fontSize = 12.sp)
-                Spacer(Modifier.weight(1f))
-                TextButton(onClick = { model.refresh() }) { Text("刷新列表") }
+            Text("MC", color = Color(0xFF0C2410), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.width(12.dp))
+        Column {
+            Text("Minecraft 启动器", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(
+                "数据目录 ${LauncherPaths.dataDir()}",
+                color = TextFaint,
+                fontSize = 11.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Spacer(Modifier.weight(1f))
+        busy?.let {
+            CircularProgressIndicator(
+                Modifier.size(18.dp),
+                strokeWidth = 2.dp,
+                color = Green,
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(it, color = TextDim, fontSize = 13.sp)
+            Spacer(Modifier.width(12.dp))
+        }
+        IconButton(onClick = onRefresh) {
+            Icon(Icons.Filled.Refresh, "刷新版本清单", tint = TextDim)
+        }
+    }
+}
+
+@Composable
+private fun VersionInfoCard(s: LauncherModel.State, onEnsureJava: () -> Unit) {
+    val selectedMeta = s.versions.firstOrNull { it.id == s.selected }
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = CardBg),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (s.selected.isBlank()) {
+                Text("从左侧选择一个版本", color = TextFaint, fontSize = 14.sp)
+                return@Column
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(
-                    value = s.selected,
-                    onValueChange = { model.selectVersion(it) },
-                    label = { Text("游戏版本") },
-                    modifier = Modifier.width(240.dp),
-                    readOnly = s.busy != null,
-                )
-                Spacer(Modifier.width(8.dp))
-                if (s.latestRelease.isNotBlank()) {
-                    TextButton(onClick = { model.selectVersion(s.latestRelease) }) {
-                        Text("用最新正式版 ${s.latestRelease}")
-                    }
-                }
-                s.busy?.let { busy ->
-                    Spacer(Modifier.width(8.dp))
-                    CircularProgressIndicator(
-                        Modifier.height(18.dp).width(18.dp),
-                        strokeWidth = 2.dp,
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(busy, color = Color.Gray, fontSize = 13.sp)
+                Text(s.selected, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.width(10.dp))
+                selectedMeta?.let { TypeBadge(it.type) }
+                if (selectedMeta?.releaseTime?.isNotBlank() == true) {
+                    Spacer(Modifier.width(10.dp))
+                    Text(selectedMeta.releaseTime.take(10), color = TextFaint, fontSize = 12.sp)
                 }
             }
 
             s.info?.let { info ->
+                Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                    StatItem("所需 Java", info.javaMajorVersion?.toString() ?: s.requiredJava?.toString() ?: "?")
+                    StatItem("libraries", info.libraries.size.toString())
+                    StatItem("assets", s.assetCount.toString())
+                    StatItem("客户端 jar", info.client?.size?.let { fmt(it) } ?: "?")
+                }
+
+                val java = s.javaInstall
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("所需 Java: ${s.requiredJava}")
-                    Spacer(Modifier.width(16.dp))
-                    val java = s.javaInstall
-                    if (java != null) {
-                        Text("✔ ${java.source} @ ${java.home}", color = Color(0xFF2E7D32))
-                    } else {
-                        Text("✘ 本地未找到 Java ${s.requiredJava}", color = Color(0xC62828))
-                        Spacer(Modifier.width(8.dp))
-                        TextButton(onClick = { model.ensureJava() }) { Text("下载 Temurin JRE") }
-                    }
-                    Spacer(Modifier.width(16.dp))
-                    Text(
-                        "libraries ${info.libraries.size} · assets ${s.assetCount}",
-                        color = Color.Gray,
-                        fontSize = 13.sp,
-                    )
-                }
-            }
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Button(
-                    onClick = { model.install() },
-                    enabled = s.info != null && s.busy == null,
-                ) { Text("下载游戏文件") }
-                Spacer(Modifier.width(16.dp))
-                val p = s.progress
-                if (p != null && p.total > 0) {
-                    Box(Modifier.width(320.dp).height(18.dp)) {
-                        LinearProgressIndicator(
-                            progress = p.bytesDone.toFloat() / p.bytesTotal.coerceAtLeast(1L),
-                            modifier = Modifier.matchParentSize(),
+                    when {
+                        java != null -> Text(
+                            "✔ JRE ${java.major} 已就绪 · ${java.source} · ${java.home}",
+                            color = Green,
+                            fontSize = 13.sp,
                         )
-                        Text(
-                            "${p.finished}/${p.total} 文件 · ${fmt(p.bytesDone)}/${fmt(p.bytesTotal)}",
-                            modifier = Modifier.align(Alignment.Center),
-                            fontSize = 11.sp,
-                        )
+                        s.requiredJava != null -> {
+                            Text(
+                                "✘ 本地未找到 Java ${s.requiredJava}",
+                                color = Danger,
+                                fontSize = 13.sp,
+                            )
+                            Spacer(Modifier.width(10.dp))
+                            TextButton(onClick = onEnsureJava) {
+                                Text("下载 Temurin JRE", color = Green, fontSize = 12.sp)
+                            }
+                        }
                     }
-                    if (p.failed > 0) {
-                        Spacer(Modifier.width(8.dp))
-                        Text("失败 ${p.failed}", color = Color(0xC62828))
-                    }
-                }
-            }
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Button(
-                    onClick = { model.launch() },
-                    enabled = s.installed && s.javaInstall != null && s.busy == null,
-                ) { Text("启动游戏") }
-                s.status?.let {
-                    Spacer(Modifier.width(16.dp))
-                    Text(it, color = Color.Gray, fontSize = 13.sp)
-                }
-            }
-
-            s.error?.let {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("⚠ $it", color = Color(0xC62828), fontSize = 13.sp)
                     Spacer(Modifier.weight(1f))
-                    TextButton(onClick = { model.dismissError() }) { Text("关闭") }
+                    if (s.progress == null && s.busy == null) {
+                        Text(
+                            if (s.installed) "文件已就绪" else "文件未下载",
+                            color = if (s.installed) Green else TextFaint,
+                            fontSize = 12.sp,
+                        )
+                    }
+                }
+            } ?: run {
+                if (s.busy == null && s.error == null) {
+                    Text("加载版本信息中 …", color = TextFaint, fontSize = 13.sp)
                 }
             }
+        }
+    }
+}
 
-            Text("运行日志（stdout / stderr，最近 ${s.lines.size} 行）", fontSize = 13.sp)
-            Box(
+@Composable
+private fun StatItem(label: String, value: String) {
+    Column(horizontalAlignment = Alignment.Start) {
+        Text(label, color = TextFaint, fontSize = 11.sp)
+        Text(value, color = Color(0xFFE6E9EF), fontSize = 13.sp, fontWeight = FontWeight.Medium)
+    }
+}
+
+@Composable
+private fun ActionButtons(s: LauncherModel.State, onInstall: () -> Unit, onLaunch: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Button(
+                onClick = onInstall,
+                enabled = s.info != null && s.busy == null,
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = CardBg, contentColor = Color(0xFFE6E9EF)),
+                modifier = Modifier.height(44.dp),
+            ) {
+                Text("下载游戏文件", fontWeight = FontWeight.SemiBold)
+            }
+            Button(
+                onClick = onLaunch,
+                enabled = s.installed && s.javaInstall != null && s.busy == null,
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Green, contentColor = Color(0xFF0C2410)),
+                modifier = Modifier.height(44.dp),
+            ) {
+                Text("▶ 启动游戏", fontWeight = FontWeight.Bold)
+            }
+            s.status?.let {
+                Text(it, color = TextDim, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+
+        s.progress?.let { p ->
+            if (p.total > 0) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    LinearProgressIndicator(
+                        progress = { (p.bytesDone.toFloat() / p.bytesTotal.coerceAtLeast(1L)).coerceIn(0f, 1f) },
+                        modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)),
+                        color = Green,
+                        trackColor = Outline,
+                    )
+                    Row {
+                        Text(
+                            "文件 ${p.finished}/${p.total}" +
+                                (if (p.skipped > 0) "（跳过 ${p.skipped}）" else "") +
+                                " · ${fmt(p.bytesDone)} / ${fmt(p.bytesTotal)}",
+                            color = TextDim,
+                            fontSize = 12.sp,
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (p.failed > 0) {
+                            Text("失败 ${p.failed}", color = Danger, fontSize = 12.sp)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LogPanel(lines: List<String>, modifier: Modifier = Modifier) {
+    val scrollState = rememberScrollState()
+    LaunchedEffect(lines.size) {
+        if (lines.isNotEmpty()) {
+            scrollState.animateScrollTo(scrollState.maxValue)
+        }
+    }
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(LogBg),
+    ) {
+        Column(Modifier.fillMaxSize().padding(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("运行日志", color = TextDim, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.width(8.dp))
+                Text("${lines.size} 行 · stdout / stderr", color = TextFaint, fontSize = 11.sp)
+            }
+            Spacer(Modifier.height(8.dp))
+            Column(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .background(Color(0xFF1E1E1E))
-                    .padding(10.dp),
+                    .verticalScroll(scrollState),
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState()),
-                ) {
-                    if (s.lines.isEmpty()) {
-                        Text("（暂无输出）", color = Color.Gray, fontSize = 12.sp)
-                    } else {
-                        s.lines.forEach { line ->
-                            Text(
-                                line,
-                                color = if (line.startsWith("[ERR]")) Color(0xFFE57373) else Color(0xFFD0D0D0),
-                                fontSize = 12.sp,
-                                fontFamily = FontFamily.Monospace,
-                            )
-                        }
+                if (lines.isEmpty()) {
+                    Text("（启动游戏后，输出将显示在这里）", color = TextFaint, fontSize = 12.sp)
+                } else {
+                    lines.forEach { line ->
+                        val err = line.startsWith("[ERR]")
+                        Text(
+                            line,
+                            color = when {
+                                err -> Danger
+                                line.startsWith("[OUT]") -> Color(0xFFC9D1DC)
+                                else -> TextDim
+                            },
+                            fontSize = 12.sp,
+                            fontFamily = FontFamily.Monospace,
+                            lineHeight = 16.sp,
+                        )
                     }
                 }
             }

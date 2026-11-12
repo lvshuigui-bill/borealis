@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><title>原型v3 · 下载中心</title>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>原型v4 · 下载中心</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 body{width:1320px;background:#07090D;color:#E9EDF5;font-family:"Noto Sans CJK SC",sans-serif;padding:20px;}
@@ -10,9 +10,8 @@ body{width:1320px;background:#07090D;color:#E9EDF5;font-family:"Noto Sans CJK SC
 .mc-logo{width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,#93ACFF,#5E7BF5);color:#0A1030;font-weight:800;font-size:10px;display:flex;align-items:center;justify-content:center;}
 .app-name{font-size:13.5px;font-weight:700;letter-spacing:.3px;}
 .sp{flex:1;}
-.acct{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.05);border-radius:999px;padding:4px 11px 4px 5px;font-size:12px;}
+.acct{display:flex;align-items:center;gap:8px;font-size:12px;color:#C9D3E2;padding:4px 6px;border-radius:9px;}
 .avatar{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#6FA8DC,#3B6EA5);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#EAF3FC;}
-.abadge{font-size:10px;background:rgba(255,255,255,.07);color:#9AA6B8;padding:1px 6px;border-radius:5px;}
 .icon-btn{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.05);color:#9AA6B8;display:flex;align-items:center;justify-content:center;font-size:13px;}
 .wbtn{width:30px;height:26px;display:flex;align-items:center;justify-content:center;color:#66738A;font-size:12px;border-radius:7px;}
 .mock-body{flex:1;display:flex;min-height:0;}
@@ -23,44 +22,40 @@ body{width:1320px;background:#07090D;color:#E9EDF5;font-family:"Noto Sans CJK SC
 .nav-item.sel{background:rgba(124,155,255,.14);color:#B9C8FF;font-weight:600;}
 .nav-foot{margin-top:auto;padding:12px;font-size:11px;color:#4E5B72;display:flex;align-items:center;gap:7px;}
 .content{flex:1;min-width:0;background:#0D1119;display:flex;flex-direction:column;}
-.pill{background:rgba(124,155,255,.14);color:#9DB1FF;font-size:11px;padding:3px 10px;border-radius:999px;white-space:nowrap;font-weight:600;}
-.pill.gray{background:rgba(255,255,255,.06);color:#9AA6B8;font-weight:500;}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:11px;font-weight:700;font-size:12.5px;height:34px;}
-.btn.pri{background:linear-gradient(135deg,#8FA6FF,#5E7BF5);color:#081022;box-shadow:0 6px 18px rgba(94,123,245,.3);}
-.btn.sec{background:rgba(255,255,255,.06);color:#C9D3E2;}
-.chip{font-size:11.5px;padding:5px 12px;border-radius:999px;color:#9AA6B8;background:rgba(255,255,255,.05);white-space:nowrap;display:inline-flex;align-items:center;gap:6px;font-weight:500;}
-.chip.on{background:rgba(124,155,255,.16);color:#B9C8FF;font-weight:600;}
+.tag{font-size:11px;font-weight:600;white-space:nowrap;}
+.tag.a{color:#9DB1FF;}.tag.s{color:#8FC3EC;}.tag.m{color:#45D6A4;}.tag.o{color:#E8A857;}.tag.d{color:#7E8BA1;font-weight:500;}
+.tbtn{font-size:12.5px;color:#AAB6C9;background:transparent;border-radius:9px;padding:7px 13px;font-weight:500;display:inline-flex;align-items:center;gap:7px;}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:11px;font-weight:700;font-size:12.5px;height:34px;padding:0 18px;background:linear-gradient(135deg,#8FA6FF,#5E7BF5);color:#081022;box-shadow:0 5px 16px rgba(94,123,245,.32);}
 .iicon{border-radius:11px;display:flex;align-items:center;justify-content:center;font-weight:800;color:rgba(255,255,255,.94);text-shadow:0 1px 3px rgba(0,0,0,.45);}
-.tabs{height:52px;flex:0 0 52px;display:flex;align-items:center;gap:6px;padding:0 18px;border-bottom:1px solid rgba(255,255,255,.04);}
-.tab{font-size:12.5px;padding:7px 15px;border-radius:10px;color:#8B98AE;background:transparent;font-weight:500;}
-.tab.on{color:#B9C8FF;font-weight:600;background:rgba(124,155,255,.15);}
+.tabs{height:52px;flex:0 0 52px;display:flex;align-items:center;gap:4px;padding:0 18px;border-bottom:1px solid rgba(255,255,255,.04);}
+.tab{font-size:12.5px;padding:8px 14px;border-radius:10px;color:#8B98AE;font-weight:500;}
+.tab.on{color:#B9C8FF;font-weight:600;box-shadow:inset 0 -2px 0 #5E7BF5;}
 .body{flex:1;display:flex;min-height:0;}
-.frail{width:212px;flex:0 0 212px;padding:16px 14px;display:flex;flex-direction:column;gap:16px;background:#0E121A;}
-.f-label{font-size:11px;color:#4E5B72;margin-bottom:8px;letter-spacing:2px;}
-.seg{display:flex;flex-direction:column;background:rgba(255,255,255,.04);border-radius:11px;overflow:hidden;}
-.seg span{font-size:12px;padding:8px 14px;color:#7E8BA1;}
-.seg span.on{background:rgba(124,155,255,.16);color:#B9C8FF;font-weight:600;}
-.f-chips{display:flex;flex-wrap:wrap;gap:7px;}
-.results{flex:1;display:flex;flex-direction:column;min-width:0;padding:16px 18px;gap:13px;overflow:hidden;}
-.banner{height:98px;flex:0 0 98px;border-radius:16px;background:linear-gradient(120deg,rgba(94,123,245,.2),rgba(111,168,220,.1)),#131926;display:flex;align-items:center;gap:15px;padding:0 20px;box-shadow:0 6px 20px rgba(0,0,0,.25);}
-.r-row{height:66px;flex:0 0 66px;display:grid;grid-template-columns:44px 1fr 150px 84px 62px 128px;gap:12px;align-items:center;background:#151B26;border-radius:14px;padding:0 16px;box-shadow:0 3px 12px rgba(0,0,0,.18);}
-.r-row:hover{background:#1A2130;}
+.frail{width:212px;flex:0 0 212px;padding:16px 14px;display:flex;flex-direction:column;gap:18px;background:#0E121A;}
+.f-label{font-size:11px;color:#4E5B72;margin-bottom:9px;letter-spacing:2px;}
+.f-opt{font-size:12.5px;color:#7E8BA1;padding:6px 4px;display:flex;align-items:center;gap:8px;line-height:1.4;}
+.f-opt.on{color:#B9C8FF;font-weight:600;}
+.f-chips{display:flex;flex-wrap:wrap;gap:4px 14px;}
+.f-chip{font-size:12px;color:#7E8BA1;padding:4px 0;}
+.f-chip.on{color:#B9C8FF;font-weight:600;}
+.results{flex:1;display:flex;flex-direction:column;min-width:0;padding:16px 18px;gap:10px;overflow:hidden;}
+.banner{height:96px;flex:0 0 96px;border-radius:16px;background:#141A26;display:flex;align-items:center;gap:15px;padding:0 20px;}
+.r-row{height:64px;flex:0 0 64px;display:grid;grid-template-columns:44px 1fr 140px 84px 64px 128px;gap:12px;align-items:center;padding:8px 14px;border-radius:14px;}
+.r-row:hover{background:rgba(255,255,255,.03);}
 .r-name{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;}
 .r-auth{font-size:11px;color:#5E6B82;font-weight:400;}
 .r-desc{font-size:11px;color:#66738A;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .r-stat{font-size:11px;color:#66738A;line-height:1.55;}
-.cmp-ok{color:#45D6A4;font-size:11.5px;font-weight:700;}
-.cmp-no{color:#5E6B82;font-size:11px;}
 .foot{height:34px;flex:0 0 34px;display:flex;align-items:center;padding:0 18px;font-size:11.5px;color:#4E5B72;border-top:1px solid rgba(255,255,255,.04);}
 .note{margin-top:12px;font-size:12px;color:#66738A;line-height:1.75;}
 .note li{margin-left:18px;}
 </style></head><body>
-<div class="caption"><b>⑤ 下载中心 · 浏览/添加（四重过滤）</b> <span>—— 结果行做圆角卡片块，兼容性徽章薄荷绿/灰蓝</span></div>
+<div class="caption"><b>⑤ 下载中心 · 浏览/添加（v4）</b> <span>—— 筛选选项/来源/兼容性全改纯文字，结果行去卡片化</span></div>
 <div class="mock">
   <div class="topbar">
     <div class="mc-logo">MC</div><div class="app-name">Minecraft 启动器</div>
     <div class="sp"></div>
-    <div class="acct"><div class="avatar">S</div>Steve<span class="abadge">微软</span><span style="color:#4E5B72;font-size:10px;">▾</span></div>
+    <div class="acct"><div class="avatar">S</div>Steve<span class="tag d" style="font-size:10.5px;">微软 ▾</span></div>
     <div class="icon-btn">⚙</div><div class="icon-btn">?</div>
     <div class="wbtn">—</div><div class="wbtn">□</div><div class="wbtn">✕</div>
   </div>
@@ -80,66 +75,68 @@ body{width:1320px;background:#07090D;color:#E9EDF5;font-family:"Noto Sans CJK SC
       <div class="tabs">
         <span class="tab on">模组</span><span class="tab">光影</span><span class="tab">资源包</span><span class="tab">世界</span><span class="tab">整合包</span><span class="tab">游戏版本</span>
         <div class="sp"></div>
-        <span class="chip">🔒 目标：生存主实例 · 1.21.11 · Fabric <span style="color:#4E5B72;">▾</span></span>
+        <span style="font-size:12px;color:#8B98AE;display:flex;align-items:center;gap:7px;">🔒 目标：生存主实例 · <span class="tag a">1.21.11</span> · <span class="tag s">Fabric</span> <span style="color:#4E5B72;">▾</span></span>
       </div>
       <div class="body">
         <div class="frail">
           <div>
             <div class="f-label">来源</div>
-            <div class="seg"><span class="on">双源（Modrinth 优先）</span><span>Modrinth</span><span>CurseForge</span></div>
+            <div class="f-opt on">双源（Modrinth 优先）</div>
+            <div class="f-opt">Modrinth</div>
+            <div class="f-opt">CurseForge</div>
           </div>
           <div>
             <div class="f-label">类别</div>
-            <div class="f-chips"><span class="chip on">全部</span><span class="chip">性能</span><span class="chip">光影</span><span class="chip">物品管理</span><span class="chip">地图</span><span class="chip">工具</span><span class="chip">装饰</span></div>
+            <div class="f-chips"><span class="f-chip on">全部</span><span class="f-chip">性能</span><span class="f-chip">光影</span><span class="f-chip">物品管理</span><span class="f-chip">地图</span><span class="f-chip">工具</span><span class="f-chip">装饰</span></div>
           </div>
           <div>
             <div class="f-label">兼容性</div>
-            <div class="f-chips"><span class="chip on">仅显示兼容 1.21.11</span></div>
+            <div class="f-opt on">仅显示兼容 1.21.11</div>
             <div style="margin-top:9px;font-size:10.5px;color:#3E4A5F;line-height:1.65;">不兼容结果灰显并标注原因（版本/加载器）</div>
           </div>
           <div style="margin-top:auto;font-size:10.5px;color:#3E4A5F;line-height:1.75;">排序：下载量 / 更新 / 相关度<br>搜索防抖 300ms，支持中文</div>
         </div>
         <div class="results">
           <div class="banner">
-            <span class="iicon" style="width:64px;height:64px;font-size:15px;background:linear-gradient(135deg,#5B9BD5,#1A3A5C);">Sky</span>
+            <span class="iicon" style="width:62px;height:62px;font-size:15px;background:linear-gradient(135deg,#5B9BD5,#1A3A5C);">Sky</span>
             <div style="flex:1;min-width:0;">
-              <div style="font-size:14px;font-weight:800;">SkyFactory 4 <span class="pill gray" style="margin-left:5px;">整合包</span></div>
-              <div style="font-size:11.5px;color:#66738A;margin-top:6px;">1.20.1 · NeoForge · 214 个模组 · 展开显示前 20 个模组图标 + "等 N 个"</div>
+              <div style="font-size:14px;font-weight:800;">SkyFactory 4 <span class="tag d">整合包</span></div>
+              <div style="font-size:11.5px;color:#66738A;margin-top:7px;">1.20.1 · NeoForge · 214 个模组 · 展开显示前 20 个模组图标 + "等 N 个"</div>
             </div>
-            <div class="btn pri" style="width:108px;">创建实例</div>
-            <div class="btn sec" style="width:88px;">查看详情</div>
+            <div class="btn" style="width:104px;">创建实例</div>
+            <span class="tbtn">查看详情</span>
           </div>
           <div class="r-row">
             <span class="iicon" style="width:40px;height:40px;font-size:13px;background:linear-gradient(135deg,#42A5F5,#0D47A1);">S</span>
             <div style="min-width:0;"><div class="r-name">Sodium <span class="r-auth">jellylxy</span></div><div class="r-desc">为 Minecraft 重写渲染器的性能优化模组，与 Iris 光影兼容</div></div>
             <div class="r-stat">⇣ 2.1M<br>3 天前更新</div>
-            <span class="pill gray">Modrinth</span>
-            <span class="cmp-ok">✓ 兼容</span>
-            <div style="display:flex;gap:7px;"><span class="btn pri" style="flex:1;">安装到 ▾</span><span class="icon-btn" style="width:34px;">🔗</span></div>
+            <span class="tag d">Modrinth</span>
+            <span class="tag m">✓ 兼容</span>
+            <div style="display:flex;gap:8px;align-items:center;"><span class="btn" style="flex:1;">安装到 ▾</span><span class="icon-btn" style="width:32px;">🔗</span></div>
           </div>
           <div class="r-row">
             <span class="iicon" style="width:40px;height:40px;font-size:13px;background:linear-gradient(135deg,#7E57C2,#311B92);">I</span>
             <div style="min-width:0;"><div class="r-name">Iris <span class="r-auth">coderbot</span></div><div class="r-desc">在 Fabric 上支持 OptiFine 格式光影包（.zip 放入光影文件夹）</div></div>
             <div class="r-stat">⇣ 860K<br>上周更新</div>
-            <span class="pill gray">Modrinth</span>
-            <span class="cmp-ok">✓ 兼容</span>
-            <div style="display:flex;gap:7px;"><span class="btn pri" style="flex:1;">安装到 ▾</span><span class="icon-btn" style="width:34px;">🔗</span></div>
+            <span class="tag d">Modrinth</span>
+            <span class="tag m">✓ 兼容</span>
+            <div style="display:flex;gap:8px;align-items:center;"><span class="btn" style="flex:1;">安装到 ▾</span><span class="icon-btn" style="width:32px;">🔗</span></div>
           </div>
           <div class="r-row">
             <span class="iicon" style="width:40px;height:40px;font-size:13px;background:linear-gradient(135deg,#26A69A,#004D40);">L</span>
             <div style="min-width:0;"><div class="r-name">Lithium <span class="r-auth">jellylxy</span></div><div class="r-desc">服务端/客户端逻辑通用性能优化，独立无依赖</div></div>
             <div class="r-stat">⇣ 1.4M<br>5 天前更新</div>
-            <span class="pill gray">双源</span>
-            <span class="cmp-ok">✓ 兼容</span>
-            <div style="display:flex;gap:7px;"><span class="btn pri" style="flex:1;">安装到 ▾</span><span class="icon-btn" style="width:34px;">🔗</span></div>
+            <span class="tag d">双源</span>
+            <span class="tag m">✓ 兼容</span>
+            <div style="display:flex;gap:8px;align-items:center;"><span class="btn" style="flex:1;">安装到 ▾</span><span class="icon-btn" style="width:32px;">🔗</span></div>
           </div>
           <div class="r-row">
             <span class="iicon" style="width:40px;height:40px;font-size:13px;background:linear-gradient(135deg,#8D6E63,#4E342E);">X</span>
-            <div style="min-width:0;"><div class="r-name">Xaero's Minimap <span class="r-auth">Xaero</span></div><div class="r-desc">小地图 + 路点导航（Forge 版；Fabric 用户推荐 Litematica）</div></div>
+            <div style="min-width:0;"><div class="r-name" style="color:#8B98AE;">Xaero's Minimap <span class="r-auth">Xaero</span></div><div class="r-desc">小地图 + 路点导航（Forge 版；Fabric 用户推荐 Litematica）</div></div>
             <div class="r-stat">⇣ 3.2M<br>2 周前更新</div>
-            <span class="pill gray">CurseForge</span>
-            <span class="cmp-no">✕ 需 Forge</span>
-            <div style="display:flex;gap:7px;"><span class="btn sec" style="flex:1;opacity:.45;">不兼容</span><span class="icon-btn" style="width:34px;">🔗</span></div>
+            <span class="tag d">CurseForge</span>
+            <span class="tag d">✕ 需 Forge</span>
+            <div style="display:flex;gap:8px;align-items:center;"><span style="font-size:12px;color:#4E5B72;">不兼容</span><span class="icon-btn" style="width:32px;">🔗</span></div>
           </div>
           <div class="foot">显示 4 / 约 3,210 个结果 · 按下载量排序 ▾ · 来源 API 直连，失败自动切备用源</div>
         </div>
@@ -148,8 +145,8 @@ body{width:1320px;background:#07090D;color:#E9EDF5;font-family:"Noto Sans CJK SC
   </div>
 </div>
 <ul class="note">
-  <li>结果行 = 圆角卡片块（留白分层），不再逐行描边；"安装到 ▾" 与 🔗 并列可见（CF-I-3648 修正）</li>
-  <li>兼容性徽章：✓ 兼容 = 薄荷绿 / ✕ 需 Forge = 灰蓝 + 原因文字</li>
-  <li>左过滤栏：来源分段 + 类别 chip（真按钮）+ 兼容性开关，"目标"锁定当前实例（右上角 chip）</li>
+  <li>左过滤栏：来源/兼容性选项从分段盒/chip 改纯文字列表（选中=靛蓝加粗），类别是逗号间隔的文字项</li>
+  <li>结果行去掉卡片背景与投影，落回平铺列表（hover 才有淡底）；"Modrinth / 双源" 来源和 "✓ 兼容" 全部是纯文字标注</li>
+  <li>"安装到 ▾" 保留实心小按钮（它是动作），🔗 是文字图标；右上角"目标"锁定也是纯文字</li>
 </ul>
 </body></html>

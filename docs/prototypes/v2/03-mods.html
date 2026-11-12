@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><title>原型v3 · 实例详情·模组管理</title>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>原型v4 · 实例详情·模组管理</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 body{width:1320px;background:#07090D;color:#E9EDF5;font-family:"Noto Sans CJK SC",sans-serif;padding:20px;}
@@ -10,9 +10,8 @@ body{width:1320px;background:#07090D;color:#E9EDF5;font-family:"Noto Sans CJK SC
 .mc-logo{width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,#93ACFF,#5E7BF5);color:#0A1030;font-weight:800;font-size:10px;display:flex;align-items:center;justify-content:center;}
 .app-name{font-size:13.5px;font-weight:700;letter-spacing:.3px;}
 .sp{flex:1;}
-.acct{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.05);border-radius:999px;padding:4px 11px 4px 5px;font-size:12px;}
+.acct{display:flex;align-items:center;gap:8px;font-size:12px;color:#C9D3E2;padding:4px 6px;border-radius:9px;}
 .avatar{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#6FA8DC,#3B6EA5);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#EAF3FC;}
-.abadge{font-size:10px;background:rgba(255,255,255,.07);color:#9AA6B8;padding:1px 6px;border-radius:5px;}
 .icon-btn{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.05);color:#9AA6B8;display:flex;align-items:center;justify-content:center;font-size:13px;}
 .wbtn{width:30px;height:26px;display:flex;align-items:center;justify-content:center;color:#66738A;font-size:12px;border-radius:7px;}
 .mock-body{flex:1;display:flex;min-height:0;}
@@ -23,14 +22,13 @@ body{width:1320px;background:#07090D;color:#E9EDF5;font-family:"Noto Sans CJK SC
 .nav-item.sel{background:rgba(124,155,255,.14);color:#B9C8FF;font-weight:600;}
 .nav-foot{margin-top:auto;padding:12px;font-size:11px;color:#4E5B72;display:flex;align-items:center;gap:7px;}
 .content{flex:1;min-width:0;background:#0D1119;display:flex;flex-direction:column;}
-.pill{background:rgba(124,155,255,.14);color:#9DB1FF;font-size:11px;padding:3px 10px;border-radius:999px;white-space:nowrap;font-weight:600;}
-.pill.gray{background:rgba(255,255,255,.06);color:#9AA6B8;font-weight:500;}
-.pill.steel{background:rgba(111,168,220,.16);color:#8FC3EC;font-weight:600;}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;font-weight:700;font-size:13px;height:40px;}
-.btn.pri{background:linear-gradient(135deg,#8FA6FF,#5E7BF5);color:#081022;box-shadow:0 8px 24px rgba(94,123,245,.35);}
-.btn.sec{background:rgba(255,255,255,.06);color:#C9D3E2;}
+.tag{font-size:11px;font-weight:600;white-space:nowrap;}
+.tag.a{color:#9DB1FF;}.tag.s{color:#8FC3EC;}.tag.m{color:#45D6A4;}.tag.o{color:#E8A857;}.tag.d{color:#7E8BA1;font-weight:500;}
+.tbtn{font-size:12.5px;color:#AAB6C9;background:transparent;border-radius:9px;padding:7px 13px;font-weight:500;display:inline-flex;align-items:center;gap:7px;}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;font-weight:700;font-size:13px;height:44px;padding:0 26px;background:linear-gradient(135deg,#8FA6FF,#5E7BF5);color:#081022;box-shadow:0 8px 24px rgba(94,123,245,.35);}
+.btn.sm{height:36px;font-size:12.5px;padding:0 18px;border-radius:10px;}
 .iicon{border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;color:rgba(255,255,255,.94);text-shadow:0 1px 3px rgba(0,0,0,.45);}
-.d-top{height:64px;flex:0 0 64px;display:flex;align-items:center;gap:12px;padding:0 18px;background:#10151F;border-bottom:1px solid rgba(255,255,255,.04);}
+.d-top{height:64px;flex:0 0 64px;display:flex;align-items:center;gap:13px;padding:0 18px;background:#10151F;border-bottom:1px solid rgba(255,255,255,.04);}
 .d-rest{flex:1;display:flex;min-height:0;}
 .subnav{width:180px;flex:0 0 180px;padding:16px 10px;display:flex;flex-direction:column;gap:5px;background:#0E121A;}
 .sub-item{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:10px;font-size:12.5px;color:#8B98AE;}
@@ -38,7 +36,7 @@ body{width:1320px;background:#07090D;color:#E9EDF5;font-family:"Noto Sans CJK SC
 .sub-item.sel{background:rgba(124,155,255,.14);color:#B9C8FF;font-weight:600;}
 .sub-item.sel .bdg{color:#9DB1FF;}
 .main{flex:1;display:flex;flex-direction:column;min-width:0;padding:16px 20px 0 20px;}
-.m-head{display:flex;align-items:center;gap:10px;height:38px;flex:0 0 38px;}
+.m-head{display:flex;align-items:center;gap:12px;height:38px;flex:0 0 38px;}
 .search{height:36px;background:rgba(7,10,16,.55);border-radius:11px;display:flex;align-items:center;gap:8px;padding:0 14px;color:#5E6B82;font-size:12.5px;}
 .l-head{display:grid;grid-template-columns:26px 1fr 130px 90px 64px 30px;gap:12px;align-items:center;height:30px;font-size:11px;color:#4E5B72;padding:0 14px;letter-spacing:.5px;}
 .m-list{flex:1;overflow:hidden;}
@@ -49,20 +47,20 @@ body{width:1320px;background:#07090D;color:#E9EDF5;font-family:"Noto Sans CJK SC
 .cbx.on{background:#7C9BFF;}
 .cbx.on::after{content:"✓";position:absolute;color:#081022;font-size:11px;font-weight:800;top:-2.5px;left:2.5px;}
 .tgl{width:34px;height:19px;border-radius:10px;background:rgba(255,255,255,.1);position:relative;}
-.tgl::after{content:"";position:absolute;width:13px;height:13px;border-radius:50%;background:#7E8BA1;top:3px;left:3px;transition:left .15s;}
+.tgl::after{content:"";position:absolute;width:13px;height:13px;border-radius:50%;background:#7E8BA1;top:3px;left:3px;}
 .tgl.on{background:rgba(124,155,255,.5);}
 .tgl.on::after{left:18px;background:#B9C8FF;}
 .udot{width:8px;height:8px;border-radius:50%;background:#E8A857;box-shadow:0 0 7px rgba(232,168,87,.8);display:inline-block;}
-.m-bar{height:52px;flex:0 0 52px;display:flex;align-items:center;gap:9px;padding:0 20px;background:#0F131C;border-top:1px solid rgba(255,255,255,.04);font-size:12px;color:#8B98AE;}
+.m-bar{height:52px;flex:0 0 52px;display:flex;align-items:center;gap:6px;padding:0 20px;background:#0F131C;border-top:1px solid rgba(255,255,255,.04);font-size:12px;color:#8B98AE;}
 .note{margin-top:12px;font-size:12px;color:#66738A;line-height:1.75;}
 .note li{margin-left:18px;}
 </style></head><body>
-<div class="caption"><b>③ 实例详情 · 模组管理（编辑态）</b> <span>—— 行与行之间用留白分层，不再一条线一根棍</span></div>
+<div class="caption"><b>③ 实例详情 · 模组管理（v4）</b> <span>—— 顶条徽章去框；底部操作条改纯文字按钮</span></div>
 <div class="mock">
   <div class="topbar">
     <div class="mc-logo">MC</div><div class="app-name">Minecraft 启动器</div>
     <div class="sp"></div>
-    <div class="acct"><div class="avatar">S</div>Steve<span class="abadge">微软</span><span style="color:#4E5B72;font-size:10px;">▾</span></div>
+    <div class="acct"><div class="avatar">S</div>Steve<span class="tag d" style="font-size:10.5px;">微软 ▾</span></div>
     <div class="icon-btn">⚙</div><div class="icon-btn">?</div>
     <div class="wbtn">—</div><div class="wbtn">□</div><div class="wbtn">✕</div>
   </div>
@@ -83,10 +81,10 @@ body{width:1320px;background:#07090D;color:#E9EDF5;font-family:"Noto Sans CJK SC
         <div class="icon-btn">←</div>
         <div class="iicon" style="width:40px;height:40px;font-size:16px;background:linear-gradient(135deg,#7CB342,#33691E);">生</div>
         <span style="font-size:15px;font-weight:700;letter-spacing:.3px;">生存主实例 <span style="color:#4E5B72;font-size:11px;">✎</span></span>
-        <span class="pill">1.21.11</span><span class="pill steel">Fabric</span>
+        <span style="font-size:12px;color:#8B98AE;">1.21.11 <span class="tag s">· Fabric</span></span>
         <div class="sp"></div>
-        <div class="btn sec" style="width:106px;height:38px;font-size:12.5px;">重新校验</div>
-        <div class="btn pri" style="width:150px;height:44px;">▶ 启动游戏</div>
+        <span class="tbtn">重新校验</span>
+        <div class="btn">▶ 启动游戏</div>
         <div class="icon-btn">▣</div>
       </div>
       <div class="d-rest">
@@ -100,10 +98,10 @@ body{width:1320px;background:#07090D;color:#E9EDF5;font-family:"Noto Sans CJK SC
         </div>
         <div class="main">
           <div class="m-head">
-            <span style="font-size:13.5px;font-weight:700;letter-spacing:.3px;">已安装模组</span><span class="pill gray">6</span>
+            <span style="font-size:13.5px;font-weight:700;letter-spacing:.3px;">已安装模组 <span class="tag d">6</span></span>
             <div class="sp"></div>
             <div class="search" style="width:230px;">⌕ 搜索已装模组…</div>
-            <div class="btn pri" style="width:112px;height:36px;font-size:12.5px;">＋ 添加模组</div>
+            <div class="btn sm">＋ 添加模组</div>
           </div>
           <div class="l-head"><span class="cbx on"></span><span>名称</span><span>版本</span><span>启用</span><span>更新</span><span></span></div>
           <div class="m-list">
@@ -147,11 +145,11 @@ body{width:1320px;background:#07090D;color:#E9EDF5;font-family:"Noto Sans CJK SC
           <div class="m-bar">
             <span class="cbx on"></span>2 个已选
             <div class="sp"></div>
-            <div class="btn sec" style="height:33px;font-size:12px;padding:0 14px;">启用选中</div>
-            <div class="btn sec" style="height:33px;font-size:12px;padding:0 14px;">禁用选中</div>
-            <div class="btn sec" style="height:33px;font-size:12px;padding:0 14px;">删除选中</div>
-            <div class="btn sec" style="height:33px;font-size:12px;padding:0 14px;"><span class="udot"></span> 检查更新</div>
-            <div class="btn sec" style="height:33px;font-size:12px;padding:0 14px;">📂 模组文件夹</div>
+            <span class="tbtn">启用选中</span>
+            <span class="tbtn">禁用选中</span>
+            <span class="tbtn">删除选中</span>
+            <span class="tbtn"><span class="udot"></span> 检查更新</span>
+            <span class="tbtn">📂 模组文件夹</span>
           </div>
         </div>
       </div>
@@ -159,8 +157,8 @@ body{width:1320px;background:#07090D;color:#E9EDF5;font-family:"Noto Sans CJK SC
   </div>
 </div>
 <ul class="note">
-  <li>列表去分隔线：行间距 4px + 圆角 hover 高亮，层次靠"块与块的空隙"表达而不是线</li>
-  <li>toggle / 复选框 / 选中态统一靛蓝；"有更新"仍是琥珀点（语义色不动）；"游戏文件 ✓" 子菜单徽章用薄荷绿</li>
-  <li>"添加模组"进下载中心（页⑤）；底部操作条常驻，禁用≠删除</li>
+  <li>顶条："1.21.11 · Fabric" 从两个小胶囊变成一行纯文字；"重新校验"从按钮盒变成文字按钮（hover 时才有底色）</li>
+  <li>底部操作条：5 个灰盒子变成 5 个纯文字按钮，视觉噪音大幅下降，"2 个已选"直接是文字</li>
+  <li>列表本身维持扁平（行无盒子），toggle/复选框是控件，保留</li>
 </ul>
 </body></html>

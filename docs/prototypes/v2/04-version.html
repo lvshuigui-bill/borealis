@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><title>原型v3 · 版本与加载器</title>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>原型v4 · 版本与加载器</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 body{width:1320px;background:#07090D;color:#E9EDF5;font-family:"Noto Sans CJK SC",sans-serif;padding:20px;}
@@ -10,9 +10,8 @@ body{width:1320px;background:#07090D;color:#E9EDF5;font-family:"Noto Sans CJK SC
 .mc-logo{width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,#93ACFF,#5E7BF5);color:#0A1030;font-weight:800;font-size:10px;display:flex;align-items:center;justify-content:center;}
 .app-name{font-size:13.5px;font-weight:700;letter-spacing:.3px;}
 .sp{flex:1;}
-.acct{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.05);border-radius:999px;padding:4px 11px 4px 5px;font-size:12px;}
+.acct{display:flex;align-items:center;gap:8px;font-size:12px;color:#C9D3E2;padding:4px 6px;border-radius:9px;}
 .avatar{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#6FA8DC,#3B6EA5);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#EAF3FC;}
-.abadge{font-size:10px;background:rgba(255,255,255,.07);color:#9AA6B8;padding:1px 6px;border-radius:5px;}
 .icon-btn{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.05);color:#9AA6B8;display:flex;align-items:center;justify-content:center;font-size:13px;}
 .wbtn{width:30px;height:26px;display:flex;align-items:center;justify-content:center;color:#66738A;font-size:12px;border-radius:7px;}
 .mock-body{flex:1;display:flex;min-height:0;}
@@ -23,13 +22,12 @@ body{width:1320px;background:#07090D;color:#E9EDF5;font-family:"Noto Sans CJK SC
 .nav-item.sel{background:rgba(124,155,255,.14);color:#B9C8FF;font-weight:600;}
 .nav-foot{margin-top:auto;padding:12px;font-size:11px;color:#4E5B72;display:flex;align-items:center;gap:7px;}
 .content{flex:1;min-width:0;background:#0D1119;display:flex;flex-direction:column;}
-.pill{background:rgba(124,155,255,.14);color:#9DB1FF;font-size:11px;padding:3px 10px;border-radius:999px;white-space:nowrap;font-weight:600;}
-.pill.gray{background:rgba(255,255,255,.06);color:#9AA6B8;font-weight:500;}
-.pill.steel{background:rgba(111,168,220,.16);color:#8FC3EC;font-weight:600;}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;font-weight:700;font-size:13px;height:40px;}
-.btn.pri{background:linear-gradient(135deg,#8FA6FF,#5E7BF5);color:#081022;box-shadow:0 8px 24px rgba(94,123,245,.35);}
+.tag{font-size:11px;font-weight:600;white-space:nowrap;}
+.tag.a{color:#9DB1FF;}.tag.s{color:#8FC3EC;}.tag.m{color:#45D6A4;}.tag.o{color:#E8A857;}.tag.d{color:#7E8BA1;font-weight:500;}
+.tbtn{font-size:12.5px;color:#9DB1FF;background:transparent;border-radius:9px;padding:7px 13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;font-weight:700;font-size:13px;height:44px;padding:0 26px;background:linear-gradient(135deg,#8FA6FF,#5E7BF5);color:#081022;box-shadow:0 8px 24px rgba(94,123,245,.35);}
 .iicon{border-radius:11px;display:flex;align-items:center;justify-content:center;font-weight:800;color:rgba(255,255,255,.94);text-shadow:0 1px 3px rgba(0,0,0,.45);}
-.d-top{height:64px;flex:0 0 64px;display:flex;align-items:center;gap:12px;padding:0 18px;background:#10151F;border-bottom:1px solid rgba(255,255,255,.04);}
+.d-top{height:64px;flex:0 0 64px;display:flex;align-items:center;gap:13px;padding:0 18px;background:#10151F;border-bottom:1px solid rgba(255,255,255,.04);}
 .d-rest{flex:1;display:flex;min-height:0;}
 .subnav{width:180px;flex:0 0 180px;padding:16px 10px;display:flex;flex-direction:column;gap:5px;background:#0E121A;}
 .sub-item{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:10px;font-size:12.5px;color:#8B98AE;}
@@ -38,36 +36,35 @@ body{width:1320px;background:#07090D;color:#E9EDF5;font-family:"Noto Sans CJK SC
 .sub-item.sel .bdg{color:#9DB1FF;}
 .main{flex:1;display:flex;flex-direction:column;min-width:0;padding:18px;gap:16px;}
 .loaders{display:flex;gap:14px;align-items:flex-start;}
-.ltile{width:100px;height:106px;background:#151B26;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.2);}
-.ltile.sel{background:rgba(124,155,255,.12);box-shadow:inset 0 0 0 1.5px rgba(124,155,255,.5),0 6px 20px rgba(94,123,245,.18);}
+.ltile{width:100px;height:104px;background:#141A26;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;}
+.ltile.sel{background:rgba(124,155,255,.12);box-shadow:0 0 0 1.5px rgba(124,155,255,.55),0 0 24px rgba(94,123,245,.25);}
 .ltile .nm{font-size:11.5px;font-weight:700;}
 .ltile .st{font-size:10px;color:#5E6B82;}
 .ltile.sel .st{color:#9DB1FF;}
 .ver-area{flex:1;display:flex;gap:16px;min-height:0;}
-.track{width:150px;flex:0 0 150px;display:flex;flex-direction:column;gap:7px;}
-.t-item{height:38px;display:flex;align-items:center;padding:0 15px;border-radius:11px;font-size:12.5px;color:#8B98AE;background:rgba(255,255,255,.04);}
+.track{width:150px;flex:0 0 150px;display:flex;flex-direction:column;gap:6px;}
+.t-item{height:38px;display:flex;align-items:center;padding:0 15px;border-radius:11px;font-size:12.5px;color:#8B98AE;}
 .t-item .n{margin-left:auto;font-size:10.5px;color:#4E5B72;}
-.t-item.sel{background:rgba(124,155,255,.15);color:#B9C8FF;font-weight:600;}
+.t-item.sel{background:rgba(124,155,255,.14);color:#B9C8FF;font-weight:600;}
 .t-item.sel .n{color:#9DB1FF;}
 .search{height:34px;background:rgba(7,10,16,.55);border-radius:11px;display:flex;align-items:center;gap:8px;padding:0 13px;color:#5E6B82;font-size:12.5px;margin-top:8px;}
-.v-list{flex:1;background:#131926;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;padding:6px 0;}
-.v-head{display:grid;grid-template-columns:1fr 110px 90px 90px 120px;gap:10px;padding:9px 20px;font-size:11px;color:#4E5B72;letter-spacing:.5px;}
-.v-row{display:grid;grid-template-columns:1fr 110px 90px 90px 120px;gap:10px;align-items:center;padding:11px 20px;font-size:12.5px;border-radius:12px;margin:1px 6px;}
+.v-list{flex:1;display:flex;flex-direction:column;padding:4px 6px;}
+.v-head{display:grid;grid-template-columns:1fr 110px 90px 90px 120px;gap:10px;padding:9px 16px;font-size:11px;color:#4E5B72;letter-spacing:.5px;}
+.v-row{display:grid;grid-template-columns:1fr 110px 90px 90px 120px;gap:10px;align-items:center;padding:12px 16px;font-size:12.5px;border-radius:12px;}
 .v-row:hover{background:rgba(255,255,255,.03);}
-.v-row.cur{background:rgba(124,155,255,.12);}
+.v-row.cur{background:rgba(124,155,255,.10);}
 .v-row .vid{font-weight:700;font-size:13px;letter-spacing:.3px;}
 .v-row.cur .vid{color:#B9C8FF;}
 .v-row .dim{color:#66738A;font-size:11.5px;}
-.dl-chip{font-size:11px;padding:4.5px 13px;border-radius:999px;color:#C9D3E2;background:rgba(255,255,255,.07);justify-self:start;font-weight:500;}
 .note{margin-top:12px;font-size:12px;color:#66738A;line-height:1.75;}
 .note li{margin-left:18px;}
 </style></head><body>
-<div class="caption"><b>④ 实例详情 · 版本与加载器</b> <span>—— 加载器磁贴选中态用内嵌光环，版本列表圆角块间留白</span></div>
+<div class="caption"><b>④ 实例详情 · 版本与加载器（v4）</b> <span>—— 版本列表去容器，Java/状态改纯文字，"下载并切换"变文字链接</span></div>
 <div class="mock">
   <div class="topbar">
     <div class="mc-logo">MC</div><div class="app-name">Minecraft 启动器</div>
     <div class="sp"></div>
-    <div class="acct"><div class="avatar">S</div>Steve<span class="abadge">微软</span><span style="color:#4E5B72;font-size:10px;">▾</span></div>
+    <div class="acct"><div class="avatar">S</div>Steve<span class="tag d" style="font-size:10.5px;">微软 ▾</span></div>
     <div class="icon-btn">⚙</div><div class="icon-btn">?</div>
     <div class="wbtn">—</div><div class="wbtn">□</div><div class="wbtn">✕</div>
   </div>
@@ -88,9 +85,9 @@ body{width:1320px;background:#07090D;color:#E9EDF5;font-family:"Noto Sans CJK SC
         <div class="icon-btn">←</div>
         <div class="iicon" style="width:40px;height:40px;font-size:16px;background:linear-gradient(135deg,#7CB342,#33691E);">生</div>
         <span style="font-size:15px;font-weight:700;letter-spacing:.3px;">生存主实例 <span style="color:#4E5B72;font-size:11px;">✎</span></span>
-        <span class="pill">1.21.11</span><span class="pill steel">Fabric</span>
+        <span style="font-size:12px;color:#8B98AE;">1.21.11 <span class="tag s">· Fabric</span></span>
         <div class="sp"></div>
-        <div class="btn pri" style="width:150px;height:44px;">▶ 启动游戏</div>
+        <div class="btn">▶ 启动游戏</div>
         <div class="icon-btn">▣</div>
       </div>
       <div class="d-rest">
@@ -123,13 +120,13 @@ body{width:1320px;background:#07090D;color:#E9EDF5;font-family:"Noto Sans CJK SC
             </div>
             <div class="v-list">
               <div class="v-head"><span>版本</span><span>发布日期</span><span>客户端</span><span>所需 Java</span><span>状态</span></div>
-              <div class="v-row cur"><span class="vid">1.21.11</span><span class="dim">2025-12-09</span><span class="dim">29.7 MB</span><span class="pill gray">Java 21</span><span class="pill" style="background:rgba(69,214,164,.13);color:#45D6A4;">✓ 当前版本</span></div>
-              <div class="v-row"><span class="vid">1.21.10</span><span class="dim">2025-10-07</span><span class="dim">29.2 MB</span><span class="pill gray">Java 21</span><span class="dl-chip">下载并切换</span></div>
-              <div class="v-row"><span class="vid">1.21.9</span><span class="dim">2025-09-30</span><span class="dim">29.1 MB</span><span class="pill gray">Java 21</span><span class="dl-chip">下载并切换</span></div>
-              <div class="v-row"><span class="vid">1.21.4</span><span class="dim">2025-05-28</span><span class="dim">29.0 MB</span><span class="pill gray">Java 21</span><span class="dl-chip">下载并切换</span></div>
-              <div class="v-row"><span class="vid">1.20.4</span><span class="dim">2024-12-03</span><span class="dim">54.0 MB</span><span class="pill gray">Java 17</span><span class="dl-chip">下载并切换</span></div>
-              <div class="v-row"><span class="vid">1.19.2</span><span class="dim">2022-08-05</span><span class="dim">49.0 MB</span><span class="pill gray">Java 17</span><span class="pill" style="background:rgba(69,214,164,.13);color:#45D6A4;">✓ 已安装</span></div>
-              <div class="v-row"><span class="vid">1.8.9</span><span class="dim">2015-09-16</span><span class="dim">7.6 MB</span><span class="pill gray">Java 8</span><span class="pill" style="background:rgba(69,214,164,.13);color:#45D6A4;">✓ 已安装</span></div>
+              <div class="v-row cur"><span class="vid">1.21.11</span><span class="dim">2025-12-09</span><span class="dim">29.7 MB</span><span class="tag d">Java 21</span><span class="tag m">✓ 当前版本</span></div>
+              <div class="v-row"><span class="vid">1.21.10</span><span class="dim">2025-10-07</span><span class="dim">29.2 MB</span><span class="tag d">Java 21</span><span class="tbtn" style="justify-self:start;padding:5px 4px;">下载并切换</span></div>
+              <div class="v-row"><span class="vid">1.21.9</span><span class="dim">2025-09-30</span><span class="dim">29.1 MB</span><span class="tag d">Java 21</span><span class="tbtn" style="justify-self:start;padding:5px 4px;">下载并切换</span></div>
+              <div class="v-row"><span class="vid">1.21.4</span><span class="dim">2025-05-28</span><span class="dim">29.0 MB</span><span class="tag d">Java 21</span><span class="tbtn" style="justify-self:start;padding:5px 4px;">下载并切换</span></div>
+              <div class="v-row"><span class="vid">1.20.4</span><span class="dim">2024-12-03</span><span class="dim">54.0 MB</span><span class="tag d">Java 17</span><span class="tbtn" style="justify-self:start;padding:5px 4px;">下载并切换</span></div>
+              <div class="v-row"><span class="vid">1.19.2</span><span class="dim">2022-08-05</span><span class="dim">49.0 MB</span><span class="tag d">Java 17</span><span class="tag m">✓ 已安装</span></div>
+              <div class="v-row"><span class="vid">1.8.9</span><span class="dim">2015-09-16</span><span class="dim">7.6 MB</span><span class="tag d">Java 8</span><span class="tag m">✓ 已安装</span></div>
             </div>
           </div>
         </div>
@@ -138,8 +135,8 @@ body{width:1320px;background:#07090D;color:#E9EDF5;font-family:"Noto Sans CJK SC
   </div>
 </div>
 <ul class="note">
-  <li>加载器磁贴：选中 = 靛蓝内嵌光环 + 微光底，无描边；可用性状态（已装/可用/此版本未发布）直接写在磁贴上</li>
-  <li>版本列表整块是一个圆角容器，行与行之间留白 + hover，不再逐行画线</li>
-  <li>"✓ 当前版本 / 已安装" 用薄荷绿（成功语义），"下载并切换" 用中性胶囊（动作）</li>
+  <li>版本列表去掉了外层圆角容器，行直接落在页面上：hover/当前行才有淡色底</li>
+  <li>"Java 21 / 已安装 / 当前版本" 全部是纯文字（灰蓝 / 薄荷绿），不再是一个个灰色小胶囊；"下载并切换"是靛蓝文字链接</li>
+  <li>加载器磁贴保留（图标为主的内容块），选中态用光圈+微光，不加描边框</li>
 </ul>
 </body></html>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><title>原型v3 · 实例列表</title>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>原型v4 · 实例列表</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 body{width:1320px;background:#07090D;color:#E9EDF5;font-family:"Noto Sans CJK SC",sans-serif;padding:20px;}
@@ -10,9 +10,8 @@ body{width:1320px;background:#07090D;color:#E9EDF5;font-family:"Noto Sans CJK SC
 .mc-logo{width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,#93ACFF,#5E7BF5);color:#0A1030;font-weight:800;font-size:10px;display:flex;align-items:center;justify-content:center;}
 .app-name{font-size:13.5px;font-weight:700;letter-spacing:.3px;}
 .sp{flex:1;}
-.acct{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.05);border-radius:999px;padding:4px 11px 4px 5px;font-size:12px;}
+.acct{display:flex;align-items:center;gap:8px;font-size:12px;color:#C9D3E2;padding:4px 6px;border-radius:9px;}
 .avatar{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#6FA8DC,#3B6EA5);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#EAF3FC;}
-.abadge{font-size:10px;background:rgba(255,255,255,.07);color:#9AA6B8;padding:1px 6px;border-radius:5px;}
 .icon-btn{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.05);color:#9AA6B8;display:flex;align-items:center;justify-content:center;font-size:13px;}
 .wbtn{width:30px;height:26px;display:flex;align-items:center;justify-content:center;color:#66738A;font-size:12px;border-radius:7px;}
 .mock-body{flex:1;display:flex;min-height:0;}
@@ -20,43 +19,41 @@ body{width:1320px;background:#07090D;color:#E9EDF5;font-family:"Noto Sans CJK SC
 .nav-group{font-size:10.5px;color:#4E5B72;padding:10px 12px 3px;letter-spacing:2px;}
 .nav-item{display:flex;align-items:center;gap:11px;height:40px;padding:0 12px;border-radius:11px;font-size:13px;color:#AAB6C9;}
 .nav-item .ic{width:18px;text-align:center;opacity:.8;}
-.nav-item.sel{background:rgba(124,155,255,.14);color:#B9C8FF;font-weight:600;box-shadow:0 4px 14px rgba(94,123,245,.12);}
+.nav-item.sel{background:rgba(124,155,255,.14);color:#B9C8FF;font-weight:600;}
 .nav-foot{margin-top:auto;padding:12px;font-size:11px;color:#4E5B72;display:flex;align-items:center;gap:7px;}
 .content{flex:1;min-width:0;background:#0D1119;display:flex;flex-direction:column;}
-.pill{background:rgba(124,155,255,.14);color:#9DB1FF;font-size:11px;padding:3px 10px;border-radius:999px;white-space:nowrap;font-weight:600;}
-.pill.gray{background:rgba(255,255,255,.06);color:#9AA6B8;font-weight:500;}
-.pill.steel{background:rgba(111,168,220,.16);color:#8FC3EC;font-weight:600;}
-.pill.orange{background:rgba(232,168,87,.15);color:#E8A857;font-weight:600;}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;font-weight:700;font-size:13px;height:40px;}
-.btn.pri{background:linear-gradient(135deg,#8FA6FF,#5E7BF5);color:#081022;box-shadow:0 8px 24px rgba(94,123,245,.35);}
-.chip{font-size:11.5px;padding:5px 13px;border-radius:999px;color:#9AA6B8;background:rgba(255,255,255,.05);white-space:nowrap;display:inline-flex;align-items:center;gap:6px;font-weight:500;}
-.seg{display:flex;background:rgba(255,255,255,.05);border-radius:10px;overflow:hidden;}
-.seg span{font-size:12px;padding:7px 14px;color:#7E8BA1;display:flex;align-items:center;gap:5px;}
-.seg span.on{background:rgba(124,155,255,.18);color:#B9C8FF;font-weight:600;}
+.tag{font-size:11px;font-weight:600;white-space:nowrap;}
+.tag.a{color:#9DB1FF;}.tag.s{color:#8FC3EC;}.tag.m{color:#45D6A4;}.tag.o{color:#E8A857;}.tag.d{color:#7E8BA1;font-weight:500;}
+.tbtn{font-size:12.5px;color:#AAB6C9;background:transparent;border-radius:9px;padding:7px 13px;font-weight:500;display:inline-flex;align-items:center;gap:7px;}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:11px;font-weight:700;font-size:13px;height:38px;padding:0 20px;background:linear-gradient(135deg,#8FA6FF,#5E7BF5);color:#081022;box-shadow:0 6px 20px rgba(94,123,245,.35);}
 .search{height:36px;background:rgba(7,10,16,.55);border-radius:11px;display:flex;align-items:center;gap:8px;padding:0 14px;color:#5E6B82;font-size:12.5px;}
-.toolbar{height:58px;flex:0 0 58px;display:flex;align-items:center;gap:12px;padding:0 18px;border-bottom:1px solid rgba(255,255,255,.04);}
+.toolbar{height:58px;flex:0 0 58px;display:flex;align-items:center;gap:14px;padding:0 20px;border-bottom:1px solid rgba(255,255,255,.04);}
+.seg{display:flex;gap:2px;}
+.seg span{font-size:12px;padding:7px 11px;color:#7E8BA1;display:flex;align-items:center;gap:6px;border-radius:8px;}
+.seg span.on{color:#B9C8FF;font-weight:600;}
 .grid{flex:1;display:flex;flex-wrap:wrap;gap:18px;padding:22px;align-content:flex-start;overflow:hidden;}
-.card{width:252px;height:150px;background:#151B26;border-radius:18px;padding:16px;position:relative;display:flex;flex-direction:column;gap:9px;box-shadow:0 6px 20px rgba(0,0,0,.25);}
-.card.ghost{background:transparent;box-shadow:none;border:1.5px dashed rgba(255,255,255,.13);align-items:center;justify-content:center;color:#5E6B82;font-size:13px;border-radius:18px;}
+.card{width:252px;height:150px;background:#141A26;border-radius:16px;padding:16px;position:relative;display:flex;flex-direction:column;gap:9px;}
+.card.ghost{background:transparent;border:1.5px dashed rgba(255,255,255,.13);align-items:center;justify-content:center;color:#5E6B82;font-size:13px;}
 .c-dot{width:9px;height:9px;border-radius:50%;margin-left:auto;}
 .c-dot.g{background:#45D6A4;box-shadow:0 0 10px rgba(69,214,164,.9);}
 .c-dot.o{background:#E8A857;box-shadow:0 0 8px rgba(232,168,87,.7);}
 .c-dot.r{background:#3A465C;}
 .c-name{font-size:14px;font-weight:700;letter-spacing:.2px;}
+.c-tags{display:flex;gap:8px;}
 .c-foot{font-size:11px;color:#5E6B82;margin-top:auto;}
 .c-hover{position:absolute;right:14px;bottom:14px;display:flex;gap:7px;}
 .mini{width:34px;height:28px;border-radius:9px;background:rgba(255,255,255,.07);color:#C9D3E2;display:flex;align-items:center;justify-content:center;font-size:12px;}
-.mini.pri{background:linear-gradient(135deg,#8FA6FF,#5E7BF5);color:#081022;font-weight:800;box-shadow:0 4px 14px rgba(94,123,245,.4);}
+.mini.pri{background:linear-gradient(135deg,#8FA6FF,#5E7BF5);color:#081022;font-weight:800;}
 .iicon{border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;color:rgba(255,255,255,.94);text-shadow:0 1px 3px rgba(0,0,0,.45);}
 .note{margin-top:12px;font-size:12px;color:#66738A;line-height:1.75;}
 .note li{margin-left:18px;}
 </style></head><body>
-<div class="caption"><b>② 实例列表</b> <span>—— 卡片去描边改柔影，状态点发光；悬停浮出 启动/更多</span></div>
+<div class="caption"><b>② 实例列表（v4）</b> <span>—— 工具条全部文字化；实例卡保留（带图标的条目卡），去掉投影描边</span></div>
 <div class="mock">
   <div class="topbar">
     <div class="mc-logo">MC</div><div class="app-name">Minecraft 启动器</div>
     <div class="sp"></div>
-    <div class="acct"><div class="avatar">S</div>Steve<span class="abadge">微软</span><span style="color:#4E5B72;font-size:10px;">▾</span></div>
+    <div class="acct"><div class="avatar">S</div>Steve<span class="tag d" style="font-size:10.5px;">微软 ▾</span></div>
     <div class="icon-btn">⚙</div><div class="icon-btn">?</div>
     <div class="wbtn">—</div><div class="wbtn">□</div><div class="wbtn">✕</div>
   </div>
@@ -74,12 +71,12 @@ body{width:1320px;background:#07090D;color:#E9EDF5;font-family:"Noto Sans CJK SC
     </div>
     <div class="content">
       <div class="toolbar">
-        <span style="font-size:15px;font-weight:700;letter-spacing:.3px;">实例</span><span class="pill gray">5</span>
+        <span style="font-size:15px;font-weight:700;letter-spacing:.3px;">实例 <span class="tag d">5</span></span>
         <div class="sp"></div>
-        <div class="search" style="width:260px;">⌕ 搜索名称 / 版本…</div>
-        <span class="chip">最近游玩 ▾</span>
+        <div class="search" style="width:250px;">⌕ 搜索名称 / 版本…</div>
+        <span class="tbtn">最近游玩 ▾</span>
         <div class="seg"><span class="on">▦ 卡片</span><span>▤ 列表</span></div>
-        <div class="btn pri" style="width:122px;height:38px;">＋ 新建实例</div>
+        <div class="btn">＋ 新建实例</div>
       </div>
       <div class="grid">
         <div class="card">
@@ -87,7 +84,7 @@ body{width:1320px;background:#07090D;color:#E9EDF5;font-family:"Noto Sans CJK SC
             <div class="iicon" style="width:48px;height:48px;font-size:20px;background:linear-gradient(135deg,#7CB342,#33691E);">生</div><div class="c-dot g"></div>
           </div>
           <div class="c-name">生存主实例</div>
-          <div style="display:flex;gap:6px;"><span class="pill">1.21.11</span><span class="pill steel">Fabric</span></div>
+          <div class="c-tags"><span class="tag a">1.21.11</span><span class="tag s">Fabric</span></div>
           <div class="c-foot" style="padding-right:86px;">今天 20:12 · 1.2 GB</div>
           <div class="c-hover"><span class="mini pri">▶</span><span class="mini">⋯</span></div>
         </div>
@@ -96,7 +93,7 @@ body{width:1320px;background:#07090D;color:#E9EDF5;font-family:"Noto Sans CJK SC
             <div class="iicon" style="width:48px;height:48px;font-size:20px;background:linear-gradient(135deg,#8D6E63,#4E342E);">怀</div><div class="c-dot r"></div>
           </div>
           <div class="c-name">怀旧服 1.8</div>
-          <div style="display:flex;gap:6px;"><span class="pill">1.8.9</span><span class="pill steel">Forge</span></div>
+          <div class="c-tags"><span class="tag a">1.8.9</span><span class="tag s">Forge</span></div>
           <div class="c-foot">昨天 22:40 · 800 MB</div>
         </div>
         <div class="card">
@@ -104,7 +101,7 @@ body{width:1320px;background:#07090D;color:#E9EDF5;font-family:"Noto Sans CJK SC
             <div class="iicon" style="width:48px;height:48px;font-size:20px;background:linear-gradient(135deg,#7E57C2,#4527A0);">影</div><div class="c-dot o"></div>
           </div>
           <div class="c-name">光影测试</div>
-          <div style="display:flex;gap:6px;"><span class="pill">1.20.1</span><span class="pill steel">OptiFine</span></div>
+          <div class="c-tags"><span class="tag a">1.20.1</span><span class="tag s">OptiFine</span></div>
           <div class="c-foot">3 天前 · 2.1 GB</div>
         </div>
         <div class="card">
@@ -112,7 +109,7 @@ body{width:1320px;background:#07090D;color:#E9EDF5;font-family:"Noto Sans CJK SC
             <div class="iicon" style="width:48px;height:48px;font-size:20px;background:linear-gradient(135deg,#5B9BD5,#1565C0);">整</div><div class="c-dot o"></div>
           </div>
           <div class="c-name">大型整合包</div>
-          <div style="display:flex;gap:6px;"><span class="pill">1.20.1</span><span class="pill steel">NeoForge</span></div>
+          <div class="c-tags"><span class="tag a">1.20.1</span><span class="tag s">NeoForge</span></div>
           <div class="c-foot">上周 · 6.8 GB</div>
         </div>
         <div class="card">
@@ -120,7 +117,7 @@ body{width:1320px;background:#07090D;color:#E9EDF5;font-family:"Noto Sans CJK SC
             <div class="iicon" style="width:48px;height:48px;font-size:20px;background:linear-gradient(135deg,#E8A857,#B26A00);">快</div><div class="c-dot r"></div>
           </div>
           <div class="c-name">快照尝鲜</div>
-          <div style="display:flex;gap:6px;"><span class="pill orange">26.3</span><span class="pill gray">原版</span></div>
+          <div class="c-tags"><span class="tag o">26.3</span><span class="tag d">原版</span></div>
           <div class="c-foot">从未游玩 · 文件未下载</div>
         </div>
         <div class="card ghost">＋ 创建实例<br><span style="font-size:11px;color:#3E4A5F;margin-top:7px;">版本 / 整合包 / 导入文件</span></div>
@@ -129,8 +126,8 @@ body{width:1320px;background:#07090D;color:#E9EDF5;font-family:"Noto Sans CJK SC
   </div>
 </div>
 <ul class="note">
-  <li>卡片 = 色阶分层（#151B26 浮在 #0D1119 上）+ 18px 大圆角 + 柔影，无描边线；悬停时卡片上浮 2px（实现阶段加 transition）</li>
-  <li>状态点发光：薄荷绿 = 运行中 / 琥珀 = 有可更新 / 灰蓝 = 未运行或异常</li>
-  <li>搜索框 = 内嵌深色（比卡片更暗），无描边；"新建实例"为靛蓝渐变主按钮</li>
+  <li>工具条："5"、"最近游玩 ▾"、"卡片/列表" 全部是纯文字，只有搜索框保留内嵌底色（输入控件需要凹陷感）、"新建实例"是实心按钮</li>
+  <li>实例卡保留——它是<b>带图标的条目</b>（不是文字卡片）：图标是视觉主体，版本/加载器改为无背景文字标注；去掉投影与描边，只留色阶</li>
+  <li>状态点发光不变：薄荷绿 = 运行中 / 琥珀 = 可更新 / 灰蓝 = 未运行</li>
 </ul>
 </body></html>

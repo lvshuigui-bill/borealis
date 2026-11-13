@@ -101,10 +101,16 @@ class DownloadManager(
         repeat(maxAttempts) { attempt ->
             try {
                 setState(task, TaskState.Downloading(0))
-                Http.streamToFile(task.url, part) { received ->
+                var reported = 0L
+                val total = Http.streamToFile(task.url, part) { received ->
                     // 每 1MB 回调一次；StateFlow 的合并机制保证 UI 不会被高频更新打爆
                     setState(task, TaskState.Downloading(received))
+                    val delta = (received - reported).coerceAtLeast(0)
+                    if (delta > 0) _progress.update { p -> p.copy(bytesDone = p.bytesDone + delta) }
+                    reported = received
                 }
+                val tail = (total - reported).coerceAtLeast(0)
+                if (tail > 0) _progress.update { p -> p.copy(bytesDone = p.bytesDone + tail) }
                 setState(task, TaskState.Verifying)
                 if (!task.sha1.isNullOrBlank()) {
                     val actual = Sha1.of(part)
@@ -142,7 +148,7 @@ class DownloadManager(
             p.copy(
                 finished = p.finished + 1,
                 skipped = p.skipped + if (skipped) 1 else 0,
-                bytesDone = p.bytesDone + (task.size ?: 0L),
+                bytesDone = p.bytesDone + if (skipped) (task.size ?: 0L) else 0L,
             )
         }
     }

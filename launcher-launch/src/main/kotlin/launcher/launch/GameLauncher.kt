@@ -39,6 +39,10 @@ class GameLauncher(private val bufferSize: Int = 4000) {
     @Volatile
     private var current: Process? = null
 
+    /** 当前游戏进程 PID（未运行时为 null），供启动栏展示。 */
+    val currentPid: Long?
+        get() = current?.pid()
+
     fun tail(n: Int = 200): List<String> = synchronized(lock) { buffer.takeLast(n).toList() }
 
     /** 优雅停止：先 SIGTERM（游戏会走 "Stopping!" 正常退出路径），超时再 SIGKILL 兜底 */

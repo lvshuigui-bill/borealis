@@ -29,6 +29,8 @@ class LaunchBuilder(private val engine: ArgumentEngine = ArgumentEngine()) {
         java: JavaInstall,
         tokens: TokenContext,
         useJavaw: Boolean = true,
+        maxMemoryMb: Int? = null,
+        extraJvmArgs: List<String> = emptyList(),
     ): Command {
         val os = engine.os
         val classpath = plan.classpathJars.joinToString(if (os == Os.WINDOWS) ";" else ":") { it.toString() }
@@ -71,9 +73,17 @@ class LaunchBuilder(private val engine: ArgumentEngine = ArgumentEngine()) {
             os == Os.WINDOWS -> "java.exe"
             else -> "java"
         }
+        // 实例级内存 / JVM 参数：必须位于主类之前
+        val instanceJvm = buildList {
+            if (maxMemoryMb != null) {
+                add("-Xmx${maxMemoryMb}M")
+                add("-Xms${(maxMemoryMb / 2).coerceIn(256, 2048)}M")
+            }
+            addAll(extraJvmArgs)
+        }
         return Command(
             executable = java.home.resolve("bin").resolve(exeName),
-            args = jvmArgs + mainClass + gameArgs,
+            args = instanceJvm + jvmArgs + mainClass + gameArgs,
             workingDir = plan.versionDir,
             warnings = warnings,
         )

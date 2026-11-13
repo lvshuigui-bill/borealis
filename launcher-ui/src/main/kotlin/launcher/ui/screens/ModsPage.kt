@@ -43,6 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import launcher.ui.LauncherModel
+import launcher.ui.SystemDialogs
 import launcher.ui.design.Btn
 import launcher.ui.design.BtnKind
 import launcher.ui.design.C
@@ -64,8 +65,6 @@ import launcher.ui.design.fmtBytes
 import launcher.ui.model.ModEntry
 import launcher.ui.model.Page
 import launcher.ui.model.State
-import java.awt.FileDialog
-import java.awt.Frame
 import java.io.File
 
 @Composable
@@ -103,11 +102,7 @@ fun ModsPage(state: State, model: LauncherModel) {
             Btn(
                 "导入 .jar",
                 {
-                    val dialog = FileDialog(null as Frame?, "选择模组 jar", FileDialog.LOAD)
-                    dialog.isMultipleMode = true
-                    dialog.setFilenameFilter { _, name -> name.endsWith(".jar", true) }
-                    dialog.isVisible = true
-                    val files = dialog.files?.map { it.toPath() }.orEmpty()
+                    val files = SystemDialogs.pickFiles("选择模组 jar", "jar")
                     if (files.isNotEmpty()) model.importMods(files)
                 },
                 kind = BtnKind.SECONDARY,
@@ -192,7 +187,7 @@ private fun TableHeader(allSelected: Boolean, onToggleAll: () -> Unit) {
     ) {
         Box(Modifier.width(30.dp)) { CheckBox(allSelected, { onToggleAll() }) }
         Text("模组", color = C.tx4, fontSize = T.s10, modifier = Modifier.weight(1f))
-        Text("版本", color = C.tx4, fontSize = T.s10, modifier = Modifier.width(150.dp))
+        Text("版本", color = C.tx4, fontSize = T.s10, modifier = Modifier.width(190.dp))
         Text("状态", color = C.tx4, fontSize = T.s10, modifier = Modifier.width(100.dp))
         Text("大小", color = C.tx4, fontSize = T.s10, modifier = Modifier.width(80.dp))
         Text("操作", color = C.tx4, fontSize = T.s10, modifier = Modifier.width(90.dp))
@@ -221,7 +216,7 @@ private fun ModRow(mod: ModEntry, state: State, model: LauncherModel) {
                 )
             })
         }
-        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.weight(1f).padding(end = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             if (mod.modId.equals("fabric-api", true) || mod.name.contains("Fabric API", true)) {
                 FabricApiIcon(30.dp)
             } else {
@@ -256,10 +251,17 @@ private fun ModRow(mod: ModEntry, state: State, model: LauncherModel) {
                 )
             }
         }
-        Column(Modifier.width(150.dp)) {
-            Text(mod.version, color = C.tx2, fontSize = T.s115, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
+        Column(Modifier.width(190.dp)) {
+            Text(
+                mod.version,
+                color = C.tx2,
+                fontSize = T.s115,
+                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             if (mod.updateVersion != null) {
-                Text("→ ${mod.updateVersion}", color = C.warn, fontSize = T.s10)
+                Text("→ ${mod.updateVersion}", color = C.warn, fontSize = T.s10, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         Row(Modifier.width(100.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

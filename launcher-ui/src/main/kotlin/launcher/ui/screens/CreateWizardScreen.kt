@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.sp
 import launcher.core.JavaVersions
 import launcher.ui.DialogField
 import launcher.ui.LauncherModel
+import launcher.ui.SystemDialogs
 import launcher.ui.design.BlockIcon
 import launcher.ui.design.Btn
 import launcher.ui.design.BtnKind
@@ -60,6 +61,7 @@ import launcher.ui.design.CheckBox
 import launcher.ui.design.Chip
 import launcher.ui.design.IconBtn
 import launcher.ui.design.LazyScrollArea
+import launcher.ui.design.PathField
 import launcher.ui.design.RadioDot
 import launcher.ui.design.SearchField
 import launcher.ui.design.SegOption
@@ -68,6 +70,7 @@ import launcher.ui.design.SelectField
 import launcher.ui.design.SelectOption
 import launcher.ui.design.T
 import launcher.ui.design.ToggleSwitch
+import launcher.ui.design.VScrollColumn
 import launcher.ui.design.Tone
 import launcher.ui.design.fmtBytes
 import launcher.ui.model.ContentTab
@@ -76,10 +79,7 @@ import launcher.ui.model.Page
 import launcher.ui.model.State
 import launcher.ui.model.VersionFilter
 import launcher.ui.model.WizardSource
-import java.awt.FileDialog
-import java.awt.Frame
 import java.nio.file.Path
-import javax.swing.JFileChooser
 
 @Composable
 fun CreateWizardScreen(state: State, model: LauncherModel) {
@@ -93,40 +93,43 @@ fun CreateWizardScreen(state: State, model: LauncherModel) {
                 .border(1.dp, C.strokeInput, RoundedCornerShape(16.dp)),
         ) {
             Row(
-                Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 14.dp),
+                Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                IconBtn(Icons.Outlined.ChevronLeft, "返回", { model.wizardBack() }, tint = C.tx2)
-                Text("创建实例", color = C.tx1, fontSize = T.s14, fontWeight = FontWeight.Bold)
+                IconBtn(Icons.Outlined.ChevronLeft, "返回", { model.wizardBack() }, tint = C.tx2, size = 30.dp, iconSize = 17.dp)
+                Column {
+                    Text("创建实例", color = C.tx1, fontSize = T.s15, fontWeight = FontWeight.Bold)
+                    Text("三步完成，随时可以返回修改", color = C.tx4, fontSize = T.s10)
+                }
                 Spacer(Modifier.weight(1f))
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     StepLabel(1, "版本与加载器", w.source == WizardSource.GAME_VERSION && w.step == 1)
-                    Text("—", color = C.tx4, fontSize = T.s11)
+                    StepConnector(w.step > 1)
                     StepLabel(2, "实例信息", w.source == WizardSource.GAME_VERSION && w.step == 2)
-                    Text("—", color = C.tx4, fontSize = T.s11)
+                    StepConnector(w.step > 2)
                     StepLabel(3, "运行配置", w.source == WizardSource.GAME_VERSION && w.step == 3)
                 }
             }
             Box(Modifier.fillMaxWidth().height(1.dp).background(C.strokeInput))
             Row(Modifier.weight(1f).fillMaxWidth()) {
                 Column(
-                    Modifier.width(292.dp).fillMaxHeight().background(C.bg.copy(alpha = .45f)).padding(16.dp),
+                    Modifier.width(272.dp).fillMaxHeight().background(C.bg.copy(alpha = .45f)).padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(7.dp),
                 ) {
                     Text("来源", color = C.tx3, fontSize = T.s10, letterSpacing = 1.5.sp)
-                    SourceOption(WizardSource.GAME_VERSION, Icons.Outlined.Tag, "游戏版本", "Release / Snapshot 任选", w.source == WizardSource.GAME_VERSION) {
+                    SourceOption(WizardSource.GAME_VERSION, Icons.Outlined.Tag, "游戏版本", "正式版 / 快照", w.source == WizardSource.GAME_VERSION) {
                         model.wizardSetSource(WizardSource.GAME_VERSION)
                     }
-                    SourceOption(WizardSource.MODPACK, Icons.Outlined.Layers, "整合包", "浏览 Modrinth · CurseForge", w.source == WizardSource.MODPACK) {
+                    SourceOption(WizardSource.MODPACK, Icons.Outlined.Layers, "整合包", "Modrinth / CF", w.source == WizardSource.MODPACK) {
                         model.wizardSetSource(WizardSource.MODPACK)
                     }
-                    SourceOption(WizardSource.IMPORT, Icons.Outlined.Inventory2, "导入文件", ".mrpack · 其他格式稍后", w.source == WizardSource.IMPORT) {
+                    SourceOption(WizardSource.IMPORT, Icons.Outlined.Inventory2, "导入文件", ".mrpack 文件", w.source == WizardSource.IMPORT) {
                         model.wizardSetSource(WizardSource.IMPORT)
                     }
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "整合包与导入复用同一条下载流水线：文件清单 → SHA-1 校验 → 就绪（下载中按钮进 S2，托盘可见）。",
+                        "下载与校验进度会显示在底部启动栏与托盘里。",
                         color = C.tx4,
                         fontSize = T.s10,
                         lineHeight = 16.sp,
@@ -149,7 +152,7 @@ fun CreateWizardScreen(state: State, model: LauncherModel) {
                     }
                 }
                 Box(Modifier.width(1.dp).fillMaxHeight().background(C.strokeInput))
-                Column(Modifier.weight(1f).fillMaxHeight().padding(18.dp)) {
+                VScrollColumn(Modifier.weight(1f).fillMaxHeight().padding(horizontal = 18.dp, vertical = 14.dp)) {
                     when {
                         w.source == WizardSource.MODPACK -> WizardModpackSource()
                         w.source == WizardSource.IMPORT -> WizardImportSource()
@@ -161,7 +164,7 @@ fun CreateWizardScreen(state: State, model: LauncherModel) {
             }
             Box(Modifier.fillMaxWidth().height(1.dp).background(C.strokeInput))
             Row(
-                Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 16.dp),
+                Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(9.dp),
             ) {
@@ -175,9 +178,12 @@ fun CreateWizardScreen(state: State, model: LauncherModel) {
                     },
                     color = C.tx4,
                     fontSize = T.s11,
+                    lineHeight = 16.sp,
+                    maxLines = 2,
+                    modifier = Modifier.weight(1f),
                 )
-                Spacer(Modifier.weight(1f))
-                Btn("取消", { model.closeWizard() }, kind = BtnKind.SECONDARY, height = 34.dp, fontSize = 12f)
+                Spacer(Modifier.width(8.dp))
+                Btn("取消", { model.closeWizard() }, kind = BtnKind.SECONDARY, height = 36.dp, fontSize = 12f)
                 if (w.source == WizardSource.GAME_VERSION && w.step > 1) {
                     Btn("上一步", { model.wizardBack() }, kind = BtnKind.SECONDARY, height = 34.dp, fontSize = 12f)
                 }
@@ -277,25 +283,39 @@ private fun SourceBullet(text: String) {
 }
 
 private fun chooseMrpack(onPick: (Path) -> Unit) {
-    val dialog = FileDialog(null as Frame?, "选择整合包", FileDialog.LOAD)
-    dialog.file = "*.mrpack"
-    dialog.isVisible = true
-    val picked = dialog.files?.firstOrNull()
-    dialog.dispose()
-    if (picked != null) onPick(picked.toPath())
+    SystemDialogs.pickFile("选择整合包", "mrpack")?.let(onPick)
 }
 
 @Composable
 private fun StepLabel(step: Int, label: String, active: Boolean) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(
-            Modifier.size(18.dp).clip(RoundedCornerShape(9.dp)).background(if (active) C.accStrong else C.inset),
+            Modifier.size(24.dp).clip(RoundedCornerShape(12.dp)).background(if (active) C.accStrong else C.inset),
             contentAlignment = Alignment.Center,
         ) {
-            Text("$step", color = if (active) Color(0xFF0A1020) else C.tx4, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            Text(
+                "$step",
+                color = if (active) Color(0xFF0A1020) else C.tx4,
+                fontSize = 11.sp,
+                lineHeight = 12.sp,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
-        Text(label, color = if (active) C.tx1 else C.tx3, fontSize = T.s115, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal)
+        Text(
+            label,
+            color = if (active) C.tx1 else C.tx3,
+            fontSize = T.s115,
+            lineHeight = 16.sp,
+            fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
+        )
     }
+}
+
+@Composable
+private fun StepConnector(done: Boolean) {
+    Box(Modifier.width(18.dp).height(1.dp).background(if (done) C.ok.copy(alpha = .7f) else C.strokeStrong))
 }
 
 @Composable
@@ -303,7 +323,7 @@ private fun SourceOption(source: WizardSource, icon: ImageVector, title: String,
     Row(
         Modifier
             .fillMaxWidth()
-            .height(56.dp)
+            .height(62.dp)
             .clip(RoundedCornerShape(10.dp))
             .background(if (selected) C.accBg else C.panel)
             .border(1.dp, if (selected) C.acc.copy(alpha = .45f) else C.strokeInput, RoundedCornerShape(10.dp))
@@ -318,9 +338,10 @@ private fun SourceOption(source: WizardSource, icon: ImageVector, title: String,
         ) {
             Icon(icon, null, tint = if (selected) C.accSoft else C.tx3, modifier = Modifier.size(15.dp))
         }
-        Column(Modifier.weight(1f)) {
-            Text(title, color = C.tx1, fontSize = T.s12, fontWeight = FontWeight.SemiBold)
-            Text(desc, color = C.tx4, fontSize = T.s10, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
+            Text(title, color = C.tx1, fontSize = T.s12, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(1.dp))
+            Text(desc, color = C.tx4, fontSize = T.s10, lineHeight = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         RadioDot(selected, onClick)
     }
@@ -334,7 +355,10 @@ private fun WizardStepVersion(state: State, model: LauncherModel) {
         .filter { w.versionQuery.isBlank() || it.id.contains(w.versionQuery, true) }
         .take(20)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-        Text("游戏版本", color = C.tx2, fontSize = T.s12, fontWeight = FontWeight.SemiBold)
+        Column {
+            Text("游戏版本", color = C.tx1, fontSize = T.s13, fontWeight = FontWeight.Bold)
+            Text("选择要安装的 Minecraft 版本 · 共 ${versions.size} 个可选", color = C.tx4, fontSize = T.s10)
+        }
         Spacer(Modifier.weight(1f))
         Segmented(
             options = VersionFilter.entries.map { SegOption(it.name, it.label) },
@@ -342,9 +366,9 @@ private fun WizardStepVersion(state: State, model: LauncherModel) {
             onSelect = { model.wizardSetVersionType(VersionFilter.valueOf(it)) },
         )
     }
+    Spacer(Modifier.height(9.dp))
+    SearchField(w.versionQuery, { model.wizardSetQuery(it) }, "搜索版本号，如 1.21 / 1.8", modifier = Modifier.fillMaxWidth(), height = 36.dp)
     Spacer(Modifier.height(8.dp))
-    SearchField(w.versionQuery, { model.wizardSetQuery(it) }, "搜索版本号，如 1.21 / 1.8", modifier = Modifier.fillMaxWidth(), height = 34.dp)
-    Spacer(Modifier.height(7.dp))
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     androidx.compose.runtime.LaunchedEffect(w.selectedVersion, versions.size) {
         val idx = versions.indexOfFirst { it.id == w.selectedVersion }
@@ -353,7 +377,7 @@ private fun WizardStepVersion(state: State, model: LauncherModel) {
     Box(
         Modifier
             .fillMaxWidth()
-            .height(214.dp)
+            .height(178.dp)
             .clip(RoundedCornerShape(10.dp))
             .background(C.inset)
             .border(1.dp, C.strokeInput, RoundedCornerShape(10.dp)),
@@ -366,72 +390,80 @@ private fun WizardStepVersion(state: State, model: LauncherModel) {
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .height(38.dp)
+                        .height(42.dp)
                         .clip(RoundedCornerShape(7.dp))
                         .background(if (on) C.accBg else Color.Transparent)
                         .clickable { model.wizardSelectVersion(v.id) }
-                        .padding(horizontal = 9.dp),
+                        .padding(horizontal = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text(v.id, color = C.tx1, fontSize = T.s125, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
+                    Text(v.id, color = C.tx1, fontSize = T.s125, lineHeight = 17.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
                     Text(v.releaseTime.take(10), color = C.tx4, fontSize = T.s10)
                     Chip("Java ${meta?.javaMajor ?: JavaVersions.fallbackMajorFor(v.id)}", Tone.DIM)
-                    Text(meta?.clientSize?.let { fmtBytes(it) } ?: "—", color = C.tx4, fontSize = T.s10, modifier = Modifier.width(60.dp))
+                    Text(meta?.clientSize?.let { fmtBytes(it) } ?: "—", color = C.tx4, fontSize = T.s10, modifier = Modifier.width(58.dp))
                     if (on) Icon(Icons.Outlined.Check, null, tint = C.accSoft, modifier = Modifier.size(14.dp)) else Spacer(Modifier.width(14.dp))
                 }
             }
         }
     }
-    Spacer(Modifier.height(14.dp))
+    Spacer(Modifier.height(12.dp))
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("加载器", color = C.tx2, fontSize = T.s12, fontWeight = FontWeight.SemiBold)
-        Text("可选，默认原版；1.20.5+ 推荐 Fabric / NeoForge", color = C.tx4, fontSize = T.s10)
+        Text("加载器", color = C.tx1, fontSize = T.s13, fontWeight = FontWeight.Bold)
+        Text("一个实例一种加载器", color = C.tx4, fontSize = T.s10)
         Spacer(Modifier.weight(1f))
         if (w.loader == Loader.FABRIC) {
             Text("Fabric 版本", color = C.tx4, fontSize = T.s10)
             SelectField(
-                text = w.loaderVersion ?: state.loaderVersions.firstOrNull() ?: "加载中…",
-                options = (if (state.loaderVersions.isEmpty()) listOf(w.loaderVersion ?: "加载中…") else state.loaderVersions).map { SelectOption(it, it) },
+                text = w.loaderVersion ?: state.loaderVersions.firstOrNull() ?: "自动（最新）",
+                options = state.loaderVersions.map { SelectOption(it, it) },
                 onSelect = { model.wizardSetLoaderVersion(it) },
-                width = 120.dp,
-                height = 28.dp,
-                fontSize = 11f,
+                width = 190.dp,
+                height = 32.dp,
+                fontSize = 11.5f,
+                maxPopupHeight = 250.dp,
+                enabled = state.loaderVersions.isNotEmpty(),
             )
         }
     }
-    Spacer(Modifier.height(8.dp))
+    Spacer(Modifier.height(7.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        WizardLoaderTile(Loader.VANILLA, "grass", w.loader) { model.wizardSetLoader(Loader.VANILLA) }
-        WizardLoaderTile(Loader.FABRIC, "fabric", w.loader) { model.wizardSetLoader(Loader.FABRIC) }
-        WizardLoaderTile(Loader.FORGE, "anvil", w.loader) { model.wizardSetLoader(Loader.FORGE) }
-        WizardLoaderTile(Loader.NEOFORGE, "blast", w.loader) { model.wizardSetLoader(Loader.NEOFORGE) }
-        WizardLoaderTile(Loader.OPTIFINE, "glass", w.loader) { model.wizardSetLoader(Loader.OPTIFINE) }
+        WizardLoaderTile(Loader.VANILLA, "grass", w.loader, Modifier.weight(1f)) { model.wizardSetLoader(Loader.VANILLA) }
+        WizardLoaderTile(Loader.FABRIC, "fabric", w.loader, Modifier.weight(1f)) { model.wizardSetLoader(Loader.FABRIC) }
+        WizardLoaderTile(Loader.FORGE, "anvil", w.loader, Modifier.weight(1f)) { model.wizardSetLoader(Loader.FORGE) }
+        WizardLoaderTile(Loader.NEOFORGE, "blast", w.loader, Modifier.weight(1f)) { model.wizardSetLoader(Loader.NEOFORGE) }
+        WizardLoaderTile(Loader.OPTIFINE, "glass", w.loader, Modifier.weight(1f)) { model.wizardSetLoader(Loader.OPTIFINE) }
     }
+    Spacer(Modifier.height(6.dp))
 }
 
 @Composable
-private fun WizardLoaderTile(loader: Loader, icon: String, current: Loader, onClick: () -> Unit) {
+private fun WizardLoaderTile(loader: Loader, icon: String, current: Loader, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val on = current == loader
     Column(
-        Modifier
-            .width(88.dp)
-            .height(88.dp)
+        modifier
+            .height(98.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(if (on) C.accBg else C.inset)
             .border(1.dp, if (on) C.acc.copy(alpha = .55f) else C.strokeInput, RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
-            .padding(6.dp),
+            .padding(horizontal = 6.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         BlockIcon(icon, 30.dp, radius = 8.dp)
-        Spacer(Modifier.height(3.dp))
-        Text(loader.label, color = if (on) C.tx1 else C.tx2, fontSize = T.s11, fontWeight = FontWeight.Bold)
-        Text(if (loader.supported) "可选" else "即将支持", color = if (loader.supported) C.tx4 else C.warn, fontSize = 9.5.sp)
+        Spacer(Modifier.height(4.dp))
+        Text(loader.label, color = if (on) C.tx1 else C.tx2, fontSize = T.s11, lineHeight = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        Spacer(Modifier.height(1.dp))
+        Text(
+            if (loader.supported) "可选" else "即将支持",
+            color = if (loader.supported) C.tx4 else C.warn,
+            fontSize = 9.5.sp,
+            lineHeight = 13.sp,
+            maxLines = 1,
+        )
     }
 }
-
 @Composable
 private fun WizardStepInfo(state: State, model: LauncherModel) {
     val w = state.wizard
@@ -442,24 +474,17 @@ private fun WizardStepInfo(state: State, model: LauncherModel) {
             DialogField("实例名称", w.name, { model.wizardSetName(it) }, placeholder = "例如：生存主实例")
             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text("实例目录", color = C.tx3, fontSize = T.s11, letterSpacing = 0.6.sp)
-                Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f)) {
-                        DialogField("", w.dir, { model.wizardSetDir(it) }, placeholder = "留空自动生成")
-                    }
-                    Btn(
-                        "浏览",
-                        {
-                            val chooser = JFileChooser()
-                            chooser.fileSelectionMode = JFileChooser.DIRECTORIES_ONLY
-                            if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
-                                model.wizardSetDir(chooser.selectedFile.absolutePath)
-                            }
-                        },
-                        icon = Icons.Outlined.Folder,
-                        height = 38.dp,
-                        fontSize = 11f,
-                    )
-                }
+                PathField(
+                    value = w.dir,
+                    onValueChange = { model.wizardSetDir(it) },
+                    onBrowse = {
+                        SystemDialogs.pickDirectory("选择实例目录", w.dir)?.let { model.wizardSetDir(it.toString()) }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = "留空自动生成",
+                    height = 40.dp,
+                )
+                Text("留空时自动创建在默认实例目录下", color = C.tx4, fontSize = T.s10)
             }
             Spacer(Modifier.height(2.dp))
             Text("图标", color = C.tx3, fontSize = T.s11, letterSpacing = 0.6.sp)
@@ -504,7 +529,15 @@ private fun WizardStepRuntime(state: State, model: LauncherModel) {
 
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(C.inset).border(1.dp, C.strokeInput, RoundedCornerShape(12.dp)).padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(C.inset)
+                    .border(1.dp, C.strokeInput, RoundedCornerShape(12.dp))
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("内存分配", color = C.tx2, fontSize = T.s12, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.weight(1f))
@@ -525,58 +558,76 @@ private fun WizardStepRuntime(state: State, model: LauncherModel) {
                             modifier = Modifier
                                 .clip(RoundedCornerShape(6.dp))
                                 .background(if (memory == mb) C.accBg else C.panel)
+                                .border(1.dp, if (memory == mb) C.acc.copy(alpha = .35f) else C.strokeInput, RoundedCornerShape(6.dp))
                                 .clickable { memory = mb; model.wizardSetMemory(mb) }
-                                .padding(horizontal = 9.dp, vertical = 4.dp),
+                                .padding(horizontal = 10.dp, vertical = 4.dp),
                         )
                     }
                 }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                Text("Java", color = C.tx3, fontSize = T.s11, modifier = Modifier.width(60.dp))
-                SelectField(
-                    text = if (java == "auto") "自动（跟随版本 ${JavaVersions.fallbackMajorFor(w.selectedVersion)}）" else "Java $java",
-                    options = buildList {
-                        add(SelectOption("auto", "自动（跟随版本）"))
-                        state.javaList.map { it.major }.distinct().sorted().forEach { add(SelectOption(it.toString(), "Java $it")) }
-                    },
-                    onSelect = { java = it; model.wizardSetJava(it.toIntOrNull()) },
-                    width = 230.dp,
-                    height = 30.dp,
-                )
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text("JVM 参数", color = C.tx3, fontSize = T.s11)
-                BasicTextField(
-                    value = jvm,
-                    onValueChange = { jvm = it; model.wizardSetJvm(it) },
-                    textStyle = TextStyle(color = C.tx1, fontSize = T.s115, fontFamily = FontFamily.Monospace),
-                    cursorBrush = SolidColor(C.acc),
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(9.dp)).background(C.inset).border(1.dp, C.strokeInput, RoundedCornerShape(9.dp)).padding(9.dp),
-                    decorationBox = { inner ->
-                        Box {
-                            if (jvm.isEmpty()) Text("-XX:+UseG1GC -XX:MaxGCPauseMillis=50", color = C.tx4, fontSize = T.s115, fontFamily = FontFamily.Monospace)
-                            inner()
+                Box(Modifier.fillMaxWidth().height(1.dp).background(C.strokeInput))
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("Java 运行时", color = C.tx2, fontSize = T.s12, fontWeight = FontWeight.SemiBold)
+                        Text("自动挑选匹配该版本的主版本", color = C.tx4, fontSize = T.s10, lineHeight = 14.sp)
+                    }
+                    SelectField(
+                        text = if (java == "auto") "自动（Java ${JavaVersions.fallbackMajorFor(w.selectedVersion)}）" else "Java $java",
+                        options = buildList {
+                            add(SelectOption("auto", "自动（跟随版本）"))
+                            state.javaList.map { it.major }.distinct().sorted().forEach { add(SelectOption(it.toString(), "Java $it")) }
+                        },
+                        onSelect = { java = it; model.wizardSetJava(it.toIntOrNull()) },
+                        width = 200.dp,
+                        height = 32.dp,
+                        fontSize = 11.5f,
+                        maxPopupHeight = 220.dp,
+                    )
+                }
+                Box(Modifier.fillMaxWidth().height(1.dp).background(C.strokeInput))
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("JVM 参数", color = C.tx2, fontSize = T.s12, fontWeight = FontWeight.SemiBold)
+                    BasicTextField(
+                        value = jvm,
+                        onValueChange = { jvm = it; model.wizardSetJvm(it) },
+                        textStyle = TextStyle(color = C.tx1, fontSize = T.s115, fontFamily = FontFamily.Monospace),
+                        cursorBrush = SolidColor(C.acc),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp).clip(RoundedCornerShape(9.dp)).background(C.panel).border(1.dp, C.strokeInput, RoundedCornerShape(9.dp)).padding(10.dp),
+                        decorationBox = { inner ->
+                            Box {
+                                if (jvm.isEmpty()) Text("-XX:+UseG1GC -XX:MaxGCPauseMillis=50", color = C.tx4, fontSize = T.s115, fontFamily = FontFamily.Monospace)
+                                inner()
+                            }
+                        },
+                    )
+                }
+                if (w.loader == Loader.FABRIC) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                        ToggleSwitch(fabricApi, { fabricApi = it; model.wizardSetFabricApi(it) })
+                        Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                            Text("同时安装 Fabric API", color = C.tx2, fontSize = T.s11)
+                            Text("多数模组的前置依赖，装完即可直接加模组", color = C.tx4, fontSize = T.s10, lineHeight = 14.sp)
                         }
-                    },
-                )
-            }
-            if (w.loader == Loader.FABRIC) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ToggleSwitch(fabricApi, { fabricApi = it; model.wizardSetFabricApi(it) })
-                    Text("同时安装 Fabric API", color = C.tx2, fontSize = T.s11)
+                    }
                 }
             }
         }
-        Column(Modifier.width(250.dp).clip(RoundedCornerShape(12.dp)).background(C.inset).padding(13.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        Column(
+            Modifier.width(250.dp).clip(RoundedCornerShape(12.dp)).background(C.inset).border(1.dp, C.strokeInput, RoundedCornerShape(12.dp)).padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
             Text("创建摘要", color = C.tx4, fontSize = T.s10, letterSpacing = 0.8.sp)
-            SummaryLine("实例", w.name.ifBlank { "未命名" })
+            BlockIcon(w.icon, 40.dp, radius = 10.dp)
+            Text(w.name.ifBlank { "未命名实例" }, color = C.tx1, fontSize = T.s135, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.height(2.dp))
             SummaryLine("版本", w.selectedVersion)
-            SummaryLine("加载器", if (w.loader == Loader.VANILLA) "原版" else "${w.loader.label} ${w.loaderVersion ?: ""}")
+            SummaryLine("加载器", if (w.loader == Loader.VANILLA) "原版" else "${w.loader.label} ${w.loaderVersion ?: "自动"}")
             SummaryLine("内存", "$memory MB")
             SummaryLine("Java", if (java == "auto") "自动" else "Java $java")
             Spacer(Modifier.height(4.dp))
+            Box(Modifier.fillMaxWidth().height(1.dp).background(C.strokeInput))
+            Spacer(Modifier.height(2.dp))
             Text(
-                "创建后将按官方清单下载游戏文件；Fabric 实例会合并加载器 profile。下载进度在底部启动栏与托盘可见。",
+                "创建后按官方清单下载游戏文件，进度显示在底部启动栏。",
                 color = C.tx4,
                 fontSize = T.s10,
                 lineHeight = 15.sp,

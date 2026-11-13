@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import launcher.core.JavaVersions
 import launcher.ui.LauncherModel
 import launcher.ui.design.BlockIcon
@@ -189,7 +190,7 @@ private fun LoaderTile(
     Column(
         Modifier
             .width(96.dp)
-            .height(108.dp)
+            .height(116.dp)
             .clip(RoundedCornerShape(14.dp))
             .background(if (on) C.accBg else if (hovered && supported) C.elev else C.panel)
             .border(
@@ -206,14 +207,21 @@ private fun LoaderTile(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        BlockIcon(icon, 34.dp, radius = 9.dp)
+        BlockIcon(icon, 30.dp, radius = 8.dp)
         Spacer(Modifier.height(5.dp))
-        Text(loader.label, color = if (supported) C.tx1 else C.tx4, fontSize = T.s12, fontWeight = FontWeight.Bold)
+        Text(
+            loader.label,
+            color = if (supported) C.tx1 else C.tx4,
+            fontSize = T.s12,
+            lineHeight = 16.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+        )
         Text(
             when {
                 !supported -> "暂不支持"
                 on && loader == Loader.VANILLA -> "✓ 官方版本"
-                on -> "✓ 已装 ${installedVersion ?: "自动"}"
+                on -> "✓ 已装"
                 else -> "可用"
             },
             color = when {
@@ -222,6 +230,7 @@ private fun LoaderTile(
                 else -> C.tx3
             },
             fontSize = T.s10,
+            lineHeight = 13.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

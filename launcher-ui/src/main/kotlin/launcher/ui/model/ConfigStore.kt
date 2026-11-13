@@ -41,6 +41,7 @@ class ConfigStore(private val dataDir: Path) {
                     autoScrollConsole = s.optBoolean("autoScrollConsole", true),
                     showSnapshotsInWizard = s.optBoolean("showSnapshotsInWizard", false),
                     defaultJavaMajor = s.optInt("defaultJavaMajor", 0).takeIf { it > 0 },
+                    fontScale = s.optDouble("fontScale", 1.2).toFloat().coerceIn(0.9f, 1.35f),
                 )
             } ?: AppSettings()
             Config(
@@ -69,6 +70,7 @@ class ConfigStore(private val dataDir: Path) {
                 put("autoScrollConsole", config.settings.autoScrollConsole)
                 put("showSnapshotsInWizard", config.settings.showSnapshotsInWizard)
                 put("defaultJavaMajor", config.settings.defaultJavaMajor ?: 0)
+                put("fontScale", config.settings.fontScale.toDouble())
             },
         )
         runCatching {

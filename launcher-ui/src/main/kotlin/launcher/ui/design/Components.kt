@@ -3,6 +3,7 @@ package launcher.ui.design
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.background
@@ -23,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -43,8 +45,10 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -74,6 +78,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -324,6 +329,56 @@ fun SearchField(
     )
 }
 
+/**
+ * 路径输入框：等宽字体 + 内嵌「选择目录」按钮，避免长路径把外置按钮挤出去。
+ */
+@Composable
+fun PathField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    onBrowse: () -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String = "",
+    height: Dp = 40.dp,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    Row(
+        modifier
+            .height(height)
+            .clip(RoundedCornerShape(9.dp))
+            .background(C.inset)
+            .border(1.dp, if (focused) C.acc.copy(alpha = .6f) else C.strokeInput, RoundedCornerShape(9.dp))
+            .padding(start = 11.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            singleLine = true,
+            textStyle = TextStyle(color = C.tx1, fontSize = T.s115, fontFamily = FontFamily.Monospace),
+            cursorBrush = SolidColor(C.acc),
+            interactionSource = interaction,
+            modifier = Modifier.weight(1f),
+            decorationBox = { inner ->
+                Box(Modifier.fillMaxWidth()) {
+                    if (value.isEmpty()) {
+                        Text(placeholder, color = C.tx4, fontSize = T.s115, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    inner()
+                }
+            },
+        )
+        Box(Modifier.width(1.dp).height(height - 14.dp).background(C.strokeInput))
+        Box(
+            Modifier.height(height).width(40.dp).clickable(onClick = onBrowse),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Outlined.Folder, "选择目录", tint = C.accSoft, modifier = Modifier.size(15.dp))
+        }
+    }
+}
+
 data class SelectOption(val value: String, val label: String, val enabled: Boolean = true)
 
 @Composable
@@ -338,6 +393,7 @@ fun SelectField(
     width: Dp? = null,
     enabled: Boolean = true,
     fontSize: Float = 12.5f,
+    maxPopupHeight: Dp = 280.dp,
 ) {
     var open by remember { mutableStateOf(false) }
     val interaction = remember { MutableInteractionSource() }
@@ -365,23 +421,65 @@ fun SelectField(
             )
             Icon(Icons.Outlined.ExpandMore, null, tint = C.tx3, modifier = Modifier.size(13.dp))
         }
-        if (open) {
-            Popup(
-                alignment = Alignment.TopStart,
-                offset = IntOffset(0, (height + 4.dp).value.toInt()),
-                onDismissRequest = { open = false },
-                properties = PopupProperties(focusable = true),
-            ) {
-                MenuSurface(Modifier.width((width ?: 190.dp).coerceAtLeast(150.dp))) {
-                    options.forEach { o ->
-                        MenuItem(
-                            label = o.label,
-                            selected = false,
-                            enabled = o.enabled,
-                            onClick = {
-                                open = false
-                                onSelect(o.value)
-                            },
+        DropdownMenu(
+            expanded = open,
+            onDismissRequest = { open = false },
+            offset = DpOffset(0.dp, 4.dp),
+            modifier = Modifier
+                .width(maxOf(width ?: 190.dp, 180.dp))
+                .heightIn(max = maxPopupHeight),
+            shape = RoundedCornerShape(12.dp),
+            containerColor = C.elev,
+            tonalElevation = 0.dp,
+            shadowElevation = 18.dp,
+            border = BorderStroke(1.dp, C.strokeStrong),
+        ) {
+            if (options.isEmpty()) {
+                MenuItem("暂无可选项", {}, enabled = false)
+            } else {
+                val scrollState = rememberScrollState()
+                // 行高固定 36dp：按整行数计算高度，避免最后一行被切一半。
+                val rowHeight = 36.dp
+                val maxRows = ((maxPopupHeight - 16.dp).value / rowHeight.value).toInt().coerceAtLeast(3)
+                val rows = options.size.coerceIn(1, maxRows)
+                val listHeight = rowHeight * rows
+                val needsScroll = options.size > rows
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(listHeight),
+                ) {
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(listHeight)
+                            .verticalScroll(scrollState)
+                            .padding(end = 7.dp),
+                    ) {
+                        options.forEach { o ->
+                            MenuItem(
+                                label = o.label,
+                                selected = o.label == text || o.value == text,
+                                enabled = o.enabled,
+                                onClick = {
+                                    open = false
+                                    onSelect(o.value)
+                                },
+                            )
+                        }
+                    }
+                    if (needsScroll) {
+                        VerticalScrollbar(
+                            adapter = rememberScrollbarAdapter(scrollState),
+                            modifier = Modifier.align(Alignment.CenterEnd).height(listHeight).width(5.dp),
+                            style = androidx.compose.foundation.ScrollbarStyle(
+                                minimalHeight = 24.dp,
+                                thickness = 4.dp,
+                                shape = RoundedCornerShape(2.dp),
+                                hoverDurationMillis = 200,
+                                unhoverColor = C.strokeStrong.copy(alpha = .55f),
+                                hoverColor = C.acc.copy(alpha = .55f),
+                            ),
                         )
                     }
                 }
@@ -509,7 +607,7 @@ fun MenuItem(
     Row(
         modifier
             .fillMaxWidth()
-            .height(32.dp)
+            .height(36.dp)
             .clip(RoundedCornerShape(8.dp))
             .background(if (hovered || selected) C.accBg else Color.Transparent)
             .clickable(interactionSource = interaction, indication = null, enabled = enabled, onClick = onClick)
@@ -518,7 +616,7 @@ fun MenuItem(
         horizontalArrangement = Arrangement.spacedBy(9.dp),
     ) {
         if (icon != null) Icon(icon, null, tint = if (danger) C.err else if (enabled) C.tx3 else C.tx4, modifier = Modifier.size(14.dp))
-        Text(label, color = fg, fontSize = T.s125, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+        Text(label, color = fg, fontSize = T.s125, lineHeight = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
         trailing?.invoke(this)
     }
 }

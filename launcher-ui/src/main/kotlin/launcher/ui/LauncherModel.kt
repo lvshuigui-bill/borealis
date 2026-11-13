@@ -30,6 +30,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import launcher.core.ArgumentEngine
 import launcher.core.JavaVersions
 import launcher.core.LauncherPaths
@@ -1099,7 +1100,9 @@ class LauncherModel(private val dataDir: Path = LauncherPaths.dataDir()) {
     fun loadLoaderVersions(gameVersion: String) {
         val token = ++loaderToken
         scope.launch {
-            val versions = FabricSupport.loaderVersions(gameVersion)
+            val versions = runCatching {
+                withTimeoutOrNull(20_000) { FabricSupport.loaderVersions(gameVersion) }
+            }.getOrNull().orEmpty()
             if (token != loaderToken) return@launch
             _state.update { s ->
                 val w = s.wizard
@@ -1954,12 +1957,10 @@ class LauncherModel(private val dataDir: Path = LauncherPaths.dataDir()) {
                     return
                 }
                 if (w.loader == Loader.FABRIC && w.loaderVersion.isNullOrBlank()) {
-                    val lv = _state.value.loaderVersions.firstOrNull()
-                    if (lv == null) {
-                        toast("Fabric 加载器版本加载中，请稍候")
-                        return
+                    // 列表还没回来时不阻塞下一步；创建时仍会自动解析最新版本。
+                    _state.value.loaderVersions.firstOrNull()?.let { lv ->
+                        _state.update { it.copy(wizard = it.wizard.copy(loaderVersion = lv)) }
                     }
-                    _state.update { it.copy(wizard = it.wizard.copy(loaderVersion = lv)) }
                 }
                 val defaultName = "新实例 ${w.selectedVersion}"
                 val defaultDir = dataDir.resolve("instances").resolve("${slugify(defaultName, "instance")}-${UUID.randomUUID().toString().take(6)}")
@@ -2072,6 +2073,11 @@ class LauncherModel(private val dataDir: Path = LauncherPaths.dataDir()) {
 
     fun setShowSnapshots(value: Boolean) {
         _state.update { it.copy(settings = it.settings.copy(showSnapshotsInWizard = value)) }
+        persist()
+    }
+
+    fun setFontScale(value: Float) {
+        _state.update { it.copy(settings = it.settings.copy(fontScale = value.coerceIn(0.9f, 1.35f))) }
         persist()
     }
 

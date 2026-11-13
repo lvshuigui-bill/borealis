@@ -36,6 +36,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -44,8 +45,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -89,8 +92,14 @@ private val DarkScheme = darkColorScheme(
 @Composable
 fun LauncherApp(model: LauncherModel) {
     val state by model.state.collectAsState()
-    MaterialTheme(colorScheme = DarkScheme) {
-        BoxWithConstraints(Modifier.fillMaxSize().background(C.bg)) {
+    val baseDensity = LocalDensity.current
+    val scaledDensity = Density(
+        density = baseDensity.density,
+        fontScale = baseDensity.fontScale * state.settings.fontScale.coerceIn(0.9f, 1.35f),
+    )
+    CompositionLocalProvider(LocalDensity provides scaledDensity) {
+        MaterialTheme(colorScheme = DarkScheme) {
+            BoxWithConstraints(Modifier.fillMaxSize().background(C.bg)) {
             val compact = maxWidth < 1040.dp
             Column(Modifier.fillMaxSize()) {
                 TopBar(state, model)
@@ -123,7 +132,8 @@ fun LauncherApp(model: LauncherModel) {
             if (state.toast != null) {
                 Toast(state.toast ?: "", Modifier.align(Alignment.BottomCenter).padding(bottom = 68.dp))
             }
-            GlobalDialogs(state, model)
+                GlobalDialogs(state, model)
+            }
         }
     }
 }
@@ -149,7 +159,7 @@ private fun TopBar(state: State, model: LauncherModel) {
     Row(
         Modifier
             .fillMaxWidth()
-            .height(40.dp)
+            .height(44.dp)
             .background(C.panel)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -187,7 +197,7 @@ private fun AccountChip(state: State, model: LauncherModel) {
     Box {
         Row(
             Modifier
-                .height(30.dp)
+                .height(32.dp)
                 .clip(RoundedCornerShape(9.dp))
                 .background(C.elev)
                 .border(
@@ -229,7 +239,7 @@ private fun AccountChip(state: State, model: LauncherModel) {
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .height(38.dp)
+                        .height(48.dp)
                         .clip(RoundedCornerShape(8.dp))
                         .background(if (active) C.accBg else Color.Transparent)
                         .clickable { model.switchAccount(a.id) }
@@ -237,10 +247,11 @@ private fun AccountChip(state: State, model: LauncherModel) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(9.dp),
                 ) {
-                    Avatar(a, 24.dp)
-                    Column(Modifier.weight(1f)) {
-                        Text(a.name, color = C.tx1, fontSize = T.s125, fontWeight = FontWeight.Medium, maxLines = 1)
-                        Text(a.typeLabel, color = C.tx4, fontSize = T.s10)
+                    Avatar(a, 26.dp)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
+                        Text(a.name, color = C.tx1, fontSize = T.s125, lineHeight = 17.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                        Spacer(Modifier.height(1.dp))
+                        Text(a.typeLabel, color = C.tx4, fontSize = T.s10, lineHeight = 14.sp, maxLines = 1)
                     }
                     if (active) Icon(Icons.Filled.Check, null, tint = C.acc, modifier = Modifier.size(14.dp))
                     IconBtn(
@@ -323,7 +334,7 @@ private fun NavRail(state: State, model: LauncherModel, compact: Boolean) {
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .height(36.dp)
+                        .height(38.dp)
                         .clip(RoundedCornerShape(9.dp))
                         .background(
                             when {

@@ -18,9 +18,13 @@
 | --- | --- |
 | ![下载中心](docs/screenshots/v3/05-store-mods.png) | ![整合包](docs/screenshots/v3/06-store-modpacks.png) |
 
-| 创建实例向导 | 设置 |
+| 创建实例向导 · 版本与加载器 | 创建实例向导 · 实例信息 |
 | --- | --- |
-| ![创建向导](docs/screenshots/v3/07-wizard.png) | ![设置](docs/screenshots/v3/08-settings.png) |
+| ![创建向导](docs/screenshots/v3/07-wizard.png) | ![实例信息](docs/screenshots/v3/07b-wizard-info.png) |
+
+| 创建实例向导 · 运行配置 | 设置 |
+| --- | --- |
+| ![运行配置](docs/screenshots/v3/07c-wizard-runtime.png) | ![设置](docs/screenshots/v3/08-settings.png) |
 
 ## 已实现功能
 
@@ -31,7 +35,9 @@
 - **整合包**：商店安装或向导导入本地 `.mrpack`，解析 `modrinth.index.json`、展开 `overrides`/`client-overrides`、按 SHA-1 下载包内文件，并创建独立实例。
 - **模组管理**：扫描 `fabric.mod.json`、`quilt.mod.json`、`META-INF/mods.toml`；读取 `provides` 与 Fabric API 嵌套子模块，避免误报缺依赖；启停通过 `.jar` ↔ `.jar.disabled`；批量启用/禁用/删除；Modrinth 哈希识别与更新检查（按发布时间和文件 SHA-1 防止降级）。
 - **全局表面**：常驻启动栏（实例切换 / 下载托盘 / 控制台 / S0–S7 播放区）、下载托盘、控制台抽屉（stdout/stderr、级别过滤、复制/导出/清空）、账号菜单、崩溃弹窗、全局错误条与 Toast。
-- **持久化**：`~/.mc-launcher/ui-state.json` 原子写入，保存实例、账号、设置与上次选择。
+- **界面缩放**：设置内可选 100% / 110% / 120% / 130% 字号，全部页面按 `sp` 统一缩放（默认 120%），控件行高与弹层高度随字号自适应。
+- **系统对话框**：选择实例目录 / `.mrpack` / 模组 jar 走系统原生选择器（Linux zenity·kdialog·yad、macOS osascript、Windows PowerShell），不可用时回退 Swing。
+- **持久化**：`~/.mc-launcher/ui-state.json` 原子写入，保存实例、账号、设置（含字号）与上次选择。
 
 ## 构建与运行
 

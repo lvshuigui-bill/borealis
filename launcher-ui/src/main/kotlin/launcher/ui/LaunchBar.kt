@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -29,6 +30,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ArrowDownward
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ChevronLeft
@@ -100,7 +102,7 @@ fun LaunchBar(state: State, model: LauncherModel, compact: Boolean) {
     Row(
         Modifier
             .fillMaxWidth()
-            .height(58.dp)
+            .height(80.dp)
             .background(C.panel)
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -124,8 +126,8 @@ private fun InstanceChip(state: State, model: LauncherModel) {
     Box {
         Row(
             Modifier
-                .height(42.dp)
-                .widthIn(min = 210.dp, max = 360.dp)
+                .heightIn(min = 66.dp)
+                .widthIn(min = 210.dp, max = 430.dp)
                 .clip(RoundedCornerShape(10.dp))
                 .background(C.elev)
                 .border(
@@ -136,7 +138,7 @@ private fun InstanceChip(state: State, model: LauncherModel) {
                 .clickable(interactionSource = interaction, indication = null) {
                     if (inst == null) model.openWizard() else model.toggleInstanceMenu()
                 }
-                .padding(start = 8.dp, end = 10.dp),
+                .padding(start = 8.dp, end = 10.dp, top = 7.dp, bottom = 7.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(9.dp),
         ) {
@@ -148,7 +150,7 @@ private fun InstanceChip(state: State, model: LauncherModel) {
                             inst.name,
                             color = C.tx1,
                             fontSize = T.s125,
-                            lineHeight = 16.sp,
+                            lineHeight = 18.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -161,9 +163,9 @@ private fun InstanceChip(state: State, model: LauncherModel) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        Text(inst.versionId, color = C.accSoft, fontSize = T.s10, lineHeight = 12.sp, fontWeight = FontWeight.Medium)
+                        Text(inst.versionId, color = C.accSoft, fontSize = T.s10, lineHeight = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1)
                         Text("·", color = C.tx4, fontSize = T.s10)
-                        Text(inst.loaderLabel, color = C.tx3, fontSize = T.s10)
+                        Text(inst.loaderLabel, color = C.tx3, fontSize = T.s10, maxLines = 1)
                         Text("·", color = C.tx4, fontSize = T.s10)
                         val javaText = state.requiredJava?.let { j ->
                             if (state.javaInstall != null) "Java $j" else "Java $j 未装"
@@ -172,12 +174,14 @@ private fun InstanceChip(state: State, model: LauncherModel) {
                             javaText,
                             color = if (state.requiredJava != null && state.javaInstall == null) C.warn else C.tx3,
                             fontSize = T.s10,
+                            maxLines = 1,
                         )
                         Text("·", color = C.tx4, fontSize = T.s10)
                         Text(
                             if (state.installed) "文件就绪" else "文件未下载",
                             color = if (state.installed) C.ok else C.warn,
                             fontSize = T.s10,
+                            maxLines = 1,
                         )
                     }
                 }
@@ -206,7 +210,7 @@ private fun InstanceChip(state: State, model: LauncherModel) {
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .height(46.dp)
+                        .height(52.dp)
                         .clip(RoundedCornerShape(8.dp))
                         .background(if (on) C.accBg else Color.Transparent)
                         .clickable {
@@ -218,15 +222,16 @@ private fun InstanceChip(state: State, model: LauncherModel) {
                     horizontalArrangement = Arrangement.spacedBy(9.dp),
                 ) {
                     BlockIcon(i.icon, 28.dp, radius = 8.dp)
-                    Column(Modifier.weight(1f)) {
-                        Text(i.name, color = C.tx1, fontSize = T.s125, fontWeight = FontWeight.Medium, maxLines = 1)
-                        Text("${i.versionId} · ${i.loaderLabel}", color = C.tx3, fontSize = T.s10, maxLines = 1)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
+                        Text(i.name, color = C.tx1, fontSize = T.s125, lineHeight = 18.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                        Spacer(Modifier.height(1.dp))
+                        Text("${i.versionId} · ${i.loaderLabel}", color = C.tx3, fontSize = T.s10, lineHeight = 15.sp, maxLines = 1)
                     }
                     if (on) Icon(Icons.Filled.Check, null, tint = C.acc, modifier = Modifier.size(14.dp))
                 }
             }
             MenuDivider()
-            MenuItem("新建实例", { model.closeInstanceMenu(); model.openWizard() }, icon = Icons.Outlined.ArrowDownward)
+            MenuItem("新建实例", { model.closeInstanceMenu(); model.openWizard() }, icon = Icons.Outlined.Add)
             MenuItem("管理全部实例", { model.closeInstanceMenu(); model.openPage(Page.INSTANCES) }, icon = Icons.Outlined.Folder)
         }
     }
@@ -617,11 +622,11 @@ private fun ConsoleExpanded(state: State, model: LauncherModel) {
     Column(
         Modifier
             .fillMaxWidth()
-            .height(206.dp)
+            .height(224.dp)
             .background(C.inset),
     ) {
         Row(
-            Modifier.fillMaxWidth().height(36.dp).background(C.panel).padding(horizontal = 12.dp),
+            Modifier.fillMaxWidth().height(42.dp).background(C.panel).padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -664,10 +669,10 @@ private fun ConsoleExpanded(state: State, model: LauncherModel) {
                     ),
                 )
             }
-            IconBtn(Icons.Outlined.ContentCopy, "复制", { model.copyConsole() }, size = 24.dp, iconSize = 13.dp)
-            IconBtn(Icons.Outlined.ArrowDownward, "导出", { model.exportConsole() }, size = 24.dp, iconSize = 13.dp)
-            IconBtn(Icons.Outlined.Close, "清空", { model.clearConsole() }, size = 24.dp, iconSize = 13.dp)
-            IconBtn(Icons.Outlined.ExpandMore, "收起", { model.setConsoleExpanded(false) }, size = 24.dp, iconSize = 14.dp)
+            TextAction("复制", { model.copyConsole() }, icon = Icons.Outlined.ContentCopy)
+            TextAction("导出", { model.exportConsole() }, icon = Icons.Outlined.ArrowDownward)
+            TextAction("清空", { model.clearConsole() }, icon = Icons.Outlined.Close)
+            TextAction("收起", { model.setConsoleExpanded(false) }, icon = Icons.Outlined.ExpandMore)
         }
         Box(Modifier.fillMaxSize()) {
             if (filtered.isEmpty()) {

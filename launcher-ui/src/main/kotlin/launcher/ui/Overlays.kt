@@ -237,11 +237,11 @@ fun DialogField(label: String, value: String, onValueChange: (String) -> Unit, p
             cursorBrush = SolidColor(C.acc),
             modifier = Modifier
                 .fillMaxWidth()
-                .height(38.dp)
+                .height(42.dp)
                 .clip(RoundedCornerShape(9.dp))
                 .background(C.inset)
                 .border(1.dp, C.strokeInput, RoundedCornerShape(9.dp))
-                .padding(horizontal = 11.dp, vertical = 10.dp),
+                .padding(horizontal = 11.dp, vertical = 9.dp),
             decorationBox = { inner ->
                 Box {
                     if (value.isEmpty()) Text(placeholder, color = C.tx4, fontSize = T.s125)

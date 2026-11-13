@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -386,7 +387,7 @@ private fun FeaturedCard(item: StoreItem, target: launcher.ui.model.Instance?, m
     Row(
         Modifier
             .fillMaxWidth()
-            .height(142.dp)
+            .heightIn(min = 142.dp)
             .clip(RoundedCornerShape(14.dp))
             .background(Brush.linearGradient(listOf(Color(0xFF1A2340), C.panel)))
             .border(1.dp, C.acc.copy(alpha = .25f), RoundedCornerShape(14.dp))
@@ -432,10 +433,12 @@ private fun StoreCard(item: StoreItem, target: launcher.ui.model.Instance?, mode
     val hovered by interaction.collectIsHoveredAsState()
     val installed = item.installedVersion != null
     val compatible = item.compatible || target == null
+    // 两行描述的高度随字号缩放，避免固定 dp 把第二行切断
+    val descHeight = with(androidx.compose.ui.platform.LocalDensity.current) { (16.sp * 2).toDp() }
     Column(
         Modifier
             .fillMaxWidth()
-            .height(172.dp)
+            .heightIn(min = 172.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(if (hovered) C.elev else C.panel)
             .border(1.dp, if (hovered) C.strokeStrong else C.strokeInput, RoundedCornerShape(12.dp))
@@ -461,7 +464,7 @@ private fun StoreCard(item: StoreItem, target: launcher.ui.model.Instance?, mode
             lineHeight = 16.sp,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.height(32.dp),
+            modifier = Modifier.height(descHeight),
         )
         Spacer(Modifier.weight(1f))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {

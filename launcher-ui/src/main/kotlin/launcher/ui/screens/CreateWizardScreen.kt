@@ -371,8 +371,14 @@ private fun WizardStepVersion(state: State, model: LauncherModel) {
     Spacer(Modifier.height(8.dp))
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     androidx.compose.runtime.LaunchedEffect(w.selectedVersion, versions.size) {
+        // 只在选中行不在可视范围内时才滚动，避免选择后列表跳顶
         val idx = versions.indexOfFirst { it.id == w.selectedVersion }
-        if (idx >= 0) listState.scrollToItem(idx)
+        if (idx < 0) return@LaunchedEffect
+        val visible = listState.layoutInfo.visibleItemsInfo
+        if (visible.isEmpty()) return@LaunchedEffect
+        if (idx < visible.first().index || idx > visible.last().index) {
+            listState.animateScrollToItem(idx)
+        }
     }
     Box(
         Modifier

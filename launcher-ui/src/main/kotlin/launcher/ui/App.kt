@@ -34,6 +34,7 @@ import androidx.compose.material.icons.outlined.ViewInAr
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -76,6 +77,12 @@ import launcher.ui.screens.InstancesScreen
 import launcher.ui.screens.SettingsScreen
 import launcher.ui.screens.StoreScreen
 
+// m3 默认 bodyLarge 带 lineHeight=24sp：小字号 CJK 文本会被额外 leading 推低，
+// 与图标/相邻文字错位。置 0 让排版回落到字体自然行高。
+private val TightTypography = Typography().copy(
+    bodyLarge = Typography().bodyLarge.copy(lineHeight = 0.sp),
+)
+
 private val DarkScheme = darkColorScheme(
     primary = C.acc,
     onPrimary = Color(0xFF0A1020),
@@ -98,7 +105,7 @@ fun LauncherApp(model: LauncherModel) {
         fontScale = baseDensity.fontScale * state.settings.fontScale.coerceIn(0.9f, 1.35f),
     )
     CompositionLocalProvider(LocalDensity provides scaledDensity) {
-        MaterialTheme(colorScheme = DarkScheme) {
+        MaterialTheme(colorScheme = DarkScheme, typography = TightTypography) {
             BoxWithConstraints(Modifier.fillMaxSize().background(C.bg)) {
             val compact = maxWidth < 1040.dp
             Column(Modifier.fillMaxSize()) {

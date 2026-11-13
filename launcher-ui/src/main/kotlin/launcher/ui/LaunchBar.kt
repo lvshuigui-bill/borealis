@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -80,6 +81,7 @@ import launcher.ui.design.PopupMenu
 import launcher.ui.design.ProgressBar
 import launcher.ui.design.T
 import launcher.ui.design.TextAction
+import launcher.ui.design.ToggleSwitch
 import launcher.ui.design.Tone
 import launcher.ui.design.fmtElapsed
 import launcher.ui.design.fmtBytes
@@ -144,7 +146,8 @@ private fun InstanceChip(state: State, model: LauncherModel) {
         ) {
             if (inst != null) {
                 BlockIcon(inst.icon, 28.dp, radius = 8.dp)
-                Column(Modifier.weight(1f, fill = false)) {
+                // CJK 字形 ink 在行盒内偏下，整体上移 2dp 使两行文字相对图标对称
+                Column(Modifier.weight(1f, fill = false).offset(y = (-2).dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text(
                             inst.name,
@@ -222,7 +225,7 @@ private fun InstanceChip(state: State, model: LauncherModel) {
                     horizontalArrangement = Arrangement.spacedBy(9.dp),
                 ) {
                     BlockIcon(i.icon, 28.dp, radius = 8.dp)
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
+                    Column(Modifier.weight(1f).offset(y = (-2).dp), verticalArrangement = Arrangement.Center) {
                         Text(i.name, color = C.tx1, fontSize = T.s125, lineHeight = 18.sp, fontWeight = FontWeight.Medium, maxLines = 1)
                         Spacer(Modifier.height(1.dp))
                         Text("${i.versionId} · ${i.loaderLabel}", color = C.tx3, fontSize = T.s10, lineHeight = 15.sp, maxLines = 1)
@@ -657,16 +660,9 @@ private fun ConsoleExpanded(state: State, model: LauncherModel) {
             Spacer(Modifier.width(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text("跟随", color = C.tx4, fontSize = T.s10)
-                androidx.compose.material3.Switch(
+                ToggleSwitch(
                     checked = state.consoleAutoScroll,
                     onCheckedChange = { model.setConsoleAutoScroll(it) },
-                    modifier = Modifier.height(20.dp).width(32.dp),
-                    colors = androidx.compose.material3.SwitchDefaults.colors(
-                        checkedThumbColor = Color(0xFFC9D6FF),
-                        checkedTrackColor = C.acc.copy(alpha = .55f),
-                        uncheckedThumbColor = C.tx3,
-                        uncheckedTrackColor = C.strokeStrong,
-                    ),
                 )
             }
             TextAction("复制", { model.copyConsole() }, icon = Icons.Outlined.ContentCopy)

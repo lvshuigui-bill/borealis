@@ -46,10 +46,9 @@ import launcher.ui.design.C
 import launcher.ui.design.Chip
 import launcher.ui.design.Divider
 import launcher.ui.design.IconBtn
-import launcher.ui.design.SegOption
-import launcher.ui.design.Segmented
 import launcher.ui.design.SelectField
 import launcher.ui.design.SelectOption
+import launcher.ui.design.StepperField
 import launcher.ui.design.T
 import launcher.ui.design.TextAction
 import launcher.ui.design.ToggleSwitch
@@ -57,12 +56,10 @@ import launcher.ui.design.Tone
 import launcher.ui.design.VScrollColumn
 import launcher.ui.design.fmtBytes
 import launcher.ui.model.State
-import kotlin.math.abs
+import kotlin.math.roundToInt
 
 @Composable
 fun SettingsScreen(state: State, model: LauncherModel) {
-    val fontOptions = listOf(1.0f to "100%", 1.1f to "110%", 1.2f to "120%", 1.3f to "130%")
-    val selectedFont = fontOptions.minByOrNull { abs(it.first - state.settings.fontScale) }?.first ?: 1.2f
     VScrollColumn(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("设置", color = C.tx1, fontSize = T.s15, fontWeight = FontWeight.Bold)
@@ -73,11 +70,10 @@ fun SettingsScreen(state: State, model: LauncherModel) {
         Spacer(Modifier.height(14.dp))
 
         SettingsCard("通用", Icons.Outlined.Tune) {
-            SettingRow("界面字号", "所有页面文字缩放；控件布局保持不变") {
-                Segmented(
-                    options = fontOptions.map { SegOption(it.first.toString(), it.second) },
-                    selected = selectedFont.toString(),
-                    onSelect = { model.setFontScale(it.toFloat()) },
+            SettingRow("界面字号", "所有页面文字缩放；可直接输入，或用右侧步进调整") {
+                StepperField(
+                    value = (state.settings.fontScale * 100f).roundToInt(),
+                    onValueChange = { model.setFontScale(it / 100f) },
                 )
             }
             Divider()
@@ -116,7 +112,7 @@ fun SettingsScreen(state: State, model: LauncherModel) {
                 SelectField(
                     text = state.settings.defaultJavaMajor?.let { "Java $it" } ?: "自动",
                     options = buildList {
-                        add(SelectOption("auto", "自动（跟随版本）"))
+                        add(SelectOption("auto", "自动"))
                         state.javaList.map { it.major }.distinct().sorted().forEach { add(SelectOption(it.toString(), "Java $it")) }
                     },
                     onSelect = { model.setDefaultJava(it.toIntOrNull()) },

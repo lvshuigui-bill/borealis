@@ -44,6 +44,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Image
@@ -417,7 +418,7 @@ fun SelectField(
                 fontSize = fontSize.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false),
+                modifier = Modifier.weight(1f),
             )
             Icon(Icons.Outlined.ExpandMore, null, tint = C.tx3, modifier = Modifier.size(13.dp))
         }
@@ -426,7 +427,7 @@ fun SelectField(
             onDismissRequest = { open = false },
             offset = DpOffset(0.dp, 4.dp),
             modifier = Modifier
-                .width(maxOf(width ?: 190.dp, 180.dp))
+                .width(width ?: 190.dp)
                 .heightIn(max = maxPopupHeight),
             shape = RoundedCornerShape(12.dp),
             containerColor = C.elev,
@@ -506,6 +507,73 @@ fun ToggleSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier:
                 .size(13.dp)
                 .clip(CircleShape)
                 .background(if (checked) Color(0xFFC9D6FF) else C.tx3),
+        )
+    }
+}
+
+@Composable
+fun StepperField(
+    value: Int,
+    onValueChange: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    range: IntRange = 90..135,
+    step: Int = 5,
+    suffix: String = "%",
+    width: Dp = 112.dp,
+    height: Dp = 32.dp,
+) {
+    var text by remember { mutableStateOf(value.toString()) }
+    LaunchedEffect(value) { text = value.toString() }
+    Row(
+        modifier
+            .width(width)
+            .height(height)
+            .clip(RoundedCornerShape(8.dp))
+            .background(C.inset)
+            .border(1.dp, C.strokeInput, RoundedCornerShape(8.dp))
+            .padding(start = 10.dp, end = 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BasicTextField(
+            value = text,
+            onValueChange = { t ->
+                text = t
+                t.trim().toIntOrNull()?.let { v -> if (v in range) onValueChange(v) }
+            },
+            singleLine = true,
+            textStyle = TextStyle(color = C.tx1, fontSize = T.s12, fontFamily = FontFamily.Monospace),
+            cursorBrush = SolidColor(C.acc),
+            modifier = Modifier.height(20.dp).weight(1f, fill = false),
+        )
+        Text(suffix, color = C.tx4, fontSize = T.s11, modifier = Modifier.padding(start = 3.dp))
+        Spacer(Modifier.weight(1f))
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.padding(top = 2.dp, bottom = 2.dp),
+        ) {
+            StepArrow(up = true, enabled = value < range.last) { onValueChange((value + step).coerceIn(range)) }
+            StepArrow(up = false, enabled = value > range.first) { onValueChange((value - step).coerceIn(range)) }
+        }
+    }
+}
+
+@Composable
+private fun StepArrow(up: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .width(18.dp)
+            .height(11.dp)
+            .clip(RoundedCornerShape(4.dp))
+            .background(if (enabled) C.inset else Color.Transparent)
+            .border(1.dp, if (enabled) C.strokeInput else Color.Transparent, RoundedCornerShape(4.dp))
+            .clickable(enabled = enabled) { onClick() },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            if (up) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+            null,
+            tint = if (enabled) C.tx3 else C.tx4,
+            modifier = Modifier.size(10.dp),
         )
     }
 }

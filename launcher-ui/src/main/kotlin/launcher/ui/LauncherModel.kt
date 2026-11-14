@@ -2028,9 +2028,16 @@ class LauncherModel(private val dataDir: Path = LauncherPaths.dataDir()) {
         toast("已创建实例 ${inst.name}")
         opJob = scope.launch {
             try {
-                if (inst.loader == Loader.FABRIC && inst.loaderVersion == null) {
-                    val lv = FabricSupport.loaderVersions(inst.versionId).firstOrNull()
-                    if (lv != null) updateInstance(inst.copy(loaderVersion = lv))
+                if (inst.loader == Loader.FABRIC) {
+                    val lv = inst.loaderVersion ?: FabricSupport.loaderVersions(inst.versionId).firstOrNull()
+                    if (lv == null) {
+                        // 该版本无 Fabric 加载器（Fabric API 对老版本返回 400，列表为空）。
+                        // 不修正会创建一个永远加载失败、启动按钮永远置灰的实例 → 回退原版。
+                        toast("该版本没有 Fabric 加载器，已按原版创建")
+                        updateInstance(inst.copy(loader = Loader.VANILLA, loaderVersion = null, fabricApi = false))
+                    } else {
+                        updateInstance(inst.copy(loaderVersion = lv))
+                    }
                 }
                 val current = _state.value.instances.first { it.id == inst.id }
                 ensureGameFiles(current)

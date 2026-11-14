@@ -175,7 +175,6 @@ fun StoreScreen(state: State, model: LauncherModel) {
                 StorePager(state, model)
             }
         }
-        state.store.selectedItem?.let { item -> StoreDialog(item, target, model) }
     }
 }
 
@@ -432,7 +431,7 @@ private fun ErrorState(message: String, retry: (() -> Unit)?) {
 }
 
 @Composable
-private fun StoreDialog(item: StoreItem, target: Instance?, model: LauncherModel) {
+fun StoreDialog(item: StoreItem, target: Instance?, model: LauncherModel) {
     val (bg, fg) = coverTone(item)
     Modal(onDismiss = { model.selectStoreItem(null) }, width = 560.dp) {
         DialogHeader(

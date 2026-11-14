@@ -116,6 +116,7 @@ import launcher.ui.screens.DetailScreen
 import launcher.ui.screens.HomeScreen
 import launcher.ui.screens.InstancesScreen
 import launcher.ui.screens.SettingsScreen
+import launcher.ui.screens.StoreDialog
 import launcher.ui.screens.StoreScreen
 import launcher.ui.screens.WizardScreen
 import java.awt.Frame
@@ -190,6 +191,7 @@ fun WindowScope.LauncherApp(model: LauncherModel, onClose: () -> Unit) {
                     ErrorBar(state.error ?: "", { model.dismissError() }, Modifier.align(Alignment.TopCenter).padding(top = 92.dp))
                 }
                 GlobalDialogs(state, model)
+                state.store.selectedItem?.let { item -> StoreDialog(item, model.storeTarget(), model) }
                 if (commandOpen) CommandPalette(state, model, onClose = { commandOpen = false })
                 ResizeHandles()
             }

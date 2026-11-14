@@ -304,10 +304,10 @@ private fun WizardRow(label: String, hint: String, content: @Composable () -> Un
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Column(Modifier.width(136.dp)) {
+        Column(Modifier.width(150.dp)) {
             Text(label, color = C.tx2, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(2.dp))
-            Text(hint, color = C.tx3, fontSize = 10.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(hint, color = C.tx3, fontSize = 10.5.sp, lineHeight = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         Box(Modifier.weight(1f)) { content() }
     }
@@ -415,7 +415,7 @@ private fun StepInfo(state: State, model: LauncherModel, modifier: Modifier = Mo
                 }
             }
         }
-        WizardRow("实例目录", "默认为 ~/.mc-launcher/instances/<名称>") {
+        WizardRow("实例目录", "随实例名称自动生成") {
             Row(Modifier.width(500.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) {
                     SearchField(wizard.dir, { model.wizardSetDir(it) }, "默认目录", height = 38.dp, fontSize = 11.5f)

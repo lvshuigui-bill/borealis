@@ -229,7 +229,7 @@ private fun FilterPanel(state: State, model: LauncherModel, target: Instance?, m
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             ToggleSwitch(!store.showIncompatible, { model.setShowIncompatible(!it) })
-            Text("仅显示兼容当前实例", color = C.tx2, fontSize = 11.sp)
+            Text("仅显示兼容实例", color = C.tx2, fontSize = 10.5.sp)
         }
         Spacer(Modifier.weight(1f))
         Text("数据来源 Modrinth", color = C.tx4, fontSize = 9.5.sp, modifier = Modifier.padding(start = 8.dp))

@@ -113,7 +113,7 @@ fun SettingsScreen(state: State, model: LauncherModel) {
                 }
             }
             Spacer(Modifier.weight(1f))
-            Text("v0.4.0 · Compose Desktop", color = C.tx4, fontSize = 9.5.sp, modifier = Modifier.padding(start = 10.dp))
+            Text("v0.4.0 · Compose", color = C.tx4, fontSize = 9.5.sp, maxLines = 1, modifier = Modifier.padding(start = 10.dp))
         }
         SurfaceCard(Modifier.weight(1f).fillMaxHeight(), padding = 4.dp) {
             VScrollColumn(Modifier.fillMaxSize()) {

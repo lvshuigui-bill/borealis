@@ -3,6 +3,7 @@ package launcher.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -226,9 +228,12 @@ private fun ModsTab(state: State, model: LauncherModel) {
     val list = byFilter.filter { query.isBlank() || it.name.contains(query, true) || it.modId.contains(query, true) }
     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         ModsPanel(state, model, list, query, { query = it }, filter, { filter = it }, Modifier.weight(1f).fillMaxHeight())
-        Column(Modifier.width(306.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(
+            Modifier.width(306.dp).fillMaxHeight().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
             InstanceInfoCard(state, Modifier.fillMaxWidth())
-            DependenciesCard(state, model, Modifier.fillMaxWidth().weight(1f))
+            DependenciesCard(state, model, Modifier.fillMaxWidth())
         }
     }
 }
@@ -724,7 +729,7 @@ private fun NotesTab(state: State, model: LauncherModel) {
             Modifier
                 .fillMaxSize()
                 .clip(RoundedCornerShape(D.r9))
-                .background(C.surface2)
+                .background(C.surface3)
                 .padding(12.dp),
         ) {
             BasicTextField(

@@ -1,6 +1,9 @@
 package launcher.launch
 
+import java.io.IOException
+import java.io.InputStream
 import java.nio.file.Files
+import java.util.concurrent.CancellationException
 import java.util.concurrent.TimeUnit
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption
@@ -83,12 +86,8 @@ class GameLauncher(private val bufferSize: Int = 4000) {
         val proc = pb.start()
         current = proc
         val outJob = coroutineScope {
-            launch(Dispatchers.IO) {
-                proc.inputStream.bufferedReader().use { r -> r.forEachLine { emit("OUT", it, log, onLine) } }
-            }
-            launch(Dispatchers.IO) {
-                proc.errorStream.bufferedReader().use { r -> r.forEachLine { emit("ERR", it, log, onLine) } }
-            }
+            launch(Dispatchers.IO) { runReader(proc.inputStream, "OUT", log, onLine) }
+            launch(Dispatchers.IO) { runReader(proc.errorStream, "ERR", log, onLine) }
             proc.waitFor()
         }
         current = null
@@ -99,6 +98,20 @@ class GameLauncher(private val bufferSize: Int = 4000) {
     }
 
     private fun LaunchBuilder.Command.idForLog(): String = workingDir.fileName.toString()
+
+    /**
+     * 尽力读取输出流：停止/退出路径上流可能被底层提前关闭（IOException: Stream closed），
+     * 只记录一行提示，绝不向外传播——退出码的唯一真源是 [Process.waitFor]。
+     */
+    private fun runReader(stream: InputStream, prefix: String, log: Path?, onLine: (String) -> Unit) {
+        try {
+            stream.bufferedReader().use { r -> r.forEachLine { emit(prefix, it, log, onLine) } }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: IOException) {
+            emit(prefix, "[launcher] 输出流中断，停止读取：${e.message}", log, onLine)
+        }
+    }
 
     private fun emit(prefix: String, line: String, log: Path?, onLine: (String) -> Unit) {
         val tagged = "[$prefix] $line"

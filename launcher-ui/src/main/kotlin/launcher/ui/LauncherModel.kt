@@ -731,13 +731,21 @@ class LauncherModel(private val dataDir: Path = LauncherPaths.dataDir()) {
             val pid = game.currentPid
             if (pid != null) _state.update { s -> s.running?.let { r -> s.copy(running = r.copy(pid = pid)) } ?: s }
         }
-        val code = try {
-            game.launch(cmd, logFile) { line -> appendGameLine(line) }
+        // game.launch 理论上只返回退出码；若它抛异常，状态收尾也不能跳过——
+        // 否则 running/exitCode/status 永久悬空，启动栏卡在"正在停止游戏…"，只能重启应用。
+        var code: Int? = null
+        var launchError: Exception? = null
+        try {
+            code = game.launch(cmd, logFile) { line -> appendGameLine(line) }
+        } catch (e: Exception) {
+            launchError = e
+            log("game.launch 异常（收尾状态）: ${e.message}")
         } finally {
             pidJob.cancel()
         }
         val elapsed = (System.currentTimeMillis() - started) / 1000
         val stopped = stopRequested
+        val hardFailed = !stopped && launchError != null
         val crashLines = _state.value.lines
             .filter { it.level == "ERROR" || it.stream == ConsoleTab.STDERR }
             .takeLast(14)
@@ -747,10 +755,14 @@ class LauncherModel(private val dataDir: Path = LauncherPaths.dataDir()) {
                 busy = null,
                 running = null,
                 exitCode = code,
-                status = if (stopped) "已停止游戏（日志：${logFile.fileName}）" else "进程结束，退出码 $code",
-                crash = if (!stopped && code != 0) CrashInfo(
+                status = when {
+                    stopped -> "已停止游戏（日志：${logFile.fileName}）"
+                    hardFailed -> "启动异常结束：${launchError!!.message}"
+                    else -> "进程结束，退出码 $code"
+                },
+                crash = if (!stopped && (hardFailed || code != 0)) CrashInfo(
                     instanceId = instance.id,
-                    exitCode = code,
+                    exitCode = code ?: -1, // 退出码未能回收（launch 异常）时以 -1 占位
                     logFile = logFile,
                     lines = crashLines,
                 ) else null,
@@ -765,7 +777,8 @@ class LauncherModel(private val dataDir: Path = LauncherPaths.dataDir()) {
         appendLog(
             if (code == 0 || stopped) "INFO" else "ERROR",
             if (code == 0 || stopped) ConsoleTab.STDOUT else ConsoleTab.STDERR,
-            "[launcher] 进程退出，退出码 $code" + if (stopped) "（用户停止）" else "",
+            "[launcher] 进程退出，退出码 $code" +
+                (if (stopped) "（用户停止）" else if (hardFailed) "（启动异常：${launchError!!.message}）" else ""),
         )
         log("launch ${instance.name} 结束 exit=$code stopped=$stopped log=$logFile")
     }

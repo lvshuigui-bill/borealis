@@ -131,7 +131,7 @@ fun LaunchBar(state: State, model: LauncherModel, compact: Boolean) {
             Box(Modifier.width(1.dp).height(38.dp).background(Color.White.copy(alpha = .07f)))
             DockStatus(state, Modifier.weight(1f))
         } else {
-            Spacer(Modifier.weight(1f))
+            CompactDockStatus(state, Modifier.weight(1f))
         }
         if (state.tasks.isNotEmpty()) {
             DownloadChip(state, model, compact)
@@ -263,8 +263,28 @@ private fun InstanceChip(state: State, model: LauncherModel, compact: Boolean) {
 }
 
 @Composable
-private fun DockStatus(state: State, modifier: Modifier = Modifier) {
-    val (title, sub, color) = when (state.launchState) {
+private fun CompactDockStatus(state: State, modifier: Modifier = Modifier) {
+    val (title, _, color) = dockStatusOf(state)
+    Row(
+        modifier.padding(start = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        StatusDot(color)
+        Text(title, color = color.copy(alpha = .92f), fontSize = T.s11, fontWeight = FontWeight.Medium, maxLines = 1)
+        if (state.launchState == LaunchState.S2_DOWNLOADING) {
+            Text(
+                "${((state.busy?.percent ?: 0f) * 100).toInt()}%",
+                color = C.cyan.copy(alpha = .8f),
+                fontSize = T.s10,
+                fontFamily = FontFamily.Monospace,
+            )
+        }
+    }
+}
+
+private fun dockStatusOf(state: State): Triple<String, String, Color> =
+    when (state.launchState) {
         LaunchState.S6_RUNNING -> Triple("游戏运行中", "实时日志与控制台已就绪", C.ok)
         LaunchState.S2_DOWNLOADING -> Triple(
             "正在准备文件",
@@ -286,6 +306,10 @@ private fun DockStatus(state: State, modifier: Modifier = Modifier) {
             C.ok,
         )
     }
+
+@Composable
+private fun DockStatus(state: State, modifier: Modifier = Modifier) {
+    val (title, sub, color) = dockStatusOf(state)
     Row(modifier.padding(start = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
         SignalBars(color, active = state.launchState == LaunchState.S6_RUNNING || state.launchState == LaunchState.S2_DOWNLOADING)
         Column {

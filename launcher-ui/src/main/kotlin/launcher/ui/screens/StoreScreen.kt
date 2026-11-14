@@ -1,7 +1,6 @@
 package launcher.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -226,7 +225,7 @@ private fun FilterPanel(state: State, model: LauncherModel, target: Instance?, m
         Divider()
         Spacer(Modifier.height(12.dp))
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(C.surface2).border(1.dp, C.line, RoundedCornerShape(6.dp)).padding(8.dp),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(C.surface2).padding(8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -264,26 +263,38 @@ private fun ResultGrid(state: State, model: LauncherModel, target: Instance?) {
     }
 }
 
+private fun coverTone(item: StoreItem): Pair<Color, Color> {
+    val index = (item.projectId.hashCode().let { if (it == Int.MIN_VALUE) 0 else kotlin.math.abs(it) }) % coverTones.size
+    return coverTones[index]
+}
+
 @Composable
 private fun StoreCard(item: StoreItem, target: Instance?, model: LauncherModel) {
-    val (bg, fg) = coverTones[(item.projectId.hashCode().let { if (it == Int.MIN_VALUE) 0 else kotlin.math.abs(it) }) % coverTones.size]
+    val (bg, fg) = coverTone(item)
     SurfaceCard(
         Modifier.fillMaxWidth().clickable { model.selectStoreItem(item) },
         padding = 10.dp,
     ) {
-        Box(Modifier.fillMaxWidth().height(114.dp)) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(144.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(bg),
+            contentAlignment = Alignment.Center,
+        ) {
             RemoteImage(
                 url = item.iconUrl,
-                modifier = Modifier.fillMaxSize(),
-                radius = 9.dp,
+                modifier = Modifier.fillMaxSize().padding(10.dp),
+                radius = 8.dp,
                 iconSize = 30.dp,
-                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                placeholder = bg,
+                contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+                placeholder = Color.Transparent,
                 placeholderTint = fg,
             )
             Box(
                 Modifier.align(Alignment.TopEnd).padding(7.dp)
-                    .clip(RoundedCornerShape(5.dp)).background(Color.White.copy(alpha = .84f))
+                    .clip(RoundedCornerShape(5.dp)).background(Color.White.copy(alpha = .88f))
                     .padding(horizontal = 7.dp, vertical = 2.dp),
             ) {
                 Text(
@@ -422,8 +433,29 @@ private fun ErrorState(message: String, retry: (() -> Unit)?) {
 
 @Composable
 private fun StoreDialog(item: StoreItem, target: Instance?, model: LauncherModel) {
+    val (bg, fg) = coverTone(item)
     Modal(onDismiss = { model.selectStoreItem(null) }, width = 560.dp) {
-        DialogHeader(item.title, item.author + " · " + item.projectType, onClose = { model.selectStoreItem(null) })
+        DialogHeader(
+            item.title,
+            item.author + " · " + item.projectType,
+            onClose = { model.selectStoreItem(null) },
+            leading = {
+                Box(
+                    Modifier.size(52.dp).clip(RoundedCornerShape(12.dp)).background(bg),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    RemoteImage(
+                        url = item.iconUrl,
+                        modifier = Modifier.fillMaxSize().padding(5.dp),
+                        radius = 9.dp,
+                        iconSize = 20.dp,
+                        contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+                        placeholder = Color.Transparent,
+                        placeholderTint = fg,
+                    )
+                }
+            },
+        )
         Column(Modifier.padding(horizontal = 22.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             Text(item.description, color = C.tx2, fontSize = 12.sp, lineHeight = 19.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

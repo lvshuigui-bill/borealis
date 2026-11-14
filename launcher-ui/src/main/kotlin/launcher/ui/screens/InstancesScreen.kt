@@ -1,7 +1,6 @@
 package launcher.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -136,7 +135,6 @@ fun InstancesScreen(state: State, model: LauncherModel) {
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(D.r11))
                     .background(C.surface2)
-                    .border(1.dp, C.line, RoundedCornerShape(D.r11))
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(18.dp),
@@ -191,7 +189,7 @@ private fun InstanceCard(inst: Instance, state: State, model: LauncherModel) {
             .height(238.dp)
             .clickable { model.openInstance(inst.id) },
         padding = 16.dp,
-        border = if (current) C.blueLine else C.line,
+        border = Color.Transparent,
         elevation = if (current) 5.dp else 2.dp,
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {

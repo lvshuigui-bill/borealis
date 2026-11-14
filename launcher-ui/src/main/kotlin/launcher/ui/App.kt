@@ -1,7 +1,6 @@
 package launcher.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -405,14 +404,15 @@ private fun Sidebar(state: State, model: LauncherModel, compact: Boolean, onComm
         )
         Spacer(Modifier.weight(1f))
         if (!compact) {
+            val paletteInteraction = remember { MutableInteractionSource() }
+            val paletteHovered by paletteInteraction.collectIsHoveredAsState()
             Row(
                 Modifier
                     .fillMaxWidth()
                     .height(30.dp)
                     .clip(RoundedCornerShape(D.r8))
-                    .background(C.surface2)
-                    .border(1.dp, C.line, RoundedCornerShape(D.r8))
-                    .pointerInput(Unit) { detectTapGestures { onCommand() } }
+                    .background(if (paletteHovered) C.surface3 else C.surface2)
+                    .clickable(interactionSource = paletteInteraction, indication = null, onClick = onCommand)
                     .padding(horizontal = 9.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(7.dp),
@@ -583,10 +583,9 @@ private fun SearchTrigger(onCommand: () -> Unit) {
         Modifier
             .width(232.dp)
             .height(32.dp)
+            .shadow(2.dp, RoundedCornerShape(D.r8), ambientColor = C.shadow, spotColor = C.shadow)
             .clip(RoundedCornerShape(D.r8))
-            .background(C.surface)
-            .border(1.dp, if (hovered) C.line3 else C.line, RoundedCornerShape(D.r8))
-            .shadow(1.dp, RoundedCornerShape(D.r8), ambientColor = C.shadow, spotColor = C.shadow)
+            .background(if (hovered) C.surface2 else C.surface)
             .clickableNoIndication(interaction, onCommand)
             .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -607,10 +606,9 @@ private fun AccountChip(state: State, model: LauncherModel) {
         Row(
             Modifier
                 .height(32.dp)
+                .shadow(2.dp, RoundedCornerShape(18.dp), ambientColor = C.shadow, spotColor = C.shadow)
                 .clip(RoundedCornerShape(18.dp))
-                .background(C.surface)
-                .border(1.dp, if (state.accountMenuOpen || hovered) C.line3 else C.line, RoundedCornerShape(18.dp))
-                .shadow(1.dp, RoundedCornerShape(18.dp), ambientColor = C.shadow, spotColor = C.shadow)
+                .background(if (state.accountMenuOpen || hovered) C.surface2 else C.surface)
                 .clickableNoIndication(interaction) { model.toggleAccountMenu() }
                 .padding(start = 4.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -728,10 +726,9 @@ fun CommandPalette(state: State, model: LauncherModel, onClose: () -> Unit) {
             Modifier
                 .padding(top = 84.dp)
                 .width(600.dp)
-                .shadow(32.dp, RoundedCornerShape(D.r14), ambientColor = C.shadowPop, spotColor = C.shadowPop)
+                .shadow(36.dp, RoundedCornerShape(D.r14), ambientColor = C.shadowPop, spotColor = C.shadowPop)
                 .clip(RoundedCornerShape(D.r14))
                 .background(C.surface)
-                .border(1.dp, C.line, RoundedCornerShape(D.r14))
                 .pointerInput(Unit) { detectTapGestures { } },
         ) {
             Row(

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -409,10 +410,9 @@ fun DownloadTray(state: State, model: LauncherModel, modifier: Modifier = Modifi
     Column(
         modifier
             .width(380.dp)
-            .shadow(20.dp, RoundedCornerShape(D.r14), ambientColor = C.shadowPop, spotColor = C.shadowPop)
+            .shadow(24.dp, RoundedCornerShape(D.r14), ambientColor = C.shadowPop, spotColor = C.shadowPop)
             .clip(RoundedCornerShape(D.r14))
             .background(C.surface)
-            .border(1.dp, C.line, RoundedCornerShape(D.r14))
             .padding(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -485,8 +485,8 @@ fun ConsolePanel(state: State, model: LauncherModel, modifier: Modifier = Modifi
             .fillMaxWidth()
             .height(248.dp)
             .shadow(18.dp, RoundedCornerShape(topStart = D.r14, topEnd = D.r14), ambientColor = C.shadowPop, spotColor = C.shadowPop)
-            .background(C.surface2)
-            .border(width = 1.dp, color = C.line),
+            .clip(RoundedCornerShape(topStart = D.r14, topEnd = D.r14))
+            .background(C.surface2),
     ) {
         Row(
             Modifier.fillMaxWidth().height(44.dp).background(C.surface).padding(horizontal = 14.dp),
@@ -546,7 +546,8 @@ fun ConsolePanel(state: State, model: LauncherModel, modifier: Modifier = Modifi
                                 color = C.tx4,
                                 fontSize = 10.5.sp,
                                 fontFamily = FontFamily.Monospace,
-                                modifier = Modifier.width(48.dp),
+                                maxLines = 1,
+                                modifier = Modifier.widthIn(min = 48.dp),
                             )
                             Text(
                                 line.level,
@@ -559,6 +560,7 @@ fun ConsolePanel(state: State, model: LauncherModel, modifier: Modifier = Modifi
                                 fontSize = 9.5.sp,
                                 fontWeight = FontWeight.Bold,
                                 fontFamily = FontFamily.Monospace,
+                                maxLines = 1,
                                 modifier = Modifier.width(40.dp),
                             )
                             Text(

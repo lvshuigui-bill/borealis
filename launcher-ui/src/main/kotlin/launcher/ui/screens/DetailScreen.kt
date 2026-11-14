@@ -1,7 +1,6 @@
 package launcher.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -13,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -122,7 +122,7 @@ fun DetailScreen(state: State, model: LauncherModel) {
 @Composable
 private fun DetailHead(state: State, model: LauncherModel) {
     val inst = state.selected ?: return
-    Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         BlockIcon(inst.icon, 52.dp, radius = 12.dp)
         Column(Modifier.weight(1f)) {
             Text(inst.name, color = C.tx1, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -725,7 +725,6 @@ private fun NotesTab(state: State, model: LauncherModel) {
                 .fillMaxSize()
                 .clip(RoundedCornerShape(D.r9))
                 .background(C.surface2)
-                .border(1.dp, C.line, RoundedCornerShape(D.r9))
                 .padding(12.dp),
         ) {
             BasicTextField(

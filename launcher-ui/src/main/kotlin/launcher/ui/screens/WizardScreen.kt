@@ -38,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
@@ -266,18 +267,17 @@ private fun LoaderCard(loader: Loader, selected: Boolean, enabled: Boolean, onCl
     }
     Row(
         Modifier
-            .width(112.dp)
+            .width(124.dp)
             .height(36.dp)
             .clip(RoundedCornerShape(D.r9))
-            .background(if (selected) C.blue50 else C.surface)
-            .border(1.dp, if (selected) C.blue else C.line2, RoundedCornerShape(D.r9))
+            .background(if (selected) C.blue50 else C.surface3)
             .pointerInput(loader) { detectTapGestures { if (enabled) onClick() } }
             .padding(horizontal = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(7.dp),
     ) {
         Box(
-            Modifier.size(22.dp).clip(RoundedCornerShape(6.dp)).background(if (selected) Color.White else C.surface3),
+            Modifier.size(22.dp).clip(RoundedCornerShape(6.dp)).background(C.surface),
             contentAlignment = Alignment.Center,
         ) {
             Text(initial, color = if (selected) C.blue else C.tx2, fontSize = 9.sp, fontWeight = FontWeight.Bold)
@@ -291,6 +291,8 @@ private fun LoaderCard(loader: Loader, selected: Boolean, enabled: Boolean, onCl
             },
             fontSize = 11.5.sp,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -324,9 +326,9 @@ private fun VersionPicker(state: State, model: LauncherModel) {
             Modifier
                 .fillMaxWidth()
                 .height(38.dp)
+                .shadow(if (open) 4.dp else 2.dp, RoundedCornerShape(D.r9), ambientColor = C.shadow, spotColor = C.shadow)
                 .clip(RoundedCornerShape(D.r9))
                 .background(C.surface)
-                .border(1.dp, if (open) C.blue else C.line2, RoundedCornerShape(D.r9))
                 .pointerInput(Unit) { detectTapGestures { open = true } }
                 .padding(horizontal = 11.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -402,7 +404,6 @@ private fun StepInfo(state: State, model: LauncherModel, modifier: Modifier = Mo
                         Modifier
                             .clip(RoundedCornerShape(D.r9))
                             .background(if (on) C.blue50 else Color.Transparent)
-                            .border(1.dp, if (on) C.blueLine else Color.Transparent, RoundedCornerShape(D.r9))
                             .pointerInput(key) { detectTapGestures { model.wizardSetIcon(key) } }
                             .padding(8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -441,7 +442,9 @@ private fun StepConfirm(state: State, model: LauncherModel, modifier: Modifier =
         Spacer(Modifier.height(5.dp))
         Text("检查下面的信息，创建后会自动下载并校验游戏文件。", color = C.tx3, fontSize = 11.5.sp)
         Spacer(Modifier.height(18.dp))
-        SurfaceCard(Modifier.fillMaxWidth(), padding = 16.dp, elevation = 0.dp, border = C.line) {
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(D.r11)).background(C.surface2).padding(16.dp),
+        ) {
             ConfirmRow("实例名称", wizard.name)
             ConfirmRow("游戏版本", wizard.selectedVersion)
             ConfirmRow("模组加载器", wizard.loader.label + (wizard.loaderVersion?.let { " " + it } ?: ""))

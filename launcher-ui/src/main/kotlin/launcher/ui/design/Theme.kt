@@ -44,9 +44,9 @@ object C {
     val errBg = Color(0xFFFDECEC)
     val dark = Color(0xFF20242E)
 
-    /** 卡片阴影的极轻两层（4% 不透明度）。 */
-    val shadow = Color(0x0A161A22)
-    val shadowPop = Color(0x1F161A22)
+    /** 卡片阴影：去描边后靠极轻投影分层（8% / 16% 不透明度）。 */
+    val shadow = Color(0x14161A22)
+    val shadowPop = Color(0x29161A22)
 }
 
 object D {

@@ -1,7 +1,6 @@
 package launcher.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -372,8 +371,7 @@ private fun Stepper(value: Int, min: Int, max: Int, onChange: (Int) -> Unit) {
         Modifier
             .height(30.dp)
             .clip(RoundedCornerShape(D.r8))
-            .background(C.surface)
-            .border(1.dp, C.line2, RoundedCornerShape(D.r8)),
+            .background(C.surface3),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -383,7 +381,7 @@ private fun Stepper(value: Int, min: Int, max: Int, onChange: (Int) -> Unit) {
             Icon(Icons.Outlined.Remove, null, tint = if (value > min) C.tx2 else C.tx4, modifier = Modifier.size(12.dp))
         }
         Box(
-            Modifier.width(52.dp).fillMaxHeight().background(C.surface3).border(1.dp, C.line, RoundedCornerShape(0.dp)),
+            Modifier.width(52.dp).fillMaxHeight().background(C.surface),
             contentAlignment = Alignment.Center,
         ) {
             Text(value.toString(), color = C.tx1, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)

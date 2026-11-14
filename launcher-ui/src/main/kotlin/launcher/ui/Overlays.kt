@@ -1,7 +1,6 @@
 package launcher.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,10 +45,9 @@ import launcher.ui.model.State
 fun Toast(text: String, modifier: Modifier = Modifier) {
     Row(
         modifier
-            .shadow(16.dp, RoundedCornerShape(D.r10), ambientColor = C.shadowPop, spotColor = C.shadowPop)
+            .shadow(20.dp, RoundedCornerShape(D.r10), ambientColor = C.shadowPop, spotColor = C.shadowPop)
             .clip(RoundedCornerShape(D.r10))
             .background(C.surface)
-            .border(1.dp, C.line, RoundedCornerShape(D.r10))
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(9.dp),
@@ -64,10 +62,9 @@ fun ErrorBar(text: String, onDismiss: () -> Unit, modifier: Modifier = Modifier)
     Row(
         modifier
             .width(560.dp)
-            .shadow(16.dp, RoundedCornerShape(D.r10), ambientColor = C.shadowPop, spotColor = C.shadowPop)
+            .shadow(20.dp, RoundedCornerShape(D.r10), ambientColor = C.shadowPop, spotColor = C.shadowPop)
             .clip(RoundedCornerShape(D.r10))
             .background(C.surface)
-            .border(1.dp, Color(0xFFF2C9C9), RoundedCornerShape(D.r10))
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),

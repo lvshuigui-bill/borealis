@@ -1,7 +1,6 @@
 package launcher.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -145,7 +144,7 @@ private fun HeroCard(inst: Instance, state: State, model: LauncherModel, modifie
                 }
                 Spacer(Modifier.height(16.dp))
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(D.r10)).background(C.surface2).border(1.dp, C.line, RoundedCornerShape(D.r10)).padding(horizontal = 14.dp, vertical = 10.dp),
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(D.r10)).background(C.surface2).padding(horizontal = 14.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     HeroStat(Icons.Outlined.Shield, if (state.installed) "已校验" else "未下载", if (state.installed) "启动前复验" else "启动时补全", Modifier.weight(1f))
@@ -174,7 +173,7 @@ private fun HeroCard(inst: Instance, state: State, model: LauncherModel, modifie
                     Modifier
                         .width(320.dp)
                         .fillMaxHeight()
-                        .background(C.surface2)
+                        .background(C.surface3)
                         .drawBehind {
                             drawLine(C.line, Offset(0f, 0f), Offset(0f, size.height), 1.dp.toPx())
                         }
@@ -246,7 +245,7 @@ private fun HeroPrimary(state: State, model: LauncherModel) {
 @Composable
 private fun SummaryCell(value: String, label: String, modifier: Modifier = Modifier) {
     Column(
-        modifier.clip(RoundedCornerShape(D.r10)).background(C.surface).border(1.dp, C.line, RoundedCornerShape(D.r10)).padding(horizontal = 12.dp, vertical = 9.dp),
+        modifier.clip(RoundedCornerShape(D.r10)).background(C.surface).padding(horizontal = 12.dp, vertical = 9.dp),
     ) {
         Text(value, color = C.tx1, fontSize = 19.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         Spacer(Modifier.height(2.dp))
@@ -319,7 +318,7 @@ private fun DownloadCard(state: State, model: LauncherModel, modifier: Modifier 
         } else {
             shown.take(2).forEach { task ->
                 Column(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(D.r9)).background(C.surface2).border(1.dp, C.line, RoundedCornerShape(D.r9)).padding(10.dp),
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(D.r9)).background(C.surface2).padding(10.dp),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(task.title, color = C.tx1, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
@@ -364,7 +363,7 @@ private fun EnvCard(inst: Instance, state: State, model: LauncherModel, modifier
             Spacer(Modifier.weight(1f))
             TextAction("管理", { model.openPage(Page.SETTINGS) })
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(6.dp))
         EnvRow(
             Icons.Outlined.Memory,
             "Java 运行时",
@@ -375,7 +374,7 @@ private fun EnvCard(inst: Instance, state: State, model: LauncherModel, modifier
         EnvRow(Icons.Outlined.Shield, "文件完整性", if (state.installed) "全部校验通过" else "待下载", if (state.installed) C.ok else C.warn)
         EnvRow(Icons.Outlined.CheckCircle, "上次校验", "启动前自动校验", C.tx3)
         Spacer(Modifier.weight(1f))
-        Divider(Modifier.padding(vertical = 10.dp), color = C.surface3)
+        Divider(Modifier.padding(vertical = 8.dp), color = C.surface3)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("~/.mc-launcher", color = C.tx3, fontSize = 11.5.sp, modifier = Modifier.weight(1f))
             TextAction("打开目录", { model.openInstanceFolder(inst) })
@@ -386,7 +385,7 @@ private fun EnvCard(inst: Instance, state: State, model: LauncherModel, modifier
 @Composable
 private fun EnvRow(icon: ImageVector, key: String, value: String, valueColor: Color = C.tx1) {
     Row(
-        Modifier.fillMaxWidth().height(38.dp),
+        Modifier.fillMaxWidth().height(35.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(9.dp),
     ) {

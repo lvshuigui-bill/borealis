@@ -55,8 +55,11 @@ svg.ic{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke
 .doc-footer{max-width:1280px;margin:40px auto 70px;font-size:11.5px;color:var(--tx3);line-height:1.9}
 
 /* ================= 应用骨架 ================= */
-.app{width:1280px;height:800px;display:flex;background:var(--canvas);overflow:hidden}
-.side{width:212px;flex:0 0 212px;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:16px 12px 12px}
+.app{width:1280px;height:800px;display:grid;grid-template-columns:212px 1fr;grid-template-rows:28px minmax(0,1fr);grid-template-areas:"side tb" "side main";background:var(--canvas);overflow:hidden}
+.titlebar{grid-area:tb;display:flex;align-items:center;justify-content:flex-end;padding:0 8px}
+.titlebar .win{margin:0;padding:0;border:0;gap:2px}
+.titlebar .win b{width:32px;height:24px;border-radius:6px}
+.side{grid-area:side;width:212px;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:16px 12px 12px}
 .brand{display:flex;align-items:center;gap:9px;padding:2px 8px 20px}
 .brand .mark{width:28px;height:28px;border-radius:9px;background:var(--blue);display:grid;place-items:center;color:#fff;box-shadow:0 3px 8px rgba(47,107,255,.28)}
 .brand .mark svg{width:16px;height:16px;stroke-width:2}
@@ -75,7 +78,7 @@ svg.ic{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke
 .side-note{display:flex;align-items:center;gap:7px;padding:9px 10px;border-radius:8px;font-size:11px;color:var(--tx3);background:var(--surface-2);border:1px solid var(--line)}
 .side-note b{color:var(--tx2);font-weight:600}
 
-.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.main{grid-area:main;min-width:0;display:flex;flex-direction:column;min-height:0}
 .topbar{height:56px;flex:0 0 56px;display:flex;align-items:center;gap:12px;padding:0 24px}
 .crumb{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:650;letter-spacing:-.01em}
 .crumb .sub{font-size:12px;font-weight:400;color:var(--tx3);margin-left:2px}
@@ -141,7 +144,7 @@ svg.ic{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke
 .hr{height:1px;background:var(--line);margin:0 -20px}
 
 /* ================= 首页 ================= */
-.hero{display:grid;grid-template-columns:1fr 330px;padding:0;overflow:hidden;height:316px;flex:0 0 316px}
+.hero{display:grid;grid-template-columns:1fr 330px;padding:0;overflow:hidden;height:304px;flex:0 0 304px}
 .hero-main{padding:22px 24px;display:flex;flex-direction:column;min-width:0;background:radial-gradient(520px 220px at 100% -30%, #EDF3FF 0%, rgba(237,243,255,0) 70%), var(--surface)}
 .hero-side{border-left:1px solid var(--line);background:var(--surface-2);padding:18px 18px 16px;display:flex;flex-direction:column;min-width:0}
 .hs-title{font-size:12px;font-weight:650;color:var(--tx2)}
@@ -324,6 +327,7 @@ svg.ic{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke
 <section class="caption">01 工作台 <span>全宽主卡 + 最近实例 / 下载 / 运行环境三列，不再堆叠小卡</span></section>
 <div class="frame" id="home">
   <div class="app">
+    <div class="titlebar"><div class="win"><b><svg class="ic"><use href="#i-minus"/></svg></b><b><svg class="ic"><use href="#i-square"/></svg></b><b><svg class="ic"><use href="#i-x"/></svg></b></div></div>
     <aside class="side">
       <div class="brand">
         <span class="mark"><svg class="ic"><use href="#i-cube"/></svg></span>
@@ -356,11 +360,6 @@ svg.ic{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke
           <span class="avatar"><svg viewBox="0 0 8 8"><use href="#i-steve"/></svg></span>
           <span>Steve</span><span class="role">离线</span>
           <svg class="ic"><use href="#i-caret"/></svg>
-        </div>
-        <div class="win">
-          <b><svg class="ic"><use href="#i-minus"/></svg></b>
-          <b><svg class="ic"><use href="#i-square"/></svg></b>
-          <b><svg class="ic"><use href="#i-x"/></svg></b>
         </div>
       </header>
 
@@ -502,6 +501,7 @@ svg.ic{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke
 <section class="caption">02 实例库 <span>5 个实例 + 新建；每张卡都能直接启动，状态用 chip 三重编码</span></section>
 <div class="frame" id="instances">
   <div class="app">
+    <div class="titlebar"><div class="win"><b><svg class="ic"><use href="#i-minus"/></svg></b><b><svg class="ic"><use href="#i-square"/></svg></b><b><svg class="ic"><use href="#i-x"/></svg></b></div></div>
     <aside class="side">
       <div class="brand">
         <span class="mark"><svg class="ic"><use href="#i-cube"/></svg></span>
@@ -527,7 +527,7 @@ svg.ic{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke
         <div class="spacer"></div>
         <div class="searchbtn"><svg class="ic"><use href="#i-search"/></svg><span>搜索</span><span class="kbd">⌘K</span></div>
         <div class="acct"><span class="avatar"><svg viewBox="0 0 8 8"><use href="#i-steve"/></svg></span><span>Steve</span><span class="role">离线</span><svg class="ic"><use href="#i-caret"/></svg></div>
-        <div class="win"><b><svg class="ic"><use href="#i-minus"/></svg></b><b><svg class="ic"><use href="#i-square"/></svg></b><b><svg class="ic"><use href="#i-x"/></svg></b></div>
+        
       </header>
       <div class="content">
         <div class="toolbar">
@@ -636,6 +636,7 @@ svg.ic{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke
 <section class="caption">03 实例详情 · 模组 <span>面包屑 + 页签 + 表格；右栏放实例事实与依赖提示</span></section>
 <div class="frame" id="detail">
   <div class="app">
+    <div class="titlebar"><div class="win"><b><svg class="ic"><use href="#i-minus"/></svg></b><b><svg class="ic"><use href="#i-square"/></svg></b><b><svg class="ic"><use href="#i-x"/></svg></b></div></div>
     <aside class="side">
       <div class="brand"><span class="mark"><svg class="ic"><use href="#i-cube"/></svg></span><span class="nm">Minecraft</span><span class="vr">v4</span></div>
       <nav class="nav">
@@ -658,7 +659,7 @@ svg.ic{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke
         <div class="crumb" style="font-size:13px;color:var(--tx3);font-weight:500">实例库<span style="color:var(--tx4)">/</span><span style="color:var(--tx1);font-weight:650">生存主实例</span></div>
         <div class="spacer"></div>
         <div class="acct"><span class="avatar"><svg viewBox="0 0 8 8"><use href="#i-steve"/></svg></span><span>Steve</span><span class="role">离线</span><svg class="ic"><use href="#i-caret"/></svg></div>
-        <div class="win"><b><svg class="ic"><use href="#i-minus"/></svg></b><b><svg class="ic"><use href="#i-square"/></svg></b><b><svg class="ic"><use href="#i-x"/></svg></b></div>
+        
       </header>
       <div class="content">
         <div class="detail-head">
@@ -850,7 +851,7 @@ svg.ic{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke
 .sw.on::after{left:15px}
 .result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-content:start;min-height:0}
 .store-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow-sm);padding:10px;display:flex;flex-direction:column}
-.cover{height:118px;border-radius:9px;display:grid;place-items:center;position:relative;overflow:hidden}
+.cover{height:114px;border-radius:9px;display:grid;place-items:center;position:relative;overflow:hidden}
 .cover svg{width:32px;height:32px;opacity:.92}
 .cover .v{position:absolute;top:8px;right:8px;height:20px;padding:0 7px;border-radius:5px;background:rgba(255,255,255,.82);font-size:10px;font-weight:600;color:var(--tx2);display:flex;align-items:center;gap:4px}
 .store-card .ttl{font-size:13px;font-weight:650;margin-top:9px;letter-spacing:-.01em;display:flex;align-items:center;gap:6px}
@@ -909,7 +910,7 @@ svg.ic{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke
 .set-group{padding:18px 0 6px}
 .set-group h3{font-size:13px;font-weight:650;letter-spacing:-.01em}
 .set-group .gdesc{font-size:11px;color:var(--tx3);margin-top:2px}
-.set-row{display:flex;align-items:center;gap:18px;padding:13px 0;border-bottom:1px solid var(--surface-3)}
+.set-row{display:flex;align-items:center;gap:18px;padding:12px 0;border-bottom:1px solid var(--surface-3)}
 .set-row:last-child{border-bottom:0}
 .set-row .l{font-size:12.5px;color:var(--tx1);font-weight:500}
 .set-row .d{font-size:10.5px;color:var(--tx3);margin-top:2px}
@@ -933,6 +934,7 @@ svg.ic{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke
 <section class="caption">04 内容工坊 <span>搜索、筛选、安装在一屏内完成；封面用真实项目图，这里用色块占位</span></section>
 <div class="frame" id="store">
   <div class="app">
+    <div class="titlebar"><div class="win"><b><svg class="ic"><use href="#i-minus"/></svg></b><b><svg class="ic"><use href="#i-square"/></svg></b><b><svg class="ic"><use href="#i-x"/></svg></b></div></div>
     <aside class="side">
       <div class="brand"><span class="mark"><svg class="ic"><use href="#i-cube"/></svg></span><span class="nm">Minecraft</span><span class="vr">v4</span></div>
       <nav class="nav">
@@ -954,7 +956,7 @@ svg.ic{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke
         <div class="crumb">内容工坊<span class="sub">来源 Modrinth · 目标实例：生存主实例</span></div>
         <div class="spacer"></div>
         <div class="acct"><span class="avatar"><svg viewBox="0 0 8 8"><use href="#i-steve"/></svg></span><span>Steve</span><span class="role">离线</span><svg class="ic"><use href="#i-caret"/></svg></div>
-        <div class="win"><b><svg class="ic"><use href="#i-minus"/></svg></b><b><svg class="ic"><use href="#i-square"/></svg></b><b><svg class="ic"><use href="#i-x"/></svg></b></div>
+        
       </header>
       <div class="content">
         <div class="toolbar">
@@ -1073,6 +1075,7 @@ svg.ic{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke
 <section class="caption">05 新建实例 · 第 2 步 <span>三步向导；版本、加载器、内存、Java 一屏决定</span></section>
 <div class="frame" id="wizard">
   <div class="app">
+    <div class="titlebar"><div class="win"><b><svg class="ic"><use href="#i-minus"/></svg></b><b><svg class="ic"><use href="#i-square"/></svg></b><b><svg class="ic"><use href="#i-x"/></svg></b></div></div>
     <aside class="side">
       <div class="brand"><span class="mark"><svg class="ic"><use href="#i-cube"/></svg></span><span class="nm">Minecraft</span><span class="vr">v4</span></div>
       <nav class="nav">
@@ -1095,7 +1098,7 @@ svg.ic{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke
         <div class="crumb" style="font-size:13px;color:var(--tx3);font-weight:500">实例库<span style="color:var(--tx4)">/</span><span style="color:var(--tx1);font-weight:650">新建实例</span></div>
         <div class="spacer"></div>
         <div class="acct"><span class="avatar"><svg viewBox="0 0 8 8"><use href="#i-steve"/></svg></span><span>Steve</span><span class="role">离线</span><svg class="ic"><use href="#i-caret"/></svg></div>
-        <div class="win"><b><svg class="ic"><use href="#i-minus"/></svg></b><b><svg class="ic"><use href="#i-square"/></svg></b><b><svg class="ic"><use href="#i-x"/></svg></b></div>
+        
       </header>
       <div class="content">
         <div class="wizard-wrap">
@@ -1175,6 +1178,7 @@ svg.ic{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke
 <section class="caption">06 偏好设置 <span>分组导航 + 单列表单；所有控件右对齐，行高 52px</span></section>
 <div class="frame" id="settings">
   <div class="app">
+    <div class="titlebar"><div class="win"><b><svg class="ic"><use href="#i-minus"/></svg></b><b><svg class="ic"><use href="#i-square"/></svg></b><b><svg class="ic"><use href="#i-x"/></svg></b></div></div>
     <aside class="side">
       <div class="brand"><span class="mark"><svg class="ic"><use href="#i-cube"/></svg></span><span class="nm">Minecraft</span><span class="vr">v4</span></div>
       <nav class="nav">
@@ -1197,7 +1201,7 @@ svg.ic{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke
         <div class="spacer"></div>
         <div class="searchbtn"><svg class="ic"><use href="#i-search"/></svg><span>搜索设置</span><span class="kbd">⌘K</span></div>
         <div class="acct"><span class="avatar"><svg viewBox="0 0 8 8"><use href="#i-steve"/></svg></span><span>Steve</span><span class="role">离线</span><svg class="ic"><use href="#i-caret"/></svg></div>
-        <div class="win"><b><svg class="ic"><use href="#i-minus"/></svg></b><b><svg class="ic"><use href="#i-square"/></svg></b><b><svg class="ic"><use href="#i-x"/></svg></b></div>
+        
       </header>
       <div class="content">
         <div class="set-wrap">
@@ -1276,6 +1280,7 @@ svg.ic{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke
 <section class="caption">07 状态与浮层 <span>启动四态 · 控制台抽屉 · 空状态 · 菜单 — 浅色下同样要有完整状态</span></section>
 <div class="frame" id="states">
   <div class="app">
+    <div class="titlebar"><div class="win"><b><svg class="ic"><use href="#i-minus"/></svg></b><b><svg class="ic"><use href="#i-square"/></svg></b><b><svg class="ic"><use href="#i-x"/></svg></b></div></div>
     <aside class="side">
       <div class="brand"><span class="mark"><svg class="ic"><use href="#i-cube"/></svg></span><span class="nm">Minecraft</span><span class="vr">v4</span></div>
       <nav class="nav">
@@ -1297,7 +1302,7 @@ svg.ic{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke
         <div class="crumb">界面状态<span class="sub">启动按钮 S0–S7 · 只保留四种有代表性的形态</span></div>
         <div class="spacer"></div>
         <div class="acct"><span class="avatar"><svg viewBox="0 0 8 8"><use href="#i-steve"/></svg></span><span>Steve</span><span class="role">离线</span><svg class="ic"><use href="#i-caret"/></svg></div>
-        <div class="win"><b><svg class="ic"><use href="#i-minus"/></svg></b><b><svg class="ic"><use href="#i-square"/></svg></b><b><svg class="ic"><use href="#i-x"/></svg></b></div>
+        
       </header>
       <div class="content">
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;flex:0 0 152px">

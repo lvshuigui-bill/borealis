@@ -157,8 +157,10 @@ class GameFilesInstaller(
                         require(rel.startsWith(plan.nativesDir)) { "非法 zip 条目: ${entry.name}" }
                         rel.parent?.let { Files.createDirectories(it) }
                         Files.newOutputStream(rel).use { zis.copyTo(it) }
-                        // 扁平副本：让 java.library.path 指向 natives/ 或 natives/java/ 都能命中
-                        if (rel.nameCount > 1) {
+                        // 扁平副本：让 java.library.path 指向 natives/ 或 natives/java/ 都能命中。
+                        // 仅对含子目录的条目（jar 内真实路径形如 os/arch/.../x.so）；
+                        // 根条目（无 /）复制进 natives/ 会指向自身，进 java/ 纯属多余。
+                        if (entry.name.contains('/')) {
                             for (flatDir in listOf(plan.nativesDir, plan.nativesDir.resolve("java"))) {
                                 val flat = flatDir.resolve(rel.fileName)
                                 if (!Files.exists(flat)) Files.copy(rel, flat, StandardCopyOption.REPLACE_EXISTING)

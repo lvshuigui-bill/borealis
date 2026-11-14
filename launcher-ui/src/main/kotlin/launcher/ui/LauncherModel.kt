@@ -106,6 +106,8 @@ class LauncherModel(private val dataDir: Path = LauncherPaths.dataDir()) {
     val state: StateFlow<State> = _state.asStateFlow()
 
     private var opJob: Job? = null
+
+    private var pendingLaunch = false
     private var searchJob: Job? = null
     private var toastJob: Job? = null
     private var loadToken = 0
@@ -454,7 +456,27 @@ class LauncherModel(private val dataDir: Path = LauncherPaths.dataDir()) {
             }.onFailure { e ->
                 if (token != loadToken) return@launch
                 log("加载实例失败: ${e.message}")
-                _state.update { it.copy(modsLoading = false, error = "加载实例失败: ${e.message}") }
+                // 网络不可用时退回本地事实：已下载的文件、Java、模组不该被显示成“未就绪”。
+                val mods = runCatching { withContext(Dispatchers.IO) { ModScanner.scan(instance.gameDir.resolve("mods")) } }.getOrDefault(emptyList())
+                val size = runCatching { withContext(Dispatchers.IO) { dirSize(instance.gameDir) } }.getOrDefault(0L)
+                val worlds = runCatching { withContext(Dispatchers.IO) { countWorlds(instance.gameDir.resolve("saves")) } }.getOrDefault(0)
+                val required = instance.javaMajor ?: JavaVersions.fallbackMajorFor(instance.versionId)
+                val java = runCatching { jre.findJava(required) }.getOrNull()
+                val jarReady = runCatching { Files.exists(LauncherLayout.versionJar(dataDir, instance.versionId)) }.getOrDefault(false)
+                _state.update { s ->
+                    s.copy(
+                        requiredJava = required,
+                        javaInstall = java,
+                        installed = jarReady,
+                        mods = mods,
+                        modsLoading = false,
+                        instanceSizes = s.instanceSizes + (instance.id to size),
+                        worldCounts = s.worldCounts + (instance.id to worlds),
+                        status = if (jarReady) "文件已就绪（离线校验）" else "文件未下载",
+                    )
+                }
+                runCatching { if (mods.isNotEmpty()) identifyMods(instance, mods) }
+                toast("版本信息获取失败，已显示本地状态")
             }
         }
     }
@@ -512,9 +534,22 @@ class LauncherModel(private val dataDir: Path = LauncherPaths.dataDir()) {
             return
         }
         if (opJob?.isActive == true) {
-            toast("正在执行其他任务，请稍候")
+            // 文件刚就绪时按钮已可用，但收尾（重扫模组/落盘）可能还在跑。
+            // 直接丢弃这次点击会让人以为“点了没反应”，改为排队等当前任务结束再启动。
+            if (!pendingLaunch) {
+                pendingLaunch = true
+                log("启动已排队：当前任务仍在收尾")
+                toast("正在收尾，完成后自动启动")
+                val running = opJob
+                scope.launch {
+                    runCatching { running?.join() }
+                    pendingLaunch = false
+                    launch()
+                }
+            }
             return
         }
+        pendingLaunch = false
         var instance = s.selected
         if (instance == null) {
             if (s.instances.isEmpty()) {
@@ -1121,11 +1156,13 @@ class LauncherModel(private val dataDir: Path = LauncherPaths.dataDir()) {
     /** 取 Fabric 加载器版本列表（meta.fabricmc.net）：20s 超时，空响应自动重试一次。
      *  偶发空/超时若不重试：向导版本列表为空、finishWizard 会误把 Fabric 实例回退成原版。 */
     private suspend fun fabricLoaderVersions(gameVersion: String): List<String> {
-        var list = runCatching { withTimeoutOrNull(20_000) { FabricSupport.loaderVersions(gameVersion) } }.getOrNull().orEmpty()
-        if (list.isEmpty()) {
-            list = runCatching { withTimeoutOrNull(20_000) { FabricSupport.loaderVersions(gameVersion) } }.getOrNull().orEmpty()
+        // 该接口在弱网下会偶发超时/空响应：最多三次，间隔退避，避免把“网络抖动”误判成“无加载器”。
+        repeat(3) { attempt ->
+            val list = runCatching { withTimeoutOrNull(20_000) { FabricSupport.loaderVersions(gameVersion) } }.getOrNull().orEmpty()
+            if (list.isNotEmpty()) return list
+            if (attempt < 2) delay(600L * (attempt + 1))
         }
-        return list
+        return emptyList()
     }
 
     fun loadLoaderVersions(gameVersion: String) {
@@ -2148,14 +2185,14 @@ class LauncherModel(private val dataDir: Path = LauncherPaths.dataDir()) {
 
     fun copyLaunchCommand() {
         val inst = _state.value.selected ?: return
-        val java = _state.value.javaInstall
-        if (java == null) {
-            toast("Java 尚未就绪，无法生成启动命令")
-            return
-        }
         scope.launch {
             runCatching {
                 val info = versionInfoFor(inst)
+                // 刚切完版本时 javaInstall 可能正被重扫清空，这里按所需主版本就地解析，避免点击落空。
+                val required = requiredJavaFor(inst, info)
+                val java = _state.value.javaInstall?.takeIf { it.major == required }
+                    ?: jre.findJava(required)
+                    ?: error("Java $required 尚未安装")
                 val idx = api.fetchAssetIndex(info)
                 val plan = installer.buildPlan(info, idx, includeAssets = true)
                 val launchPlan = plan.copy(versionDir = inst.gameDir, nativesDir = plan.nativesDir)

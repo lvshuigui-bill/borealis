@@ -13,8 +13,9 @@ import java.time.Duration
  * 全部阻塞操作都收敛在 Dispatchers.IO，UI 线程永不碰网络。
  */
 object Http {
+    // 连接超时需小于调用方的单次预算（如 Fabric 列表 20s），否则超时后仍在空转连接。
     val client: HttpClient = HttpClient.newBuilder()
-        .connectTimeout(Duration.ofSeconds(30))
+        .connectTimeout(Duration.ofSeconds(12))
         .followRedirects(HttpClient.Redirect.NORMAL)
         .build()
 

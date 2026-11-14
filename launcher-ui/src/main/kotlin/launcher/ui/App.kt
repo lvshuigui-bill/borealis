@@ -355,7 +355,7 @@ private fun pageMeta(page: Page): Pair<String, String> = when (page) {
     Page.STORE -> "内容工坊" to "CONTENT"
     Page.SETTINGS -> "偏好设置" to "PREFERENCES"
     Page.DETAIL -> "实例详情" to "INSTANCE"
-    Page.WIZARD -> "新世界" to "NEW WORLD"
+    Page.WIZARD -> "新建实例" to "NEW WORLD"
 }
 
 @Composable

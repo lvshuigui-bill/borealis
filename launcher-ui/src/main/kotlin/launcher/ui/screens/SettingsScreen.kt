@@ -60,14 +60,9 @@ import kotlin.math.roundToInt
 
 @Composable
 fun SettingsScreen(state: State, model: LauncherModel) {
-    VScrollColumn(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 20.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("启动器设置", color = C.tx1, fontSize = 27.sp, fontWeight = FontWeight.Bold, letterSpacing = (-.6).sp)
-            Chip("v0.1", Tone.DIM)
-        }
-        Spacer(Modifier.height(2.dp))
+    VScrollColumn(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp)) {
         Text("启动器级默认值；实例级设置可在实例详情的“游戏设置”中覆盖。", color = C.tx3, fontSize = T.s12)
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(14.dp))
 
         SettingsCard("通用", Icons.Outlined.Tune) {
             SettingRow("界面字号", "所有页面文字缩放；可直接输入，或用右侧步进调整") {

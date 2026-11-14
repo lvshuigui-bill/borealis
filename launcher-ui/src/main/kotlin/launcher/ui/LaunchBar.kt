@@ -300,25 +300,12 @@ private fun dockStatusOf(state: State): Triple<String, String, Color> =
 @Composable
 private fun DockStatus(state: State, modifier: Modifier = Modifier) {
     val (title, sub, color) = dockStatusOf(state)
-    Row(modifier.padding(start = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
-        SignalBars(color, active = state.launchState == LaunchState.S6_RUNNING || state.launchState == LaunchState.S2_DOWNLOADING)
+    Row(modifier.padding(start = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        StatusDot(color)
         Column {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(title, color = color.copy(alpha = .95f), fontSize = T.s10, fontWeight = FontWeight.SemiBold, letterSpacing = .3.sp)
-                Text("·", color = C.tx4, fontSize = 9.sp)
-                Text(
-                    when (state.launchState) {
-                        LaunchState.S5_READY -> "READY"
-                        LaunchState.S6_RUNNING -> "LIVE"
-                        else -> "SYSTEM"
-                    },
-                    color = C.tx4,
-                    fontSize = 8.sp,
-                    letterSpacing = 1.2.sp,
-                )
-            }
-            Spacer(Modifier.height(2.dp))
-            Text(sub, color = C.tx4, fontSize = 9.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, color = C.tx1, fontSize = T.s12, fontWeight = FontWeight.Medium, maxLines = 1)
+            Spacer(Modifier.height(1.dp))
+            Text(sub, color = C.tx3, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

@@ -138,11 +138,11 @@ fun InstanceDetailScreen(state: State, model: LauncherModel) {
                 verticalArrangement = Arrangement.spacedBy(3.dp),
             ) {
                 Text(
-                    "INSTANCE / 实例导航",
+                    "实例导航",
                     color = C.tx4,
-                    fontSize = 8.5.sp,
+                    fontSize = 10.sp,
                     fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 1.6.sp,
+                    letterSpacing = .4.sp,
                     modifier = Modifier.padding(start = 11.dp, bottom = 8.dp),
                 )
                 DetailTab.entries.forEach { tab ->

@@ -66,7 +66,7 @@ data class AppSettings(
     val showSnapshotsInWizard: Boolean = false,
     val defaultJavaMajor: Int? = null,
     /** 全局文字缩放：只影响 sp 字号，不改变窗口与控件尺寸。 */
-    val fontScale: Float = 1.2f,
+    val fontScale: Float = 1.0f,
 )
 
 // ---------------------------------------------------------------------------

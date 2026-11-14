@@ -105,15 +105,10 @@ fun StoreScreen(state: State, model: LauncherModel) {
     val target = state.instances.firstOrNull { it.id == (store.targetId ?: state.selectedId) }
     Column(Modifier.fillMaxSize()) {
         Row(
-            Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 20.dp),
+            Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 18.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("发现与安装", color = C.tx1, fontSize = 27.sp, fontWeight = FontWeight.Bold, letterSpacing = (-.6).sp)
-                    Chip("Modrinth 实时", Tone.OK)
-                }
-                Spacer(Modifier.height(2.dp))
                 Text(
                     if (target != null) "安装到 ${target.name} · ${target.versionId} · ${target.loaderLabel}" else "先选择一个实例作为安装目标",
                     color = if (target != null) C.tx3 else C.warn,

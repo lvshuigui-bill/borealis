@@ -41,7 +41,7 @@ class ConfigStore(private val dataDir: Path) {
                     autoScrollConsole = s.optBoolean("autoScrollConsole", true),
                     showSnapshotsInWizard = s.optBoolean("showSnapshotsInWizard", false),
                     defaultJavaMajor = s.optInt("defaultJavaMajor", 0).takeIf { it > 0 },
-                    fontScale = s.optDouble("fontScale", 1.2).toFloat().coerceIn(0.9f, 1.35f),
+                    fontScale = s.optDouble("fontScale", 1.0).toFloat().coerceIn(0.9f, 1.35f),
                 )
             } ?: AppSettings()
             Config(

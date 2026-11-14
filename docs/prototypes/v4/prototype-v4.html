@@ -1,0 +1,1500 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>AURORA Light · 启动器界面原型 v4</title>
+<style>
+:root{
+  --canvas:#F5F6F8; --surface:#FFFFFF; --surface-2:#FAFBFC; --surface-3:#F2F4F7;
+  --line:#E9ECF1; --line-2:#DFE3EA; --line-3:#CBD2DD;
+  --tx1:#161A22; --tx2:#555D6E; --tx3:#8A91A1; --tx4:#A9B0BE;
+  --blue:#2F6BFF; --blue-600:#1F58E6; --blue-700:#1B49BE;
+  --blue-50:#EEF3FF; --blue-100:#DDE8FF; --blue-line:#C8D8FF;
+  --ok:#0F855C; --ok-bg:#E7F6EF; --warn:#96590A; --warn-bg:#FFF4DF; --err:#C23B3B; --err-bg:#FDECEC;
+  --shadow-sm:0 1px 2px rgba(22,26,34,.05);
+  --shadow-card:0 1px 2px rgba(22,26,34,.04),0 6px 16px rgba(22,26,34,.04);
+  --shadow-pop:0 8px 28px rgba(22,26,34,.12),0 2px 6px rgba(22,26,34,.06);
+  --r-s:7px; --r-m:9px; --r:11px; --r-l:14px; --r-xl:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  width:1340px;background:#E9EBEF;color:var(--tx1);
+  font-family:"Noto Sans CJK SC","Source Han Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  font-size:13px;line-height:1.5;-webkit-font-smoothing:antialiased;
+}
+svg.ic{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.nums{font-variant-numeric:tabular-nums}
+.mono{font-family:ui-monospace,"Cascadia Mono","JetBrains Mono",Consolas,monospace}
+
+/* ================= 文档头 ================= */
+.doc{max-width:1280px;margin:0 auto;padding:44px 0 8px;color:var(--tx1)}
+.doc h1{font-size:24px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+.doc .tagline{font-size:13.5px;color:var(--tx2);margin-top:10px;line-height:1.8;max-width:900px}
+.doc .tagline b{color:var(--tx1);font-weight:600}
+.doc .kicker{display:inline-flex;align-items:center;gap:7px;height:24px;padding:0 9px;border-radius:6px;background:var(--blue-50);color:var(--blue-700);font-size:11.5px;font-weight:600;letter-spacing:.02em}
+.doc-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+.doc-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow-sm)}
+.doc-card h3{font-size:12px;color:var(--tx3);font-weight:600;letter-spacing:.08em;margin-bottom:12px}
+.doc-card ul{list-style:none;display:flex;flex-direction:column;gap:9px;font-size:12.5px;color:var(--tx2);line-height:1.65}
+.doc-card li b{color:var(--tx1);font-weight:600}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.tone{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-size:11px;color:var(--tx3);background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:4px 8px}
+.tone i{width:14px;height:14px;border-radius:4px;border:1px solid rgba(22,26,34,.08);display:block;flex:0 0 auto}
+.sw b{color:var(--tx2);font-weight:600}
+.tokens{font-size:11.5px;color:var(--tx3);line-height:1.9;margin-top:14px}
+.tokens code{font-family:ui-monospace,Consolas,monospace;color:var(--tx2);background:var(--surface-3);padding:1px 5px;border-radius:4px;font-size:11px}
+.toc{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px}
+.toc a{font-size:12.5px;color:var(--blue-700);font-weight:600;text-decoration:none}
+.toc a:hover{text-decoration:underline}
+.caption{max-width:1280px;margin:44px auto 10px;font-size:14px;color:var(--tx2);font-weight:600;display:flex;align-items:baseline;gap:10px}
+.caption span{font-size:12px;color:var(--tx3);font-weight:400}
+.notes{max-width:1280px;margin:10px auto 4px;font-size:12px;color:var(--tx3);line-height:1.85;padding-left:16px}
+.notes li{margin-bottom:3px}
+.notes b{color:var(--tx2);font-weight:600}
+.frame{width:1280px;height:800px;margin:0 auto;background:var(--canvas);border-radius:16px;overflow:hidden;box-shadow:0 18px 50px rgba(22,26,34,.14),0 2px 6px rgba(22,26,34,.06);position:relative;display:flex}
+.doc-footer{max-width:1280px;margin:40px auto 70px;font-size:11.5px;color:var(--tx3);line-height:1.9}
+
+/* ================= 应用骨架 ================= */
+.app{width:1280px;height:800px;display:flex;background:var(--canvas);overflow:hidden}
+.side{width:212px;flex:0 0 212px;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:16px 12px 12px}
+.brand{display:flex;align-items:center;gap:9px;padding:2px 8px 20px}
+.brand .mark{width:28px;height:28px;border-radius:9px;background:var(--blue);display:grid;place-items:center;color:#fff;box-shadow:0 3px 8px rgba(47,107,255,.28)}
+.brand .mark svg{width:16px;height:16px;stroke-width:2}
+.brand .nm{font-size:13.5px;font-weight:700;letter-spacing:-.01em}
+.brand .vr{font-size:10.5px;color:var(--tx3);margin-left:auto}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav-g{font-size:10.5px;letter-spacing:.14em;color:var(--tx4);padding:16px 10px 6px;font-weight:600}
+.nav-i{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:8px;color:var(--tx2);font-size:13px;position:relative}
+.nav-i svg{width:16px;height:16px;color:var(--tx3)}
+.nav-i .badge{margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--surface-3);color:var(--tx3);font-size:10.5px;font-weight:600;display:grid;place-items:center}
+.nav-i.on{background:var(--blue-50);color:var(--blue-700);font-weight:600}
+.nav-i.on svg{color:var(--blue)}
+.nav-i.on .badge{background:var(--blue);color:#fff}
+
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:2px}
+.side-note{display:flex;align-items:center;gap:7px;padding:9px 10px;border-radius:8px;font-size:11px;color:var(--tx3);background:var(--surface-2);border:1px solid var(--line)}
+.side-note b{color:var(--tx2);font-weight:600}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{height:56px;flex:0 0 56px;display:flex;align-items:center;gap:12px;padding:0 24px}
+.crumb{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:650;letter-spacing:-.01em}
+.crumb .sub{font-size:12px;font-weight:400;color:var(--tx3);margin-left:2px}
+.spacer{flex:1}
+.searchbtn{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--tx3);font-size:12.5px;min-width:196px;box-shadow:var(--shadow-sm)}
+.searchbtn svg{width:14px;height:14px}
+.searchbtn .kbd{margin-left:auto;font-size:10.5px;border:1px solid var(--line);border-radius:4px;padding:1px 4px;color:var(--tx3);background:var(--surface-2)}
+.acct{display:flex;align-items:center;gap:8px;height:32px;padding:0 8px 0 4px;border-radius:18px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow-sm);font-size:12.5px;color:var(--tx1)}
+.avatar{width:24px;height:24px;border-radius:50%;overflow:hidden;background:#E8D7C2;flex:0 0 auto}
+.avatar svg{width:100%;height:100%;display:block;image-rendering:pixelated}
+.acct .role{font-size:11px;color:var(--tx3)}
+.acct svg.ic{width:13px;height:13px;color:var(--tx3)}
+.win{display:flex;gap:2px;margin-left:4px;padding-left:10px;border-left:1px solid var(--line)}
+.win b{width:30px;height:28px;border-radius:6px;display:grid;place-items:center;color:var(--tx3)}
+.win b svg{width:13px;height:13px}
+
+.content{flex:1;min-height:0;padding:2px 24px 20px;display:flex;flex-direction:column;gap:16px;overflow:hidden}
+.dock{height:68px;flex:0 0 68px;background:var(--surface);border-top:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 20px}
+.dock-inst{display:flex;align-items:center;gap:10px;height:44px;padding:0 12px 0 8px;border-radius:10px;border:1px solid transparent}
+.dock-inst .cube{width:30px;height:30px}
+.dock-inst .n{font-size:13px;font-weight:650;display:flex;align-items:center;gap:6px}
+.dock-inst .m{font-size:11.5px;color:var(--tx3);margin-top:1px}
+.dock-mid{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tx2)}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block;flex:0 0 auto}
+.dot.ok{background:var(--ok)} .dot.warn{background:#D98A16} .dot.err{background:var(--err)} .dot.blue{background:var(--blue)} .dot.dim{background:var(--tx4)}
+.dock-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.launch{display:flex;height:44px;border-radius:11px;overflow:hidden;background:var(--blue);color:#fff;box-shadow:0 1px 2px rgba(27,73,190,.3),0 6px 16px rgba(47,107,255,.22)}
+.launch-main{display:flex;align-items:center;gap:8px;padding:0 20px;font-size:13.5px;font-weight:650}
+.launch-main svg{width:15px;height:15px}
+.launch-div{width:1px;background:rgba(255,255,255,.3);margin:10px 0}
+.launch-more{width:32px;display:grid;place-items:center}
+.launch-more svg{width:14px;height:14px}
+
+/* ================= 通用组件 ================= */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow-sm)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 13px;border-radius:9px;font-size:12.5px;font-weight:600;border:1px solid transparent;font-family:inherit;white-space:nowrap}
+.btn svg{width:14px;height:14px}
+.btn-pri{background:var(--blue);color:#fff;box-shadow:0 1px 2px rgba(27,73,190,.24),0 3px 10px rgba(47,107,255,.18)}
+.btn-sec{background:var(--surface);border-color:var(--line-2);color:var(--tx1);box-shadow:var(--shadow-sm)}
+.btn-ghost{color:var(--tx2)}
+.btn-ghost svg{color:var(--tx3)}
+.btn-lg{height:40px;padding:0 18px;font-size:13px;border-radius:10px}
+.btn-sm{height:28px;padding:0 10px;font-size:12px;border-radius:7px}
+.btn-icon{width:34px;padding:0}
+.btn-danger{color:var(--err)}
+.btn-danger-soft{background:var(--err-bg);color:var(--err);border-color:#F6D2D2}
+.iconbtn{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;color:var(--tx3);border:1px solid transparent}
+.iconbtn svg{width:15px;height:15px}
+.iconbtn.bd{border-color:var(--line);background:var(--surface);box-shadow:var(--shadow-sm);color:var(--tx2)}
+.chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border-radius:6px;font-size:11px;font-weight:600;white-space:nowrap}
+.chip .dot{width:5px;height:5px}
+.chip-blue{background:var(--blue-50);color:var(--blue-700)}
+.chip-gray{background:var(--surface-3);color:var(--tx2)}
+.chip-ok{background:var(--ok-bg);color:var(--ok)}
+.chip-warn{background:var(--warn-bg);color:var(--warn)}
+.chip-err{background:var(--err-bg);color:var(--err)}
+.chip-line{background:var(--surface);border:1px solid var(--line-2);color:var(--tx2);font-weight:500}
+.cube{width:32px;height:32px;flex:0 0 auto;display:block}
+.cube svg{width:100%;height:100%;display:block;overflow:visible}
+.sect-title{font-size:14px;font-weight:650;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.sect-title .more{margin-left:auto;font-size:11.5px;color:var(--blue);font-weight:600}
+.muted{color:var(--tx3)}
+.hr{height:1px;background:var(--line);margin:0 -20px}
+
+/* ================= 首页 ================= */
+.home-grid{display:grid;grid-template-columns:1fr 336px;gap:16px;height:360px}
+.play-card{padding:20px 22px;display:flex;flex-direction:column;position:relative;overflow:hidden;background:
+  radial-gradient(520px 220px at 104% -20%, #EDF3FF 0%, rgba(237,243,255,0) 68%), var(--surface)}
+.play-eyebrow{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--tx3);font-weight:600;letter-spacing:.03em}
+.play-eyebrow .chip{margin-left:auto}
+.play-id{display:flex;align-items:center;gap:16px;margin-top:14px}
+.play-id .cube{width:66px;height:66px;filter:drop-shadow(0 8px 14px rgba(22,26,34,.12))}
+.play-id h2{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.play-id .meta{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:12.5px;color:var(--tx2)}
+.play-id .meta .sep{width:3px;height:3px;border-radius:50%;background:var(--line-3)}
+.play-stats{display:flex;align-items:center;margin-top:16px;padding:11px 14px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px}
+.play-stats .st{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--tx2);flex:1}
+.play-stats .st svg{width:14px;height:14px;color:var(--tx3)}
+.play-stats .st b{color:var(--tx1);font-weight:600}
+.play-stats .div{width:1px;height:16px;background:var(--line);margin:0 4px}
+.play-continue{margin-top:13px;display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--tx3)}
+.play-continue b{color:var(--tx1);font-weight:600}
+.play-actions{display:flex;align-items:center;gap:8px;margin-top:auto}
+.play-actions .btn-launch{height:40px;padding:0 22px;font-size:13.5px;border-radius:10px;background:var(--blue);color:#fff;display:inline-flex;align-items:center;gap:8px;font-weight:650;box-shadow:0 1px 2px rgba(27,73,190,.25),0 6px 16px rgba(47,107,255,.2)}
+.play-actions .btn-launch svg{width:15px;height:15px}
+.play-actions .hint{margin-left:auto;font-size:11.5px;color:var(--tx3)}
+.side-col{display:flex;flex-direction:column;gap:16px;min-height:0}
+.mini-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow-sm);padding:16px 16px 14px;display:flex;flex-direction:column;min-height:0}
+.mini-card .sect-title{font-size:13px;font-weight:650}
+.dl-task{margin-top:12px;padding:10px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line)}
+.dl-top{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600}
+.dl-top .m{margin-left:auto;font-size:11px;color:var(--tx3);font-weight:400}
+.bar{height:4px;border-radius:2px;background:var(--surface-3);margin-top:9px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:2px;background:var(--blue)}
+.dl-sub{margin-top:6px;font-size:10.5px;color:var(--tx3);display:flex}
+.dl-sub span:last-child{margin-left:auto}
+.recent-list{margin-top:8px;display:flex;flex-direction:column}
+.recent-i{display:flex;align-items:center;gap:9px;padding:7px 4px;border-radius:8px}
+.recent-i .cube{width:26px;height:26px}
+.recent-i .t{font-size:12px;font-weight:600}
+.recent-i .s{font-size:10.5px;color:var(--tx3)}
+.recent-i .tm{margin-left:auto;font-size:10.5px;color:var(--tx4)}
+.mini-foot{margin-top:auto;padding-top:8px;display:flex;align-items:center;font-size:11.5px;color:var(--blue);font-weight:600}
+.mini-foot .num{color:var(--tx3);font-weight:400;margin-left:auto}
+
+.lower-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:1;min-height:0}
+.list-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow-sm);padding:16px 18px;display:flex;flex-direction:column;min-height:0}
+.upd{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--surface-3)}
+.upd:last-of-type{border-bottom:0}
+.upd .mi{width:26px;height:26px;border-radius:7px;background:var(--blue-50);display:grid;place-items:center;color:var(--blue-700);font-size:10px;font-weight:700;flex:0 0 auto}
+.upd .n{font-size:12px;font-weight:600}
+.upd .v{font-size:10.5px;color:var(--tx3);margin-top:1px}
+.upd .v b{color:var(--blue-700);font-weight:600}
+.upd .go{margin-left:auto;font-size:11.5px;color:var(--blue);font-weight:600}
+.sys{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.sys-row{display:flex;align-items:center;gap:9px;padding:9px 2px;border-bottom:1px solid var(--surface-3)}
+.sys-row:last-child{border-bottom:0}
+.sys-row svg{width:14px;height:14px;color:var(--tx3)}
+.sys-row .k{font-size:12px;color:var(--tx2)}
+.sys-row .val{margin-left:auto;font-size:12px;font-weight:600}
+.sys-row .tag{font-size:10px;color:var(--tx3);margin-left:6px;font-weight:400}
+.stat-strip{display:flex;gap:10px;margin-top:10px}
+.stat{flex:1;padding:10px 12px;background:var(--surface-2);border:1px solid var(--line);border-radius:9px}
+.stat .n{font-size:17px;font-weight:700;letter-spacing:-.02em}
+.stat .l{font-size:10.5px;color:var(--tx3);margin-top:1px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.6 10.4 12 3.6l8.4 6.8v9a1 1 0 0 1-1 1H15v-6.2H9V20.4H4.6a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7.2" height="7.2" rx="1.8"/><rect x="13.3" y="3.5" width="7.2" height="7.2" rx="1.8"/><rect x="3.5" y="13.3" width="7.2" height="7.2" rx="1.8"/><rect x="13.3" y="13.3" width="7.2" height="7.2" rx="1.8"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.5v10.6m0 0 3.8-3.8M12 14.1l-3.8-3.8M4.5 16.4v2.2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2.2"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7.5h6.2M14.2 7.5H20M4 16.5h3.2M11.2 16.5H20"/><circle cx="12.2" cy="7.5" r="2"/><circle cx="9.2" cy="16.5" r="2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.6 15.6 4.4 4.4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-caret" viewBox="0 0 24 24"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9.5 6.5 5.5 5.5-5.5 5.5"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.6" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3.2" y="4.4" width="17.6" height="15.2" rx="2.6"/><path d="m7.3 9.6 2.9 2.4-2.9 2.4M12.8 15h4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4.5v15M4.5 12h15"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.6 4.6L19 7.4"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m0 0 6-6m-6 6 6 6"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 1 0-2.7 6.6M20 5.5v6h-6"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.2a2 2 0 0 1 2-2h3.6l2 2.4h7.4a2 2 0 0 1 2 2v7.6a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/><rect x="9.8" y="9.8" width="4.4" height="4.4" rx="1"/><path d="M9.5 3.2v3.3M14.5 3.2v3.3M9.5 17.5v3.3M14.5 17.5v3.3M3.2 9.5h3.3M3.2 14.5h3.3M17.5 9.5h3.3M17.5 14.5h3.3"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3.4a8.6 8.6 0 0 0 0 17.2c1.5 0 2.2-.9 2.2-2 0-1.4-1.1-2.1-1.1-3.3 0-1.1.9-2 2.1-2h1.4a4.4 4.4 0 0 0 4.4-4.4c0-3.2-3.9-5.5-9-5.5z"/><circle cx="8" cy="9.2" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="7.2" r="1" fill="currentColor" stroke="none"/><circle cx="16" cy="9.2" r="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7"/><path d="M12 11v5.5M12 7.8v.2"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.8 21.4 20H2.6z"/><path d="M12 9.4v4.4M12 17v.2"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 6.8h15M9.4 6.8V4.6h5.2v2.2M6.8 6.8l.9 12.1a1.8 1.8 0 0 0 1.8 1.7h5a1.8 1.8 0 0 0 1.8-1.7l.9-12.1"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14.5 4.5h5v5M19.5 4.5 11 13M18 14v4.6a1.7 1.7 0 0 1-1.7 1.7H5.1a1.7 1.7 0 0 1-1.7-1.7V7.4a1.7 1.7 0 0 1 1.7-1.7H10"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="m12 3.4 8 4.3v8.6l-8 4.3-8-4.3V7.7z"/><path d="m4 7.7 8 4.3 8-4.3M12 12v8.6"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3.5 8.7 4.6L12 12.7 3.3 8.1zM3.3 12.2 12 16.8l8.7-4.6M3.3 16.3 12 20.9l8.7-4.6"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13.2 3 5.4 13.4h5.5L10.8 21l7.8-10.4h-5.5z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.2 2"/></symbol>
+  <symbol id="i-hdd" viewBox="0 0 24 24"><rect x="3.4" y="4.6" width="17.2" height="7.2" rx="2"/><rect x="3.4" y="12.4" width="17.2" height="7.2" rx="2"/><path d="M7.2 8.2v.2M7.2 16v.2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.2 19.4 6v5.6c0 4.4-3 8.1-7.4 9.2-4.4-1.1-7.4-4.8-7.4-9.2V6z"/><path d="m8.9 12 2.2 2.2 4-4.2"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20.4c.6-3.7 3.5-5.8 7.2-5.8s6.6 2.1 7.2 5.8"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15.8" r="4.2"/><path d="m11 12.8 8.4-8.4M16.4 7.4l2.2 2.2M14.2 9.6l2.2 2.2"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.4" y="4.4" width="17.2" height="15.2" rx="2.4"/><circle cx="8.6" cy="9.4" r="1.6"/><path d="m4.4 17.4 4.8-4.6 3.4 3.2 3-2.8 4.6 4.2"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.2M12 19v2.2M2.8 12H5M19 12h2.2M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M18.5 5.5l-1.6 1.6M7.1 16.9l-1.6 1.6"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.4A8.4 8.4 0 1 1 9.6 4a6.8 6.8 0 0 0 10.4 10.4z"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-square" viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="1.4"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24">
+    <path d="M12 2.7 21.2 8 12 13.3 2.8 8Z" fill="currentColor" stroke="none"/>
+    <path d="M2.8 8v8.1L12 21.4v-8.1Z" fill="currentColor" fill-opacity=".7" stroke="none"/>
+    <path d="M21.2 8v8.1L12 21.4v-8.1Z" fill="currentColor" fill-opacity=".48" stroke="none"/>
+  </symbol>
+  <symbol id="i-steve" viewBox="0 0 8 8">
+    <rect width="8" height="8" fill="#C79A6B"/>
+    <rect width="8" height="1.6" fill="#3E2C21"/>
+    <rect x="0" y="1.6" width="1" height="1.4" fill="#3E2C21"/>
+    <rect x="7" y="1.6" width="1" height="1.4" fill="#3E2C21"/>
+    <rect x="1.2" y="3.1" width="1.4" height="1.2" fill="#3E5C8A"/>
+    <rect x="5.4" y="3.1" width="1.4" height="1.2" fill="#3E5C8A"/>
+    <rect x="3.3" y="3.6" width="1.4" height="1.5" fill="#B4865A"/>
+    <rect x="2.2" y="5.6" width="3.6" height="0.8" fill="#8A5A3B"/>
+    <rect x="1" y="6.8" width="6" height="1.2" fill="#B4865A"/>
+  </symbol>
+</svg>
+
+<header class="doc">
+  <span class="kicker">AURORA · v4 原型</span>
+  <h1 style="margin-top:14px">浅色重做 · 白底、蓝点、克制</h1>
+  <p class="tagline">同一套信息架构，换一套视觉语言：<b>去掉深色背景、壁纸、渐变与发光</b>，改用「灰画布 + 白卡片 + 一条蓝色主线」。蓝色只出现在动词上——主按钮、当前导航、进度、链接。其余全靠明度层级与 1px 描边建立秩序。</p>
+  <div class="doc-grid">
+    <div class="doc-card">
+      <h3>为什么这样改</h3>
+      <ul>
+        <li><b>深色不是问题，"暗部太多"才是。</b>v3 的壁纸、面板、首页 hero 全在 5–12% 明度，信息只能靠彩色描边区分，页面发灰发脏。</li>
+        <li><b>浅色下最重要的是边框与留白。</b>用 #F5F6F8 画布烘托 #FFFFFF 卡片，1px #E9ECF1 描边，阴影只留 1–6px 的极轻一层。</li>
+        <li><b>蓝色收敛成单色。</b>去掉青/紫极光副色与所有渐变，蓝色只承担"可点/当前/进行中"三种语义。</li>
+        <li><b>信息架构不动。</b>工作台、实例库、内容工坊、偏好设置、启动坞、控制台、状态机 S0–S7 全部保留，减少实现迁移成本。</li>
+      </ul>
+    </div>
+    <div class="doc-card">
+      <h3>设计令牌</h3>
+      <div class="swatches">
+        <span class="tone"><i style="background:#F5F6F8"></i><b>画布</b>#F5F6F8</span>
+        <span class="tone"><i style="background:#fff"></i><b>卡片</b>#FFFFFF</span>
+        <span class="tone"><i style="background:#E9ECF1"></i><b>描边</b>#E9ECF1</span>
+        <span class="tone"><i style="background:#161A22"></i><b>主文字</b>#161A22</span>
+        <span class="tone"><i style="background:#555D6E"></i><b>次文字</b>#555D6E</span>
+        <span class="tone"><i style="background:#8A91A1"></i><b>弱文字</b>#8A91A1</span>
+        <span class="tone"><i style="background:#2F6BFF"></i><b>强调</b>#2F6BFF</span>
+        <span class="tone"><i style="background:#EEF3FF"></i><b>蓝浅底</b>#EEF3FF</span>
+        <span class="tone"><i style="background:#0F855C"></i><b>成功</b>#0F855C</span>
+        <span class="tone"><i style="background:#96590A"></i><b>警示</b>#96590A</span>
+        <span class="tone"><i style="background:#C23B3B"></i><b>危险</b>#C23B3B</span>
+      </div>
+      <p class="tokens">对比度：#161A22 / #FFFFFF ≈ 16.5:1 · #555D6E ≈ 7.4:1 · #8A91A1 ≈ 3.6:1（仅用于 ≥12.5px 辅助信息）· 蓝色按钮白字 ≈ 4.9:1。字号阶梯 <code>10.5 / 11.5 / 12.5 / 13 / 14 / 15.5 / 26</code>，圆角 <code>7 / 9 / 11 / 14</code>，间距 4 的倍数。</p>
+    </div>
+  </div>
+  <nav class="toc">
+    <a href="#home">01 工作台</a>
+    <a href="#instances">02 实例库</a>
+    <a href="#detail">03 实例详情</a>
+    <a href="#store">04 内容工坊</a>
+    <a href="#wizard">05 新建实例</a>
+    <a href="#settings">06 偏好设置</a>
+    <a href="#states">07 状态与浮层</a>
+  </nav>
+</header>
+
+<main id="screens">
+
+<section class="caption">01 工作台 <span>启动是唯一主行动：最近游玩卡 + 下载 / 最近实例 / 模组更新 / 运行环境</span></section>
+<div class="frame" id="home">
+  <div class="app">
+    <aside class="side">
+      <div class="brand">
+        <span class="mark"><svg class="ic"><use href="#i-cube"/></svg></span>
+        <span class="nm">Minecraft</span>
+        <span class="vr">v4</span>
+      </div>
+      <nav class="nav">
+        <div class="nav-g">浏览</div>
+        <div class="nav-i on"><svg class="ic"><use href="#i-home"/></svg>工作台</div>
+        <div class="nav-i"><svg class="ic"><use href="#i-grid"/></svg>实例库<span class="badge">5</span></div>
+        <div class="nav-i"><svg class="ic"><use href="#i-download"/></svg>内容工坊</div>
+        <div class="nav-g">系统</div>
+        <div class="nav-i"><svg class="ic"><use href="#i-terminal"/></svg>控制台</div>
+        <div class="nav-i"><svg class="ic"><use href="#i-sliders"/></svg>偏好设置</div>
+      </nav>
+      <div class="side-foot">
+        <div class="side-note"><svg class="ic" style="width:13px;height:13px"><use href="#i-zap"/></svg><span><b>⌘K</b> 命令面板</span></div>
+        <div style="display:flex;align-items:center;gap:6px;padding:8px 10px 2px;font-size:10.5px;color:var(--tx4)">
+          <span class="dot ok"></span>运行正常 · v0.4.0
+        </div>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="crumb">工作台<span class="sub">2026 年 11 月 14 日 · 周五</span></div>
+        <div class="spacer"></div>
+        <div class="searchbtn"><svg class="ic"><use href="#i-search"/></svg><span>搜索实例、模组、设置</span><span class="kbd">⌘K</span></div>
+        <div class="acct">
+          <span class="avatar"><svg viewBox="0 0 8 8"><use href="#i-steve"/></svg></span>
+          <span>Steve</span><span class="role">离线</span>
+          <svg class="ic"><use href="#i-caret"/></svg>
+        </div>
+        <div class="win">
+          <b><svg class="ic"><use href="#i-minus"/></svg></b>
+          <b><svg class="ic"><use href="#i-square"/></svg></b>
+          <b><svg class="ic"><use href="#i-x"/></svg></b>
+        </div>
+      </header>
+
+      <div class="content">
+        <div class="home-grid">
+          <section class="card play-card">
+            <div class="play-eyebrow">最近游玩<span class="chip chip-ok"><span class="dot ok"></span>文件就绪</span></div>
+            <div class="play-id">
+              <svg class="cube" style="color:#74B94B"><use href="#i-cube"/></svg>
+              <div>
+                <h2>生存主实例</h2>
+                <div class="meta"><span>26.3</span><span class="sep"></span><span>Fabric 0.16.9</span><span class="sep"></span><span>Java 25</span><span class="sep"></span><span>128 个模组</span></div>
+              </div>
+            </div>
+            <div class="play-stats">
+              <div class="st"><svg class="ic"><use href="#i-shield"/></svg><b>已校验</b> · 今日</div>
+              <div class="div"></div>
+              <div class="st"><svg class="ic"><use href="#i-cpu"/></svg><b>Java 25</b> · 已就绪</div>
+              <div class="div"></div>
+              <div class="st"><svg class="ic"><use href="#i-clock"/></svg><b>今天 16:29</b> · 3h 12m</div>
+            </div>
+            <div class="play-continue">
+              <svg class="ic" style="width:13px;height:13px"><use href="#i-folder"/></svg>
+              <span>上次退出于 <b>暮色森林</b> · 3 个世界 · 存档完整</span>
+            </div>
+            <div class="play-actions">
+              <button class="btn-launch"><svg class="ic"><use href="#i-play"/></svg>启动游戏</button>
+              <button class="btn btn-sec">实例详情</button>
+              <button class="iconbtn bd"><svg class="ic"><use href="#i-more"/></svg></button>
+              <span class="hint">3 个模组可更新</span>
+            </div>
+          </section>
+
+          <div class="side-col">
+            <div class="mini-card">
+              <div class="sect-title">下载<span class="chip chip-blue" style="margin-left:6px">1</span><span class="mini-foot" style="margin:0 0 0 auto;padding:0">查看全部</span></div>
+              <div class="dl-task">
+                <div class="dl-top">Sodium 0.6.5<span class="m">62%</span></div>
+                <div class="bar"><i style="width:62%"></i></div>
+                <div class="dl-sub"><span>6.2 / 9.8 MB · 3.1 MB/s</span><span>剩余 2 秒</span></div>
+              </div>
+            </div>
+            <div class="mini-card" style="flex:1">
+              <div class="sect-title">最近实例<span class="mini-foot" style="margin:0 0 0 auto;padding:0">全部</span></div>
+              <div class="recent-list">
+                <div class="recent-i">
+                  <svg class="cube" style="color:#74B94B"><use href="#i-cube"/></svg>
+                  <div><div class="t">生存主实例</div><div class="s">26.3 · Fabric</div></div>
+                  <span class="tm">16:29</span>
+                </div>
+                <div class="recent-i">
+                  <svg class="cube" style="color:#C08A4E"><use href="#i-cube"/></svg>
+                  <div><div class="t">怀旧服</div><div class="s">1.8.9 · 原版</div></div>
+                  <span class="tm">昨天</span>
+                </div>
+                <div class="recent-i">
+                  <svg class="cube" style="color:#F2C14E"><use href="#i-cube"/></svg>
+                  <div><div class="t">光影体验</div><div class="s">1.21.11 · Fabric</div></div>
+                  <span class="tm">3 天前</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lower-grid">
+          <div class="list-card">
+            <div class="sect-title">模组更新<span class="chip chip-warn" style="margin-left:6px">3</span><span class="mini-foot" style="margin:0 0 0 auto;padding:0">全部更新</span></div>
+            <div style="margin-top:8px">
+              <div class="upd">
+                <span class="mi">So</span>
+                <div><div class="n">Sodium</div><div class="v">0.6.5 <b>→ 0.6.9</b> · 性能优化</div></div>
+                <span class="go">更新</span>
+              </div>
+              <div class="upd">
+                <span class="mi">Ir</span>
+                <div><div class="n">Iris Shaders</div><div class="v">1.8.1 <b>→ 1.8.4</b> · 光影支持</div></div>
+                <span class="go">更新</span>
+              </div>
+              <div class="upd">
+                <span class="mi">FA</span>
+                <div><div class="n">Fabric API</div><div class="v">0.135.0 <b>→ 0.135.2</b> · 依赖库</div></div>
+                <span class="go">更新</span>
+              </div>
+            </div>
+            <div style="margin-top:auto;padding-top:10px;font-size:11.5px;color:var(--tx3)">来源 Modrinth · 5 分钟前检查</div>
+          </div>
+
+          <div class="list-card">
+            <div class="sect-title">运行环境<span class="mini-foot" style="margin:0 0 0 auto;padding:0">管理</span></div>
+            <div class="stat-strip">
+              <div class="stat"><div class="n nums">4.0<span style="font-size:11px;color:var(--tx3);font-weight:500"> GB</span></div><div class="l">分配内存</div></div>
+              <div class="stat"><div class="n nums">11.7<span style="font-size:11px;color:var(--tx3);font-weight:500"> MB</span></div><div class="l">实例磁盘</div></div>
+              <div class="stat"><div class="n nums">3<span style="font-size:11px;color:var(--tx3);font-weight:500"> 个</span></div><div class="l">就绪 Java</div></div>
+            </div>
+            <div class="sys">
+              <div class="sys-row"><svg class="ic"><use href="#i-cpu"/></svg><span class="k">Java 运行时</span><span class="val">Temurin 25.0.1<span class="tag">已托管</span></span></div>
+              <div class="sys-row"><svg class="ic"><use href="#i-folder"/></svg><span class="k">实例目录</span><span class="val" style="font-weight:400;color:var(--tx3)">~/.mc-launcher/instances</span></div>
+              <div class="sys-row"><svg class="ic"><use href="#i-shield"/></svg><span class="k">文件完整性</span><span class="val" style="color:var(--ok)">全部校验通过</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="dock">
+        <div class="dock-inst">
+          <svg class="cube" style="color:#74B94B"><use href="#i-cube"/></svg>
+          <div>
+            <div class="n">生存主实例<span class="chip chip-blue" style="height:18px;font-size:10px">当前</span></div>
+            <div class="m">26.3 · Fabric · Java 25</div>
+          </div>
+          <svg class="ic" style="width:13px;height:13px;color:var(--tx4);margin-left:2px"><use href="#i-caret"/></svg>
+        </div>
+        <div class="dock-mid"><span class="dot ok"></span>已就绪 · 点击右侧启动</div>
+        <div class="dock-right">
+          <button class="btn btn-ghost"><svg class="ic"><use href="#i-terminal"/></svg>日志<span class="chip chip-gray" style="height:18px;font-size:10px">1</span></button>
+          <div class="launch">
+            <span class="launch-main"><svg class="ic"><use href="#i-play"/></svg>启动游戏</span>
+            <span class="launch-div"></span>
+            <span class="launch-more"><svg class="ic"><use href="#i-caret"/></svg></span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+</div>
+<ul class="notes">
+  <li><b>去壁纸：</b>首页不再用黄昏壁纸铺底，实例身份由 66px 方块 + 26px 名称承担；壁纸只在实例详情可选用作氛围图。</li>
+  <li><b>单一蓝色：</b>主按钮、进度条、"更新/全部"链接是页面上仅有的蓝色；成功/警示只用文字色 + 浅底 chip，避免彩色噪点。</li>
+  <li><b>启动常驻：</b>底部 68px 启动坞每一页都在，位置尺寸不变；日志入口在右侧，与启动按钮同层。</li>
+</ul>
+
+
+
+<section class="caption">02 实例库 <span>5 个实例 + 新建；每张卡都能直接启动，状态用 chip 三重编码</span></section>
+<div class="frame" id="instances">
+  <div class="app">
+    <aside class="side">
+      <div class="brand">
+        <span class="mark"><svg class="ic"><use href="#i-cube"/></svg></span>
+        <span class="nm">Minecraft</span><span class="vr">v4</span>
+      </div>
+      <nav class="nav">
+        <div class="nav-g">浏览</div>
+        <div class="nav-i"><svg class="ic"><use href="#i-home"/></svg>工作台</div>
+        <div class="nav-i on"><svg class="ic"><use href="#i-grid"/></svg>实例库<span class="badge">5</span></div>
+        <div class="nav-i"><svg class="ic"><use href="#i-download"/></svg>内容工坊</div>
+        <div class="nav-g">系统</div>
+        <div class="nav-i"><svg class="ic"><use href="#i-terminal"/></svg>控制台</div>
+        <div class="nav-i"><svg class="ic"><use href="#i-sliders"/></svg>偏好设置</div>
+      </nav>
+      <div class="side-foot">
+        <div class="side-note"><svg class="ic" style="width:13px;height:13px"><use href="#i-zap"/></svg><span><b>⌘K</b> 命令面板</span></div>
+        <div style="display:flex;align-items:center;gap:6px;padding:8px 10px 2px;font-size:10.5px;color:var(--tx4)"><span class="dot ok"></span>运行正常 · v0.4.0</div>
+      </div>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <div class="crumb">实例库<span class="sub">5 个实例 · 共占用 3.4 GB</span></div>
+        <div class="spacer"></div>
+        <div class="searchbtn"><svg class="ic"><use href="#i-search"/></svg><span>搜索</span><span class="kbd">⌘K</span></div>
+        <div class="acct"><span class="avatar"><svg viewBox="0 0 8 8"><use href="#i-steve"/></svg></span><span>Steve</span><span class="role">离线</span><svg class="ic"><use href="#i-caret"/></svg></div>
+        <div class="win"><b><svg class="ic"><use href="#i-minus"/></svg></b><b><svg class="ic"><use href="#i-square"/></svg></b><b><svg class="ic"><use href="#i-x"/></svg></b></div>
+      </header>
+      <div class="content">
+        <div class="toolbar">
+          <div class="field" style="width:262px"><svg class="ic"><use href="#i-search"/></svg><span class="ph">搜索名称、版本、加载器</span></div>
+          <div class="seg"><span class="on"><svg class="ic"><use href="#i-grid"/></svg>卡片</span><span><svg class="ic"><use href="#i-layers"/></svg>列表</span></div>
+          <div class="sel" style="margin-left:auto">最近游玩<svg class="ic"><use href="#i-caret"/></svg></div>
+          <button class="btn btn-pri"><svg class="ic"><use href="#i-plus"/></svg>新建实例</button>
+        </div>
+
+        <div class="inst-grid">
+          <div class="inst-card cur">
+            <div class="top">
+              <svg class="cube" style="color:#74B94B"><use href="#i-cube"/></svg>
+              <div style="min-width:0">
+                <h3>生存主实例 <span class="chip chip-blue">当前</span></h3>
+                <div class="sub">26.3 · Fabric 0.16.9</div>
+              </div>
+              <button class="iconbtn more" style="margin-left:auto"><svg class="ic"><use href="#i-more"/></svg></button>
+            </div>
+            <div class="tags"><span class="chip chip-ok"><span class="dot ok"></span>就绪</span><span class="chip chip-gray">128 模组</span><span class="chip chip-gray">Java 25</span></div>
+            <div class="meta-line">3 个世界 · 上次正常退出</div>
+            <div class="grow"></div>
+            <div class="foot"><span>今天 16:29</span><span>·</span><span class="nums">11.7 MB</span><span class="go"><svg class="ic"><use href="#i-play"/></svg></span></div>
+          </div>
+
+          <div class="inst-card">
+            <div class="top">
+              <svg class="cube" style="color:#C08A4E"><use href="#i-cube"/></svg>
+              <div style="min-width:0"><h3>怀旧服</h3><div class="sub">1.8.9 · 原版</div></div>
+              <button class="iconbtn more" style="margin-left:auto"><svg class="ic"><use href="#i-more"/></svg></button>
+            </div>
+            <div class="tags"><span class="chip chip-warn"><span class="dot warn"></span>文件未下载</span><span class="chip chip-gray">Java 8</span></div>
+            <div class="meta-line">正在下载 1.8.9 资源文件</div>
+            <div class="grow"></div>
+            <div class="foot"><span>昨天 21:04</span><span>·</span><span class="nums">0 B</span><span class="go"><svg class="ic"><use href="#i-download"/></svg></span></div>
+          </div>
+
+          <div class="inst-card">
+            <div class="top">
+              <svg class="cube" style="color:#F2C14E"><use href="#i-cube"/></svg>
+              <div style="min-width:0"><h3>光影体验</h3><div class="sub">1.21.11 · Fabric 0.16.9</div></div>
+              <button class="iconbtn more" style="margin-left:auto"><svg class="ic"><use href="#i-more"/></svg></button>
+            </div>
+            <div class="tags"><span class="chip chip-ok"><span class="dot ok"></span>就绪</span><span class="chip chip-gray">42 模组</span><span class="chip chip-gray">Java 21</span></div>
+            <div class="meta-line">8 个世界 · 光影 BSL 7.3</div>
+            <div class="grow"></div>
+            <div class="foot"><span>3 天前</span><span>·</span><span class="nums">1.2 GB</span><span class="go"><svg class="ic"><use href="#i-play"/></svg></span></div>
+          </div>
+
+          <div class="inst-card">
+            <div class="top">
+              <svg class="cube" style="color:#E05A4F"><use href="#i-cube"/></svg>
+              <div style="min-width:0"><h3>快照尝鲜</h3><div class="sub">26.3-snapshot · 原版</div></div>
+              <button class="iconbtn more" style="margin-left:auto"><svg class="ic"><use href="#i-more"/></svg></button>
+            </div>
+            <div class="tags"><span class="chip chip-warn"><span class="dot warn"></span>需 Java 25</span><span class="chip chip-gray">快照版</span></div>
+            <div class="meta-line">首次启动需补全 26.3-snapshot</div>
+            <div class="grow"></div>
+            <div class="foot"><span>从未游玩</span><span>·</span><span class="nums">0 B</span><span class="go"><svg class="ic"><use href="#i-download"/></svg></span></div>
+          </div>
+
+          <div class="inst-card">
+            <div class="top">
+              <svg class="cube" style="color:#9A7248"><use href="#i-cube"/></svg>
+              <div style="min-width:0"><h3>红石测试</h3><div class="sub">1.20.1 · Forge 47.2.0</div></div>
+              <button class="iconbtn more" style="margin-left:auto"><svg class="ic"><use href="#i-more"/></svg></button>
+            </div>
+            <div class="tags"><span class="chip chip-ok"><span class="dot ok"></span>就绪</span><span class="chip chip-gray">17 模组</span><span class="chip chip-gray">Java 17</span></div>
+            <div class="meta-line">5 个世界 · Forge 已适配</div>
+            <div class="grow"></div>
+            <div class="foot"><span>11 月 02 日</span><span>·</span><span class="nums">486 MB</span><span class="go"><svg class="ic"><use href="#i-play"/></svg></span></div>
+          </div>
+
+          <div class="new-card">
+            <div class="pl"><svg class="ic"><use href="#i-plus"/></svg></div>
+            <b>新建实例</b>
+            <span>原版 / Fabric / Forge / 整合包</span>
+          </div>
+        </div>
+
+        <div class="sum-bar">
+          <span><b>5</b> 个实例</span><span>磁盘 <b class="nums">3.4 GB</b></span><span>默认启动 <b>生存主实例</b></span>
+          <span class="sp">按 <b>⌘N</b> 新建 · 右键卡片可快速操作</span>
+        </div>
+      </div>
+      <footer class="dock">
+        <div class="dock-inst">
+          <svg class="cube" style="color:#74B94B"><use href="#i-cube"/></svg>
+          <div><div class="n">生存主实例<span class="chip chip-blue" style="height:18px;font-size:10px">当前</span></div><div class="m">26.3 · Fabric · Java 25</div></div>
+          <svg class="ic" style="width:13px;height:13px;color:var(--tx4);margin-left:2px"><use href="#i-caret"/></svg>
+        </div>
+        <div class="dock-mid"><span class="dot ok"></span>已就绪 · 点击右侧启动</div>
+        <div class="dock-right">
+          <button class="btn btn-ghost"><svg class="ic"><use href="#i-terminal"/></svg>日志<span class="chip chip-gray" style="height:18px;font-size:10px">1</span></button>
+          <div class="launch"><span class="launch-main"><svg class="ic"><use href="#i-play"/></svg>启动游戏</span><span class="launch-div"></span><span class="launch-more"><svg class="ic"><use href="#i-caret"/></svg></span></div>
+        </div>
+      </footer>
+    </div>
+  </div>
+</div>
+<ul class="notes">
+  <li><b>状态三重编码：</b>色点 + 文案 + 图标底色的 chip；"文件未下载"用琥珀 chip 并配下载图标，不靠颜色单独传达。</li>
+  <li><b>卡片即启动：</b>右下圆形按钮是 hover 之外的常驻快捷键；整卡点击进详情，按钮点击直接启动。</li>
+</ul>
+
+<section class="caption">03 实例详情 · 模组 <span>面包屑 + 页签 + 表格；右栏放实例事实与依赖提示</span></section>
+<div class="frame" id="detail">
+  <div class="app">
+    <aside class="side">
+      <div class="brand"><span class="mark"><svg class="ic"><use href="#i-cube"/></svg></span><span class="nm">Minecraft</span><span class="vr">v4</span></div>
+      <nav class="nav">
+        <div class="nav-g">浏览</div>
+        <div class="nav-i"><svg class="ic"><use href="#i-home"/></svg>工作台</div>
+        <div class="nav-i on"><svg class="ic"><use href="#i-grid"/></svg>实例库<span class="badge">5</span></div>
+        <div class="nav-i"><svg class="ic"><use href="#i-download"/></svg>内容工坊</div>
+        <div class="nav-g">系统</div>
+        <div class="nav-i"><svg class="ic"><use href="#i-terminal"/></svg>控制台</div>
+        <div class="nav-i"><svg class="ic"><use href="#i-sliders"/></svg>偏好设置</div>
+      </nav>
+      <div class="side-foot">
+        <div class="side-note"><svg class="ic" style="width:13px;height:13px"><use href="#i-zap"/></svg><span><b>⌘K</b> 命令面板</span></div>
+        <div style="display:flex;align-items:center;gap:6px;padding:8px 10px 2px;font-size:10.5px;color:var(--tx4)"><span class="dot ok"></span>运行正常 · v0.4.0</div>
+      </div>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <button class="iconbtn bd" style="width:32px;height:32px"><svg class="ic"><use href="#i-back"/></svg></button>
+        <div class="crumb" style="font-size:13px;color:var(--tx3);font-weight:500">实例库<span style="color:var(--tx4)">/</span><span style="color:var(--tx1);font-weight:650">生存主实例</span></div>
+        <div class="spacer"></div>
+        <div class="acct"><span class="avatar"><svg viewBox="0 0 8 8"><use href="#i-steve"/></svg></span><span>Steve</span><span class="role">离线</span><svg class="ic"><use href="#i-caret"/></svg></div>
+        <div class="win"><b><svg class="ic"><use href="#i-minus"/></svg></b><b><svg class="ic"><use href="#i-square"/></svg></b><b><svg class="ic"><use href="#i-x"/></svg></b></div>
+      </header>
+      <div class="content">
+        <div class="detail-head">
+          <svg class="cube" style="color:#74B94B"><use href="#i-cube"/></svg>
+          <div>
+            <h2>生存主实例</h2>
+            <div class="meta"><span>26.3</span><span class="sep"></span><span>Fabric 0.16.9</span><span class="sep"></span><span>Java 25</span><span class="sep"></span><span style="color:var(--ok)">● 文件已校验</span></div>
+          </div>
+          <div class="right">
+            <button class="btn btn-sec btn-icon" title="打开文件夹"><svg class="ic"><use href="#i-folder"/></svg></button>
+            <button class="btn btn-sec"><svg class="ic"><use href="#i-sliders"/></svg>实例设置</button>
+            <button class="btn btn-pri" style="height:38px;padding:0 20px"><svg class="ic"><use href="#i-play"/></svg>启动游戏</button>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <div class="tab">概览</div>
+          <div class="tab on">模组<b>128</b></div>
+          <div class="tab">版本</div>
+          <div class="tab">设置</div>
+          <div class="tab">日志<b style="background:var(--err-bg);color:var(--err)">3</b></div>
+        </div>
+
+        <div class="detail-cols">
+          <div class="panel">
+            <div class="panel-tools">
+              <div class="field" style="width:230px;height:30px"><svg class="ic"><use href="#i-search"/></svg><span class="ph">搜索已装模组</span></div>
+              <div class="seg" style="height:30px"><span class="on">全部 128</span><span>已启用 124</span><span>可更新 3</span></div>
+              <div class="sp"></div>
+              <button class="btn btn-sec btn-sm"><svg class="ic"><use href="#i-refresh"/></svg>检查更新</button>
+              <button class="btn btn-pri btn-sm"><svg class="ic"><use href="#i-plus"/></svg>导入模组</button>
+            </div>
+            <div class="tbl">
+              <div class="tr head"><span></span><span>模组</span><span>版本</span><span>状态</span><span style="text-align:right">操作</span></div>
+              <div class="tr">
+                <span class="cbx on"><svg class="ic"><use href="#i-check"/></svg></span>
+                <div class="mod"><span class="ico" style="background:#EAF3E4;color:#5E9B37"><svg class="ic"><use href="#i-zap"/></svg></span><div style="min-width:0"><div class="nm">Sodium</div><div class="ds">现代渲染优化 · 作者 jellysquid3</div></div></div>
+                <span class="ver nums">0.6.5</span>
+                <span><span class="chip chip-warn"><span class="dot warn"></span>可更新</span></span>
+                <div class="act"><button class="btn btn-ghost btn-sm" style="color:var(--blue)">更新</button><button class="iconbtn"><svg class="ic"><use href="#i-more"/></svg></button></div>
+              </div>
+              <div class="tr">
+                <span class="cbx on"><svg class="ic"><use href="#i-check"/></svg></span>
+                <div class="mod"><span class="ico" style="background:#F3EAFB;color:#8A55C6"><svg class="ic"><use href="#i-layers"/></svg></span><div style="min-width:0"><div class="nm">Iris Shaders</div><div class="ds">光影加载器 · 依赖 Sodium ✓</div></div></div>
+                <span class="ver nums">1.8.1</span>
+                <span><span class="chip chip-warn"><span class="dot warn"></span>可更新</span></span>
+                <div class="act"><button class="btn btn-ghost btn-sm" style="color:var(--blue)">更新</button><button class="iconbtn"><svg class="ic"><use href="#i-more"/></svg></button></div>
+              </div>
+              <div class="tr">
+                <span class="cbx on"><svg class="ic"><use href="#i-check"/></svg></span>
+                <div class="mod"><span class="ico" style="background:#EAF0FB;color:#3F6BC6"><svg class="ic"><use href="#i-package"/></svg></span><div style="min-width:0"><div class="nm">Fabric API</div><div class="ds">基础依赖库 · 128 个模组依赖</div></div></div>
+                <span class="ver nums">0.135.0</span>
+                <span><span class="chip chip-warn"><span class="dot warn"></span>可更新</span></span>
+                <div class="act"><button class="btn btn-ghost btn-sm" style="color:var(--blue)">更新</button><button class="iconbtn"><svg class="ic"><use href="#i-more"/></svg></button></div>
+              </div>
+              <div class="tr">
+                <span class="cbx on"><svg class="ic"><use href="#i-check"/></svg></span>
+                <div class="mod"><span class="ico" style="background:#E8F5F8;color:#2E8C9E"><svg class="ic"><use href="#i-cpu"/></svg></span><div style="min-width:0"><div class="nm">Lithium</div><div class="ds">服务端与物理优化</div></div></div>
+                <span class="ver nums">0.15.3</span>
+                <span><span class="chip chip-ok"><span class="dot ok"></span>已启用</span></span>
+                <div class="act"><button class="iconbtn"><svg class="ic"><use href="#i-more"/></svg></button></div>
+              </div>
+              <div class="tr">
+                <span class="cbx on"><svg class="ic"><use href="#i-check"/></svg></span>
+                <div class="mod"><span class="ico" style="background:#FFF0E6;color:#C2703A"><svg class="ic"><use href="#i-package"/></svg></span><div style="min-width:0"><div class="nm">Farmer's Delight</div><div class="ds">农业扩展 · 中文</div></div></div>
+                <span class="ver nums">1.2.7</span>
+                <span><span class="chip chip-ok"><span class="dot ok"></span>已启用</span></span>
+                <div class="act"><button class="iconbtn"><svg class="ic"><use href="#i-more"/></svg></button></div>
+              </div>
+              <div class="tr">
+                <span class="cbx"></span>
+                <div class="mod"><span class="ico" style="background:#F1F2F5;color:#9AA1AE"><svg class="ic"><use href="#i-package"/></svg></span><div style="min-width:0"><div class="nm">Dynamic Lights</div><div class="ds">动态光源 · 已停用</div></div></div>
+                <span class="ver nums">1.8.2</span>
+                <span><span class="chip chip-gray">已停用</span></span>
+                <div class="act"><button class="iconbtn"><svg class="ic"><use href="#i-more"/></svg></button></div>
+              </div>
+              <div class="tr">
+                <span class="cbx"></span>
+                <div class="mod"><span class="ico" style="background:#FDF0F0;color:#C05A5A"><svg class="ic"><use href="#i-alert"/></svg></span><div style="min-width:0"><div class="nm">Xaero's Minimap</div><div class="ds">缺少依赖：Xaero's Lib 1.4+</div></div></div>
+                <span class="ver nums">25.2.0</span>
+                <span><span class="chip chip-err"><span class="dot err"></span>缺依赖</span></span>
+                <div class="act"><button class="btn btn-ghost btn-sm" style="color:var(--err)">修复</button><button class="iconbtn"><svg class="ic"><use href="#i-more"/></svg></button></div>
+              </div>
+            </div>
+            <div class="panel-foot"><span>已选 4 个</span><span class="sp">拖入 .jar 可直接安装 · 共 128 个模组</span><span>1 / 18 页</span></div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:16px;min-height:0">
+            <div class="info-card">
+              <h4>实例信息</h4>
+              <div class="kv">游戏版本<b>26.3</b></div>
+              <div class="kv">加载器<b>Fabric 0.16.9</b></div>
+              <div class="kv">Java<b>25.0.1</b></div>
+              <div class="kv">内存上限<b class="nums">4 GB</b></div>
+              <div class="kv">磁盘<b class="nums">11.7 MB</b></div>
+              <div class="kv">创建<b>11 月 02 日</b></div>
+            </div>
+            <div class="info-card" style="flex:1">
+              <h4>依赖关系</h4>
+              <div style="display:flex;gap:9px;align-items:flex-start">
+                <span class="ico" style="width:26px;height:26px;border-radius:7px;background:var(--warn-bg);color:var(--warn);display:grid;place-items:center;flex:0 0 auto"><svg class="ic" style="width:13px;height:13px"><use href="#i-alert"/></svg></span>
+                <div style="font-size:11.5px;color:var(--tx2);line-height:1.6">1 个模组缺少依赖，启动前需要处理。<div style="color:var(--blue);font-weight:600;margin-top:4px">一键修复依赖 →</div></div>
+              </div>
+              <div style="border-top:1px solid var(--surface-3);padding-top:11px;display:flex;flex-direction:column;gap:8px;font-size:11.5px;color:var(--tx3)">
+                <div style="display:flex;align-items:center;gap:8px"><span class="dot ok"></span>Iris → Sodium 已满足</div>
+                <div style="display:flex;align-items:center;gap:8px"><span class="dot err"></span>Xaero's Minimap → Xaero's Lib 缺失</div>
+              </div>
+              <div style="border-top:1px solid var(--surface-3);padding-top:12px">
+                <div style="font-size:10.5px;letter-spacing:.08em;color:var(--tx3);font-weight:600;margin-bottom:9px">兼容性检查</div>
+                <div style="display:flex;flex-direction:column;gap:8px;font-size:11.5px;color:var(--tx2)">
+                  <div style="display:flex;align-items:center;gap:8px"><span class="dot ok"></span>Java 25 与 26.3 匹配</div>
+                  <div style="display:flex;align-items:center;gap:8px"><span class="dot ok"></span>内存上限 4 GB · 建议 ≥ 3 GB</div>
+                  <div style="display:flex;align-items:center;gap:8px"><span class="dot warn"></span>1 个模组未启用（Dynamic Lights）</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <footer class="dock">
+        <div class="dock-inst">
+          <svg class="cube" style="color:#74B94B"><use href="#i-cube"/></svg>
+          <div><div class="n">生存主实例<span class="chip chip-blue" style="height:18px;font-size:10px">当前</span></div><div class="m">26.3 · Fabric · Java 25</div></div>
+          <svg class="ic" style="width:13px;height:13px;color:var(--tx4);margin-left:2px"><use href="#i-caret"/></svg>
+        </div>
+        <div class="dock-mid"><span class="dot ok"></span>已就绪 · 点击右侧启动</div>
+        <div class="dock-right">
+          <button class="btn btn-ghost"><svg class="ic"><use href="#i-terminal"/></svg>日志<span class="chip chip-gray" style="height:18px;font-size:10px">1</span></button>
+          <div class="launch"><span class="launch-main"><svg class="ic"><use href="#i-play"/></svg>启动游戏</span><span class="launch-div"></span><span class="launch-more"><svg class="ic"><use href="#i-caret"/></svg></span></div>
+        </div>
+      </footer>
+    </div>
+  </div>
+</div>
+<ul class="notes">
+  <li><b>页签在实例头下方：</b>把"我正在看哪个实例"与"看它的哪个面"分成两层；返回按钮固定在顶栏左侧，滚动也不丢。</li>
+  <li><b>右栏只放事实与风险：</b>实例信息是只读 kv 表；依赖缺失用琥珀色块 + 具体箭头关系，不写抽象警告。</li>
+  <li><b>批量操作常驻底栏：</b>"已选 4 个"与拖入提示在表格脚注，破坏性操作放在行内 more 菜单里。</li>
+</ul>
+
+<style>
+.scard{padding:15px 16px;display:flex;flex-direction:column;gap:12px;justify-content:center}
+.sbtn{height:40px;border-radius:10px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12.5px;font-weight:650;position:relative;overflow:hidden}
+.sbtn svg{width:14px;height:14px}
+.sbtn-run{background:var(--blue);color:#fff;box-shadow:0 1px 2px rgba(27,73,190,.24),0 4px 12px rgba(47,107,255,.18)}
+.sbtn-prog{background:var(--blue-50);color:var(--blue-700);border:1px solid var(--blue-line)}
+.sbtn-prog i{position:absolute;left:0;top:0;bottom:0;background:var(--blue-100)}
+.sbtn-prog span{position:relative}
+.sbtn-stop{background:var(--surface);border:1px solid var(--line-3);color:var(--tx1)}
+.sbtn-err{background:var(--err-bg);border:1px solid #F2C9C9;color:var(--err)}
+.sdesc{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--tx3)}
+.console{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow-sm);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.con-head{height:44px;flex:0 0 44px;display:flex;align-items:center;gap:9px;padding:0 14px;border-bottom:1px solid var(--line)}
+.con-body{flex:1;min-height:0;background:var(--surface-2);padding:7px 0;overflow:hidden;font-family:ui-monospace,"Cascadia Mono","JetBrains Mono",Consolas,monospace;font-size:10.5px;line-height:1.92}
+.log{display:flex;gap:9px;padding:0 14px}
+.log .t{color:var(--tx4);flex:0 0 48px;font-variant-numeric:tabular-nums}
+.log .lv{flex:0 0 42px;font-weight:700;font-size:9px;letter-spacing:.05em;padding-top:2px}
+.lv.info{color:var(--blue-700)} .lv.warn{color:var(--warn)} .lv.err{color:var(--err)} .lv.dim{color:var(--tx4)}
+.log .m{color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.con-foot{height:34px;flex:0 0 34px;border-top:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 14px;font-size:10.5px;color:var(--tx3)}
+.pop{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-pop);padding:5px}
+.pmi{display:flex;align-items:center;gap:8px;height:30px;padding:0 9px;border-radius:7px;font-size:12px;color:var(--tx2)}
+.pmi svg{width:13px;height:13px;color:var(--tx3)}
+.pmi.on{background:var(--blue-50);color:var(--blue-700)}
+.pmi.danger{color:var(--err)}
+.pmi.danger svg{color:var(--err)}
+.psep{height:1px;background:var(--line);margin:5px 8px}
+.toast{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-pop);font-size:11.5px;color:var(--tx2)}
+</style>
+<style>
+/* ===== 商店 ===== */
+.subtabs{display:flex;align-items:center;gap:26px;border-bottom:1px solid var(--line);flex:0 0 auto}
+.subtab{position:relative;padding:0 0 11px;font-size:13px;color:var(--tx3);font-weight:500;display:flex;align-items:center;gap:6px}
+.subtab.on{color:var(--tx1);font-weight:650}
+.subtab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:var(--blue)}
+.subtab .n{font-size:10px;color:var(--tx3);background:var(--surface-3);border-radius:5px;height:17px;padding:0 5px;display:grid;place-items:center;font-weight:600}
+.subtab.on .n{background:var(--blue-50);color:var(--blue-700)}
+.store-body{display:grid;grid-template-columns:196px 1fr;gap:16px;flex:1;min-height:0}
+.fcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow-sm);padding:14px 12px;display:flex;flex-direction:column;min-height:0}
+.fg-t{font-size:10.5px;letter-spacing:.08em;color:var(--tx3);font-weight:600;margin:2px 8px 7px}
+.fitem{display:flex;align-items:center;height:28px;padding:0 8px;border-radius:6px;font-size:12px;color:var(--tx2);gap:7px}
+.fitem.on{background:var(--blue-50);color:var(--blue-700);font-weight:600}
+.fitem .c{margin-left:auto;font-size:10.5px;color:var(--tx4);font-variant-numeric:tabular-nums}
+.fitem.on .c{color:var(--blue)}
+.fsep{height:1px;background:var(--line);margin:12px 0}
+.fcheck{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--tx2);padding:7px 8px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);margin-top:2px}
+.sw{width:30px;height:17px;border-radius:9px;background:var(--line-3);position:relative;flex:0 0 auto}
+.sw.on{background:var(--blue)}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(22,26,34,.25)}
+.sw.on::after{left:15px}
+.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-content:start;min-height:0}
+.store-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow-sm);padding:10px;display:flex;flex-direction:column}
+.cover{height:118px;border-radius:9px;display:grid;place-items:center;position:relative;overflow:hidden}
+.cover svg{width:32px;height:32px;opacity:.92}
+.cover .v{position:absolute;top:8px;right:8px;height:20px;padding:0 7px;border-radius:5px;background:rgba(255,255,255,.82);font-size:10px;font-weight:600;color:var(--tx2);display:flex;align-items:center;gap:4px}
+.store-card .ttl{font-size:13px;font-weight:650;margin-top:9px;letter-spacing:-.01em;display:flex;align-items:center;gap:6px}
+.store-card .au{font-size:11px;color:var(--tx3);margin-top:2px}
+.store-card .row{display:flex;align-items:center;margin-top:10px;padding-top:9px;border-top:1px solid var(--surface-3)}
+.store-card .dl{font-size:10.5px;color:var(--tx3);display:flex;align-items:center;gap:4px}
+.store-card .row .btn{margin-left:auto}
+.installed-dot{font-size:10px;color:var(--ok);font-weight:600}
+.pager{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--tx3);flex:0 0 auto;padding-top:2px}
+.pager .sp{margin-left:auto}
+.pg{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--tx2);font-size:11px}
+.pg.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+
+/* ===== 向导 ===== */
+.wizard-wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.wizard{width:760px}
+.steps{display:flex;align-items:center;gap:0;margin-bottom:18px}
+.step{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--tx3)}
+.step .no{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line-3);display:grid;place-items:center;font-size:11px;font-weight:600;background:#fff}
+.step.on{color:var(--tx1);font-weight:600}
+.step.on .no{background:var(--blue);border-color:var(--blue);color:#fff}
+.step.done .no{background:var(--blue-50);border-color:var(--blue-line);color:var(--blue-700)}
+.steps>.line{width:46px;height:1px;background:var(--line-2);margin:0 12px}
+.wcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:var(--shadow-card);padding:26px 30px}
+.wcard h3{font-size:17px;font-weight:700;letter-spacing:-.02em}
+.wcard .desc{font-size:12px;color:var(--tx3);margin-top:5px}
+.form{margin-top:22px;display:flex;flex-direction:column;gap:18px}
+.frow{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:14px}
+.flabel{font-size:12.5px;color:var(--tx2);font-weight:600}
+.flabel small{display:block;font-size:10.5px;color:var(--tx3);font-weight:400;margin-top:2px}
+.input{display:flex;align-items:center;height:38px;padding:0 12px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);box-shadow:var(--shadow-sm);font-size:13px;color:var(--tx1)}
+.input.blue{border-color:var(--blue-line);box-shadow:0 0 0 3px var(--blue-50)}
+.input .ph{color:var(--tx4)}
+.input svg{width:14px;height:14px;color:var(--tx3);margin-left:auto}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.loaders{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.lcard{border:1px solid var(--line-2);border-radius:9px;padding:9px 10px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tx2);background:var(--surface)}
+.lcard.on{border-color:var(--blue);background:var(--blue-50);color:var(--blue-700);font-weight:600;box-shadow:0 0 0 3px var(--blue-50)}
+.lcard .b{width:22px;height:22px;border-radius:6px;background:var(--surface-3);display:grid;place-items:center;font-size:9px;font-weight:700;color:var(--tx2)}
+.lcard.on .b{background:#fff;color:var(--blue)}
+.slider{height:6px;border-radius:3px;background:var(--surface-3);position:relative;margin:8px 0}
+.slider i{position:absolute;left:0;top:0;bottom:0;width:24%;border-radius:3px;background:var(--blue)}
+.slider b{position:absolute;left:24%;top:50%;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--blue);box-shadow:0 1px 3px rgba(22,26,34,.18)}
+.wfoot{display:flex;align-items:center;gap:8px;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+.wfoot .hint{font-size:11px;color:var(--tx3)}
+.wfoot .sp{margin-left:auto}
+
+/* ===== 设置 ===== */
+.set-wrap{display:grid;grid-template-columns:176px 1fr;gap:18px;flex:1;min-height:0}
+.set-nav{display:flex;flex-direction:column;gap:2px}
+.set-i{display:flex;align-items:center;gap:9px;height:34px;padding:0 10px;border-radius:7px;font-size:12.5px;color:var(--tx2)}
+.set-i svg{width:15px;height:15px;color:var(--tx3)}
+.set-i.on{background:var(--blue-50);color:var(--blue-700);font-weight:600}
+.set-i.on svg{color:var(--blue)}
+.set-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow-sm);padding:4px 22px;overflow:hidden}
+.set-group{padding:18px 0 6px}
+.set-group h3{font-size:13px;font-weight:650;letter-spacing:-.01em}
+.set-group .gdesc{font-size:11px;color:var(--tx3);margin-top:2px}
+.set-row{display:flex;align-items:center;gap:18px;padding:13px 0;border-bottom:1px solid var(--surface-3)}
+.set-row:last-child{border-bottom:0}
+.set-row .l{font-size:12.5px;color:var(--tx1);font-weight:500}
+.set-row .d{font-size:10.5px;color:var(--tx3);margin-top:2px}
+.set-row .r{margin-left:auto;display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.mini-sel{display:flex;align-items:center;gap:8px;height:30px;min-width:120px;padding:0 10px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);font-size:11.5px;color:var(--tx1);box-shadow:var(--shadow-sm)}
+.mini-sel svg{width:12px;height:12px;color:var(--tx3);margin-left:auto}
+.stepper{display:flex;align-items:center;border:1px solid var(--line-2);border-radius:8px;overflow:hidden;height:30px}
+.stepper b{width:26px;display:grid;place-items:center;color:var(--tx2);font-weight:500}
+.stepper span{padding:0 10px;border-left:1px solid var(--line);border-right:1px solid var(--line);font-size:11.5px;display:grid;place-items:center;height:100%;min-width:52px}
+
+/* ===== 组件板 ===== */
+.board{display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:1;min-height:0}
+.bcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow-sm);padding:16px 18px;min-height:0}
+.bcard h3{font-size:11px;letter-spacing:.1em;color:var(--tx3);font-weight:600;margin-bottom:13px}
+.brow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.brow+.brow{margin-top:10px}
+.swatch-row{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+
+
+<section class="caption">04 内容工坊 <span>搜索、筛选、安装在一屏内完成；封面用真实项目图，这里用色块占位</span></section>
+<div class="frame" id="store">
+  <div class="app">
+    <aside class="side">
+      <div class="brand"><span class="mark"><svg class="ic"><use href="#i-cube"/></svg></span><span class="nm">Minecraft</span><span class="vr">v4</span></div>
+      <nav class="nav">
+        <div class="nav-g">浏览</div>
+        <div class="nav-i"><svg class="ic"><use href="#i-home"/></svg>工作台</div>
+        <div class="nav-i"><svg class="ic"><use href="#i-grid"/></svg>实例库<span class="badge">5</span></div>
+        <div class="nav-i on"><svg class="ic"><use href="#i-download"/></svg>内容工坊</div>
+        <div class="nav-g">系统</div>
+        <div class="nav-i"><svg class="ic"><use href="#i-terminal"/></svg>控制台</div>
+        <div class="nav-i"><svg class="ic"><use href="#i-sliders"/></svg>偏好设置</div>
+      </nav>
+      <div class="side-foot">
+        <div class="side-note"><svg class="ic" style="width:13px;height:13px"><use href="#i-zap"/></svg><span><b>⌘K</b> 命令面板</span></div>
+        <div style="display:flex;align-items:center;gap:6px;padding:8px 10px 2px;font-size:10.5px;color:var(--tx4)"><span class="dot ok"></span>运行正常 · v0.4.0</div>
+      </div>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <div class="crumb">内容工坊<span class="sub">来源 Modrinth · 目标实例：生存主实例</span></div>
+        <div class="spacer"></div>
+        <div class="acct"><span class="avatar"><svg viewBox="0 0 8 8"><use href="#i-steve"/></svg></span><span>Steve</span><span class="role">离线</span><svg class="ic"><use href="#i-caret"/></svg></div>
+        <div class="win"><b><svg class="ic"><use href="#i-minus"/></svg></b><b><svg class="ic"><use href="#i-square"/></svg></b><b><svg class="ic"><use href="#i-x"/></svg></b></div>
+      </header>
+      <div class="content">
+        <div class="toolbar">
+          <div class="field" style="flex:1;height:40px;font-size:13px"><svg class="ic" style="width:15px;height:15px"><use href="#i-search"/></svg><span class="ph">搜索 Modrinth：模组、整合包、光影…</span><span class="kbd" style="margin-left:auto;font-size:10.5px;border:1px solid var(--line);border-radius:4px;padding:1px 4px;color:var(--tx3);background:var(--surface-2)">↵</span></div>
+          <div class="sel" style="height:40px">游戏版本 <b style="font-weight:600;color:var(--tx1)">1.21.11</b><svg class="ic"><use href="#i-caret"/></svg></div>
+          <div class="sel" style="height:40px">加载器 <b style="font-weight:600;color:var(--tx1)">Fabric</b><svg class="ic"><use href="#i-caret"/></svg></div>
+          <div class="sel" style="height:40px">排序 <b style="font-weight:600;color:var(--tx1)">相关度</b><svg class="ic"><use href="#i-caret"/></svg></div>
+        </div>
+
+        <div class="subtabs">
+          <div class="subtab on">模组<span class="n">128</span></div>
+          <div class="subtab">整合包</div>
+          <div class="subtab">资源包</div>
+          <div class="subtab">光影</div>
+          <div class="subtab">世界</div>
+          <div class="spacer" style="flex:1"></div>
+          <div style="font-size:11px;color:var(--tx3);padding-bottom:11px">找到 1,284 个结果 · 仅显示兼容 1.21.11</div>
+        </div>
+
+        <div class="store-body">
+          <div class="fcard">
+            <div class="fg-t">分类</div>
+            <div class="fitem on">全部<span class="c">1,284</span></div>
+            <div class="fitem">优化<span class="c">96</span></div>
+            <div class="fitem">科技<span class="c">214</span></div>
+            <div class="fitem">魔法<span class="c">88</span></div>
+            <div class="fitem">冒险<span class="c">302</span></div>
+            <div class="fitem">农业<span class="c">74</span></div>
+            <div class="fsep"></div>
+            <div class="fg-t">游戏版本</div>
+            <div class="fitem on"><span class="cbx on" style="width:13px;height:13px"><svg class="ic"><use href="#i-check"/></svg></span>1.21.11</div>
+            <div class="fitem"><span class="cbx" style="width:13px;height:13px"></span>1.21.1</div>
+            <div class="fitem"><span class="cbx" style="width:13px;height:13px"></span>1.20.1</div>
+            <div class="fitem"><span class="cbx" style="width:13px;height:13px"></span>1.19.2</div>
+            <div class="fsep"></div>
+            <div class="fg-t">加载器</div>
+            <div class="fitem on"><span class="dot blue"></span>Fabric</div>
+            <div class="fitem"><span class="dot dim"></span>Forge</div>
+            <div class="fitem"><span class="dot dim"></span>NeoForge</div>
+            <div class="fitem"><span class="dot dim"></span>Quilt</div>
+            <div style="margin-top:auto">
+              <div class="fcheck"><span class="sw on"></span>仅显示兼容当前实例</div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:14px;min-height:0">
+            <div class="result-grid">
+              <div class="store-card">
+                <div class="cover" style="background:#EAF3E4;color:#5E9B37"><svg class="ic"><use href="#i-zap"/></svg><span class="v">1.21.11</span></div>
+                <div class="ttl">Sodium <span class="chip chip-warn" style="font-size:9.5px;height:17px;padding:0 5px"><span class="dot warn"></span>可更新</span></div>
+                <div class="au">jellysquid3 · 已安装 0.6.5 → 0.6.9</div>
+                <div class="row"><span class="dl"><svg class="ic" style="width:11px;height:11px"><use href="#i-download"/></svg><span class="nums">8.4M</span></span><button class="btn btn-sec btn-sm" style="margin-left:auto">更新</button></div>
+              </div>
+              <div class="store-card">
+                <div class="cover" style="background:#F3EAFB;color:#8A55C6"><svg class="ic"><use href="#i-layers"/></svg><span class="v">1.21.11</span></div>
+                <div class="ttl">Iris Shaders</div>
+                <div class="au">coderbot · 光影加载器</div>
+                <div class="row"><span class="dl"><svg class="ic" style="width:11px;height:11px"><use href="#i-download"/></svg><span class="nums">6.1M</span></span><button class="btn btn-pri btn-sm" style="margin-left:auto">安装</button></div>
+              </div>
+              <div class="store-card">
+                <div class="cover" style="background:#EAF0FB;color:#3F6BC6"><svg class="ic"><use href="#i-search"/></svg><span class="v">1.21.11</span></div>
+                <div class="ttl">JEI <span class="chip chip-blue" style="font-size:9.5px;height:17px">热门</span></div>
+                <div class="au">mezz · 物品与配方查询</div>
+                <div class="row"><span class="dl"><svg class="ic" style="width:11px;height:11px"><use href="#i-download"/></svg><span class="nums">12.7M</span></span><button class="btn btn-pri btn-sm" style="margin-left:auto">安装</button></div>
+              </div>
+              <div class="store-card">
+                <div class="cover" style="background:#FFF0E6;color:#C2703A"><svg class="ic"><use href="#i-package"/></svg><span class="v">1.21.1</span></div>
+                <div class="ttl">Create</div>
+                <div class="au">simibubi · 机械与自动化</div>
+                <div class="row"><span class="dl"><svg class="ic" style="width:11px;height:11px"><use href="#i-download"/></svg><span class="nums">9.2M</span></span><button class="btn btn-pri btn-sm" style="margin-left:auto">安装</button></div>
+              </div>
+              <div class="store-card">
+                <div class="cover" style="background:#E8F5EC;color:#3E8E5A"><svg class="ic"><use href="#i-package"/></svg><span class="v">1.21.11</span></div>
+                <div class="ttl">Farmer's Delight <span class="chip chip-ok" style="font-size:9.5px;height:17px;padding:0 5px"><span class="dot ok"></span>已安装</span></div>
+                <div class="au">vectorwing · 农业扩展 · 中文</div>
+                <div class="row"><span class="dl"><svg class="ic" style="width:11px;height:11px"><use href="#i-download"/></svg><span class="nums">3.4M</span></span><button class="btn btn-sec btn-sm" style="margin-left:auto">管理</button></div>
+              </div>
+              <div class="store-card">
+                <div class="cover" style="background:#E8F5F8;color:#2E8C9E"><svg class="ic"><use href="#i-image"/></svg><span class="v">1.21.11</span></div>
+                <div class="ttl">Xaero's Minimap</div>
+                <div class="au">xaero96 · 小地图</div>
+                <div class="row"><span class="dl"><svg class="ic" style="width:11px;height:11px"><use href="#i-download"/></svg><span class="nums">7.8M</span></span><button class="btn btn-pri btn-sm" style="margin-left:auto">安装</button></div>
+              </div>
+            </div>
+            <div class="pager">
+              <span>第 <b style="color:var(--tx1)">1</b> / 42 页</span>
+              <span class="sp"></span>
+              <span class="pg"><svg class="ic" style="width:12px;height:12px"><use href="#i-back"/></svg></span>
+              <span class="pg on">1</span><span class="pg">2</span><span class="pg">3</span><span class="pg">…</span>
+              <span class="pg"><svg class="ic" style="width:12px;height:12px"><use href="#i-chev"/></svg></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <footer class="dock">
+        <div class="dock-inst">
+          <svg class="cube" style="color:#74B94B"><use href="#i-cube"/></svg>
+          <div><div class="n">生存主实例<span class="chip chip-blue" style="height:18px;font-size:10px">目标</span></div><div class="m">26.3 · Fabric · Java 25</div></div>
+          <svg class="ic" style="width:13px;height:13px;color:var(--tx4);margin-left:2px"><use href="#i-caret"/></svg>
+        </div>
+        <div class="dock-mid"><span class="dot blue"></span>安装目标已锁定，可用行内按钮改为其他实例</div>
+        <div class="dock-right">
+          <button class="btn btn-ghost"><svg class="ic"><use href="#i-terminal"/></svg>日志<span class="chip chip-gray" style="height:18px;font-size:10px">1</span></button>
+          <div class="launch"><span class="launch-main"><svg class="ic"><use href="#i-play"/></svg>启动游戏</span><span class="launch-div"></span><span class="launch-more"><svg class="ic"><use href="#i-caret"/></svg></span></div>
+        </div>
+      </footer>
+    </div>
+  </div>
+</div>
+<ul class="notes">
+  <li><b>目标实例在顶栏先声明：</b>"目标实例：生存主实例"写进页面标题行，底部启动坞同步显示"目标"chip，避免装错实例。</li>
+  <li><b>搜索是页面第一控件：</b>40px 输入框横跨剩余宽度；版本/加载器/排序是三个并排下拉，选中值加粗，不藏进"筛选"弹层。</li>
+  <li><b>安装即完成：</b>卡内按钮直接安装到目标实例，已安装的显示"可更新 / 管理"，不需要二次确认对话框。</li>
+</ul>
+
+<section class="caption">05 新建实例 · 第 2 步 <span>三步向导；版本、加载器、内存、Java 一屏决定</span></section>
+<div class="frame" id="wizard">
+  <div class="app">
+    <aside class="side">
+      <div class="brand"><span class="mark"><svg class="ic"><use href="#i-cube"/></svg></span><span class="nm">Minecraft</span><span class="vr">v4</span></div>
+      <nav class="nav">
+        <div class="nav-g">浏览</div>
+        <div class="nav-i"><svg class="ic"><use href="#i-home"/></svg>工作台</div>
+        <div class="nav-i on"><svg class="ic"><use href="#i-grid"/></svg>实例库<span class="badge">5</span></div>
+        <div class="nav-i"><svg class="ic"><use href="#i-download"/></svg>内容工坊</div>
+        <div class="nav-g">系统</div>
+        <div class="nav-i"><svg class="ic"><use href="#i-terminal"/></svg>控制台</div>
+        <div class="nav-i"><svg class="ic"><use href="#i-sliders"/></svg>偏好设置</div>
+      </nav>
+      <div class="side-foot">
+        <div class="side-note"><svg class="ic" style="width:13px;height:13px"><use href="#i-zap"/></svg><span><b>⌘K</b> 命令面板</span></div>
+        <div style="display:flex;align-items:center;gap:6px;padding:8px 10px 2px;font-size:10.5px;color:var(--tx4)"><span class="dot ok"></span>运行正常 · v0.4.0</div>
+      </div>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <button class="iconbtn bd" style="width:32px;height:32px"><svg class="ic"><use href="#i-back"/></svg></button>
+        <div class="crumb" style="font-size:13px;color:var(--tx3);font-weight:500">实例库<span style="color:var(--tx4)">/</span><span style="color:var(--tx1);font-weight:650">新建实例</span></div>
+        <div class="spacer"></div>
+        <div class="acct"><span class="avatar"><svg viewBox="0 0 8 8"><use href="#i-steve"/></svg></span><span>Steve</span><span class="role">离线</span><svg class="ic"><use href="#i-caret"/></svg></div>
+        <div class="win"><b><svg class="ic"><use href="#i-minus"/></svg></b><b><svg class="ic"><use href="#i-square"/></svg></b><b><svg class="ic"><use href="#i-x"/></svg></b></div>
+      </header>
+      <div class="content">
+        <div class="wizard-wrap">
+          <div class="wizard">
+            <div class="steps">
+              <div class="step done"><span class="no"><svg class="ic" style="width:11px;height:11px"><use href="#i-check"/></svg></span>基本信息</div>
+              <span class="line"></span>
+              <div class="step on"><span class="no">2</span>游戏与加载器</div>
+              <span class="line"></span>
+              <div class="step"><span class="no">3</span>确认创建</div>
+            </div>
+
+            <div class="wcard">
+              <h3>游戏版本与运行环境</h3>
+              <div class="desc">选择要玩的版本。加载器决定能否安装模组，内存与 Java 可在创建后修改。</div>
+              <div class="form">
+                <div class="frow">
+                  <div class="flabel">游戏版本<small>已安装 2 个</small></div>
+                  <div class="row2">
+                    <div class="input blue">1.21.11<span class="chip chip-blue" style="margin-left:8px">最新正式版</span><svg class="ic"><use href="#i-caret"/></svg></div>
+                    <div class="input">加载器版本 <b style="margin-left:6px">0.16.9</b><svg class="ic"><use href="#i-caret"/></svg></div>
+                  </div>
+                </div>
+
+                <div class="frow">
+                  <div class="flabel">模组加载器<small>原版不可装模组</small></div>
+                  <div class="loaders">
+                    <div class="lcard"><span class="b">V</span>原版</div>
+                    <div class="lcard on"><span class="b">F</span>Fabric</div>
+                    <div class="lcard"><span class="b">Fo</span>Forge</div>
+                    <div class="lcard"><span class="b">N</span>NeoForge</div>
+                  </div>
+                </div>
+
+                <div class="frow">
+                  <div class="flabel">内存上限<small>建议 4–8 GB</small></div>
+                  <div>
+                    <div style="display:flex;align-items:baseline;gap:6px;font-size:13px;font-weight:600">4 GB<span style="font-size:10.5px;color:var(--tx3);font-weight:400">本机共 32 GB</span></div>
+                    <div class="slider"><i></i><b></b></div>
+                  </div>
+                </div>
+
+                <div class="frow">
+                  <div class="flabel">Java 运行时<small>已托管 3 个</small></div>
+                  <div class="input">自动选择 · Temurin 25.0.1<span class="chip chip-ok" style="margin-left:8px"><span class="dot ok"></span>已安装</span><svg class="ic"><use href="#i-caret"/></svg></div>
+                </div>
+
+                <div class="frow">
+                  <div class="flabel">附加选项<small>创建后仍可修改</small></div>
+                  <div style="display:flex;flex-direction:column;gap:10px">
+                    <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--tx2)"><span class="sw on"></span>安装 Fabric API（推荐，多数模组依赖它）</div>
+                    <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--tx2)"><span class="sw on"></span>创建后立即下载游戏文件</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="wfoot">
+                <span class="hint"><svg class="ic" style="width:12px;height:12px;vertical-align:-2px"><use href="#i-download"/></svg> 预计下载 186 MB · 约 2 分钟</span>
+                <span class="sp"></span>
+                <button class="btn btn-sec">上一步</button>
+                <button class="btn btn-pri" style="height:38px;padding:0 20px">下一步<svg class="ic"><use href="#i-arrow"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<ul class="notes">
+  <li><b>三步就是三步：</b>名称 → 版本与加载器 → 确认；表单用 150px 标签列 + 控件列，纵向扫读。</li>
+  <li><b>默认值可解释：</b>版本默认最新正式版、Java 自动选择并标注"已安装"、内存 4 GB 附本机 32 GB 对照。</li>
+</ul>
+
+
+<section class="caption">06 偏好设置 <span>分组导航 + 单列表单；所有控件右对齐，行高 52px</span></section>
+<div class="frame" id="settings">
+  <div class="app">
+    <aside class="side">
+      <div class="brand"><span class="mark"><svg class="ic"><use href="#i-cube"/></svg></span><span class="nm">Minecraft</span><span class="vr">v4</span></div>
+      <nav class="nav">
+        <div class="nav-g">浏览</div>
+        <div class="nav-i"><svg class="ic"><use href="#i-home"/></svg>工作台</div>
+        <div class="nav-i"><svg class="ic"><use href="#i-grid"/></svg>实例库<span class="badge">5</span></div>
+        <div class="nav-i"><svg class="ic"><use href="#i-download"/></svg>内容工坊</div>
+        <div class="nav-g">系统</div>
+        <div class="nav-i"><svg class="ic"><use href="#i-terminal"/></svg>控制台</div>
+        <div class="nav-i on"><svg class="ic"><use href="#i-sliders"/></svg>偏好设置</div>
+      </nav>
+      <div class="side-foot">
+        <div class="side-note"><svg class="ic" style="width:13px;height:13px"><use href="#i-zap"/></svg><span><b>⌘K</b> 命令面板</span></div>
+        <div style="display:flex;align-items:center;gap:6px;padding:8px 10px 2px;font-size:10.5px;color:var(--tx4)"><span class="dot ok"></span>运行正常 · v0.4.0</div>
+      </div>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <div class="crumb">偏好设置<span class="sub">仅影响本机，立即生效</span></div>
+        <div class="spacer"></div>
+        <div class="searchbtn"><svg class="ic"><use href="#i-search"/></svg><span>搜索设置</span><span class="kbd">⌘K</span></div>
+        <div class="acct"><span class="avatar"><svg viewBox="0 0 8 8"><use href="#i-steve"/></svg></span><span>Steve</span><span class="role">离线</span><svg class="ic"><use href="#i-caret"/></svg></div>
+        <div class="win"><b><svg class="ic"><use href="#i-minus"/></svg></b><b><svg class="ic"><use href="#i-square"/></svg></b><b><svg class="ic"><use href="#i-x"/></svg></b></div>
+      </header>
+      <div class="content">
+        <div class="set-wrap">
+          <div class="set-nav">
+            <div class="set-i on"><svg class="ic"><use href="#i-sliders"/></svg>通用</div>
+            <div class="set-i"><svg class="ic"><use href="#i-cpu"/></svg>Java 与性能</div>
+            <div class="set-i"><svg class="ic"><use href="#i-download"/></svg>下载与网络</div>
+            <div class="set-i"><svg class="ic"><use href="#i-palette"/></svg>外观</div>
+            <div class="set-i"><svg class="ic"><use href="#i-user"/></svg>账号</div>
+            <div class="set-i"><svg class="ic"><use href="#i-info"/></svg>关于</div>
+          </div>
+          <div class="set-panel">
+            <div class="set-group">
+              <h3>启动与窗口</h3>
+              <div class="gdesc">打开启动器时的默认行为</div>
+              <div class="set-row" style="margin-top:8px">
+                <div><div class="l">默认实例</div><div class="d">工作台与启动坞优先展示这个实例</div></div>
+                <div class="r"><div class="mini-sel"><svg class="ic" style="width:12px;height:12px;color:#74B94B;margin:0"><use href="#i-cube"/></svg>生存主实例<svg class="ic"><use href="#i-caret"/></svg></div></div>
+              </div>
+              <div class="set-row">
+                <div><div class="l">启动器启动时</div><div class="d">打开后落在哪个页面</div></div>
+                <div class="r"><div class="mini-sel">工作台<svg class="ic"><use href="#i-caret"/></svg></div></div>
+              </div>
+              <div class="set-row">
+                <div><div class="l">关闭窗口时</div><div class="d">游戏运行时仍可关闭启动器界面</div></div>
+                <div class="r"><div class="mini-sel">最小化到托盘<svg class="ic"><use href="#i-caret"/></svg></div></div>
+              </div>
+              <div class="set-row">
+                <div><div class="l">自动检查更新</div><div class="d">启动时检查启动器与模组更新</div></div>
+                <div class="r"><span class="sw on"></span></div>
+              </div>
+            </div>
+
+            <div class="set-group">
+              <h3>外观与下载</h3>
+              <div class="gdesc">界面密度只影响间距，不改变信息层级</div>
+              <div class="set-row" style="margin-top:8px">
+                <div><div class="l">主题</div><div class="d">浅色为默认，深色与 v3 视觉一致</div></div>
+                <div class="r">
+                  <div class="seg"><span class="on"><svg class="ic"><use href="#i-sun"/></svg>浅色</span><span><svg class="ic"><use href="#i-moon"/></svg>深色</span><span>跟随系统</span></div>
+                </div>
+              </div>
+              <div class="set-row">
+                <div><div class="l">并发下载数</div><div class="d">文件下载与校验同时进行的任务数</div></div>
+                <div class="r"><div class="stepper"><b><svg class="ic" style="width:11px;height:11px;margin:auto"><use href="#i-minus"/></svg></b><span class="nums">4</span><b><svg class="ic" style="width:11px;height:11px;margin:auto"><use href="#i-plus"/></svg></b></div></div>
+              </div>
+              <div class="set-row">
+                <div><div class="l">下载源</div><div class="d">官方源不可用时自动切换镜像</div></div>
+                <div class="r"><div class="mini-sel">自动选择（BMCLAPI）<svg class="ic"><use href="#i-caret"/></svg></div></div>
+              </div>
+              <div class="set-row">
+                <div><div class="l">下载完成通知</div><div class="d">窗口在后台时弹出系统通知</div></div>
+                <div class="r"><span class="sw"></span></div>
+              </div>
+            </div>
+
+            <div class="set-group" style="padding-bottom:12px">
+              <div class="set-row" style="border-bottom:0">
+                <div><div class="l">配置文件位置</div><div class="d">~/.mc-launcher/config.json</div></div>
+                <div class="r"><button class="btn btn-sec btn-sm"><svg class="ic"><use href="#i-folder"/></svg>打开文件夹</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <footer class="dock">
+        <div class="dock-inst">
+          <svg class="cube" style="color:#74B94B"><use href="#i-cube"/></svg>
+          <div><div class="n">生存主实例<span class="chip chip-blue" style="height:18px;font-size:10px">当前</span></div><div class="m">26.3 · Fabric · Java 25</div></div>
+          <svg class="ic" style="width:13px;height:13px;color:var(--tx4);margin-left:2px"><use href="#i-caret"/></svg>
+        </div>
+        <div class="dock-mid"><span class="dot ok"></span>已就绪 · 点击右侧启动</div>
+        <div class="dock-right">
+          <button class="btn btn-ghost"><svg class="ic"><use href="#i-terminal"/></svg>日志<span class="chip chip-gray" style="height:18px;font-size:10px">1</span></button>
+          <div class="launch"><span class="launch-main"><svg class="ic"><use href="#i-play"/></svg>启动游戏</span><span class="launch-div"></span><span class="launch-more"><svg class="ic"><use href="#i-caret"/></svg></span></div>
+        </div>
+      </footer>
+    </div>
+  </div>
+</div>
+<ul class="notes">
+  <li><b>二级导航独立于主侧栏：</b>主侧栏只回答"在哪个模块"，设置内部六组再细分，两级不抢视觉。</li>
+  <li><b>开关与下拉的区别：</b>布尔值用开关（即时生效），枚举用下拉（显示当前值），数量用 stepper（可直接点）。</li>
+</ul>
+
+<section class="caption">07 状态与浮层 <span>启动四态 · 控制台抽屉 · 空状态 · 菜单 — 浅色下同样要有完整状态</span></section>
+<div class="frame" id="states">
+  <div class="app">
+    <aside class="side">
+      <div class="brand"><span class="mark"><svg class="ic"><use href="#i-cube"/></svg></span><span class="nm">Minecraft</span><span class="vr">v4</span></div>
+      <nav class="nav">
+        <div class="nav-g">浏览</div>
+        <div class="nav-i on"><svg class="ic"><use href="#i-home"/></svg>工作台</div>
+        <div class="nav-i"><svg class="ic"><use href="#i-grid"/></svg>实例库<span class="badge">5</span></div>
+        <div class="nav-i"><svg class="ic"><use href="#i-download"/></svg>内容工坊</div>
+        <div class="nav-g">系统</div>
+        <div class="nav-i"><svg class="ic"><use href="#i-terminal"/></svg>控制台</div>
+        <div class="nav-i"><svg class="ic"><use href="#i-sliders"/></svg>偏好设置</div>
+      </nav>
+      <div class="side-foot">
+        <div class="side-note"><svg class="ic" style="width:13px;height:13px"><use href="#i-zap"/></svg><span><b>⌘K</b> 命令面板</span></div>
+        <div style="display:flex;align-items:center;gap:6px;padding:8px 10px 2px;font-size:10.5px;color:var(--tx4)"><span class="dot ok"></span>运行正常 · v0.4.0</div>
+      </div>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <div class="crumb">界面状态<span class="sub">启动按钮 S0–S7 · 只保留四种有代表性的形态</span></div>
+        <div class="spacer"></div>
+        <div class="acct"><span class="avatar"><svg viewBox="0 0 8 8"><use href="#i-steve"/></svg></span><span>Steve</span><span class="role">离线</span><svg class="ic"><use href="#i-caret"/></svg></div>
+        <div class="win"><b><svg class="ic"><use href="#i-minus"/></svg></b><b><svg class="ic"><use href="#i-square"/></svg></b><b><svg class="ic"><use href="#i-x"/></svg></b></div>
+      </header>
+      <div class="content">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;flex:0 0 152px">
+          <div class="scard card">
+            <div style="display:flex;align-items:center;gap:6px"><span class="chip chip-gray" style="font-size:9.5px;height:17px">S5</span><span style="font-size:11.5px;font-weight:600">可启动</span></div>
+            <div class="sbtn sbtn-run"><svg class="ic"><use href="#i-play"/></svg>启动游戏</div>
+            <div class="sdesc"><span class="dot ok"></span>文件就绪 · Java 25</div>
+          </div>
+          <div class="scard card">
+            <div style="display:flex;align-items:center;gap:6px"><span class="chip chip-gray" style="font-size:9.5px;height:17px">S2</span><span style="font-size:11.5px;font-weight:600">下载中</span></div>
+            <div class="sbtn sbtn-prog"><i style="width:62%"></i><span>下载中 62%</span></div>
+            <div class="sdesc"><span class="dot blue"></span>6.2 / 9.8 MB · 3.1 MB/s</div>
+          </div>
+          <div class="scard card">
+            <div style="display:flex;align-items:center;gap:6px"><span class="chip chip-gray" style="font-size:9.5px;height:17px">S6</span><span style="font-size:11.5px;font-weight:600">运行中</span></div>
+            <div class="sbtn sbtn-stop"><svg class="ic" style="width:13px;height:13px"><use href="#i-stop"/></svg>停止游戏<span class="nums" style="font-size:11px;color:var(--tx3);font-weight:500">00:12:34</span></div>
+            <div class="sdesc"><span class="dot ok"></span>1.2 / 4 GB · 60 FPS</div>
+          </div>
+          <div class="scard card">
+            <div style="display:flex;align-items:center;gap:6px"><span class="chip chip-gray" style="font-size:9.5px;height:17px">S7</span><span style="font-size:11.5px;font-weight:600">启动失败</span></div>
+            <div class="sbtn sbtn-err"><svg class="ic"><use href="#i-refresh"/></svg>重新启动</div>
+            <div class="sdesc" style="color:var(--err)"><span class="dot err"></span>退出码 1 · 查看崩溃报告</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 336px;gap:16px;flex:1;min-height:0">
+          <div class="console">
+            <div class="con-head">
+              <svg class="ic" style="width:15px;height:15px;color:var(--tx3)"><use href="#i-terminal"/></svg>
+              <span style="font-size:12.5px;font-weight:600">控制台</span>
+              <span style="font-size:11px;color:var(--tx3)">生存主实例</span>
+              <span class="chip chip-ok" style="height:18px;font-size:9.5px"><span class="dot ok"></span>运行中</span>
+              <span class="spacer" style="flex:1"></span>
+              <div class="field" style="width:150px;height:26px;font-size:11px"><svg class="ic" style="width:12px;height:12px"><use href="#i-search"/></svg><span class="ph">过滤日志</span></div>
+              <button class="iconbtn" title="清空"><svg class="ic"><use href="#i-trash"/></svg></button>
+              <button class="iconbtn" title="导出"><svg class="ic"><use href="#i-download"/></svg></button>
+              <button class="iconbtn" title="收起"><svg class="ic"><use href="#i-caret"/></svg></button>
+            </div>
+            <div class="con-body">
+              <div class="log"><span class="t">16:29:01</span><span class="lv info">INFO</span><span class="m">正在启动 Minecraft 26.3 · Fabric 0.16.9</span></div>
+              <div class="log"><span class="t">16:29:01</span><span class="lv info">INFO</span><span class="m">Java 25.0.1 (Temurin) · -Xmx4096M · 8 个 JVM 参数</span></div>
+              <div class="log"><span class="t">16:29:02</span><span class="lv dim">DEBUG</span><span class="m">正在校验 128 个模组文件 …</span></div>
+              <div class="log"><span class="t">16:29:03</span><span class="lv warn">WARN</span><span class="m">Xaero's Minimap 缺少依赖 Xaero's Lib 1.4+，已跳过加载</span></div>
+              <div class="log"><span class="t">16:29:04</span><span class="lv info">INFO</span><span class="m">加载 128 个模组 · 124 启用 · 3 可更新</span></div>
+              <div class="log"><span class="t">16:29:05</span><span class="lv info">INFO</span><span class="m">主类 net.fabricmc.loader.impl.launch.knot.KnotClient</span></div>
+              <div class="log"><span class="t">16:29:07</span><span class="lv info">INFO</span><span class="m">[Render thread] OpenGL 4.6 · NVIDIA GeForce RTX 3060</span></div>
+              <div class="log"><span class="t">16:29:08</span><span class="lv info">INFO</span><span class="m">Sound engine started · 4 个资源包</span></div>
+              <div class="log"><span class="t">16:29:12</span><span class="lv dim">DEBUG</span><span class="m">成就已同步 · 12 个世界可用</span></div>
+              <div class="log"><span class="t">16:29:14</span><span class="lv info">INFO</span><span class="m">游戏窗口已创建 1280×720@60Hz</span></div>
+              <div class="log"><span class="t">16:29:15</span><span class="lv dim">DEBUG</span><span class="m">区块加载器启动 · 视距 12 区块</span></div>
+              <div class="log"><span class="t">16:29:20</span><span class="lv info">INFO</span><span class="m">Steve 加入了游戏</span></div>
+              <div class="log"><span class="t">16:29:31</span><span class="lv warn">WARN</span><span class="m">无法连接 Mojang 会话服务，使用离线身份</span></div>
+              <div class="log"><span class="t">16:29:45</span><span class="lv dim">DEBUG</span><span class="m">自动保存完成 · 用时 12 ms</span></div>
+              <div class="log"><span class="t">16:30:02</span><span class="lv err">ERROR</span><span class="m">Xaero's Minimap 渲染异常，已临时禁用</span></div>
+              <div class="log"><span class="t">16:30:10</span><span class="lv info">INFO</span><span class="m">内存回收 1.8 GB → 1.2 GB</span></div>
+              <div class="log"><span class="t">16:30:18</span><span class="lv info">INFO</span><span class="m">[Render thread] 平均帧率 60 FPS · 帧生成 16.6 ms</span></div>
+            </div>
+            <div class="con-foot">
+              <span>运行中 · 00:12:34</span><span>PID 28411</span><span>内存 1.2 / 4.0 GB</span>
+              <span class="spacer" style="flex:1;margin-left:auto"></span>
+              <span>自动滚动</span><span style="color:var(--ok)">● 实时</span>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:16px;min-height:0">
+            <div class="card" style="padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;height:196px;text-align:center">
+              <div style="width:40px;height:40px;border-radius:12px;background:var(--surface-3);display:grid;place-items:center;color:var(--tx3)"><svg class="ic" style="width:19px;height:19px"><use href="#i-package"/></svg></div>
+              <div style="font-size:12.5px;font-weight:600">还没有模组</div>
+              <div style="font-size:11px;color:var(--tx3);line-height:1.55">从内容工坊安装，或把 .jar 拖进窗口</div>
+              <button class="btn btn-pri btn-sm" style="margin-top:2px">去内容工坊</button>
+            </div>
+            <div style="position:relative;flex:1">
+              <div class="pop" style="position:absolute;left:0;right:0;top:0">
+                <div class="pmi on"><svg class="ic"><use href="#i-play"/></svg>启动游戏<span style="margin-left:auto;font-size:10px;color:var(--tx4)">↵</span></div>
+                <div class="pmi"><svg class="ic"><use href="#i-sliders"/></svg>实例设置</div>
+                <div class="pmi"><svg class="ic"><use href="#i-folder"/></svg>打开文件夹</div>
+                <div class="pmi"><svg class="ic"><use href="#i-terminal"/></svg>查看控制台</div>
+                <div class="psep"></div>
+                <div class="pmi"><svg class="ic"><use href="#i-layers"/></svg>创建副本</div>
+                <div class="pmi danger"><svg class="ic"><use href="#i-trash"/></svg>删除实例</div>
+              </div>
+              <div class="toast" style="position:absolute;left:0;right:0;bottom:0">
+                <span class="dot ok"></span>已更新 3 个模组<span style="margin-left:auto;color:var(--blue);font-weight:600">撤销</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <footer class="dock">
+        <div class="dock-inst">
+          <svg class="cube" style="color:#74B94B"><use href="#i-cube"/></svg>
+          <div><div class="n">生存主实例<span class="chip chip-ok" style="height:18px;font-size:10px"><span class="dot ok"></span>运行中</span></div><div class="m">26.3 · Fabric · Java 25</div></div>
+          <svg class="ic" style="width:13px;height:13px;color:var(--tx4);margin-left:2px"><use href="#i-caret"/></svg>
+        </div>
+        <div class="dock-mid"><span class="dot ok"></span>运行 00:12:34 · 1.2 GB</div>
+        <div class="dock-right">
+          <button class="btn btn-ghost"><svg class="ic"><use href="#i-terminal"/></svg>日志<span class="chip chip-blue" style="height:18px;font-size:10px">实时</span></button>
+          <div class="launch" style="background:#20242E;box-shadow:0 1px 2px rgba(22,26,34,.25)">
+            <span class="launch-main"><svg class="ic"><use href="#i-stop"/></svg>停止游戏</span>
+            <span class="launch-div"></span>
+            <span class="launch-more"><svg class="ic"><use href="#i-caret"/></svg></span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+</div>
+<ul class="notes">
+  <li><b>按钮状态靠形状与文字，不只靠颜色：</b>下载中的进度条填充、运行中的方形停止图标、失败的重试文案；每个状态都同时改变文案、图标与底色。</li>
+  <li><b>控制台用浅色而不是黑底：</b>与整体一致；等宽 10.5px + 10px 行距，级别用彩色小标签，长日志靠顶部过滤框找。</li>
+  <li><b>浮层有边界：</b>菜单与 toast 都是白底 + 1px 描边 + 一层柔和阴影，不许裸文字飘在画布上。</li>
+</ul>
+
+
+</main>
+
+<footer class="doc-footer">
+  <b>说明</b>：本文件是可直接浏览的高保真原型，七屏均为 1280×800。浏览器打开后点击目录跳转；加 <code>?p=home</code> 一类的参数可单独固化某一屏，用于截图（见 README.md 中的命令）。<br>
+  <b>状态覆盖</b>：hover / active / disabled / 空状态 / 加载中 / 运行中 / 失败在 07 屏集中给出；其余屏的静态画面为默认态。<br>
+  <b>下一步</b>：按 README.md 的令牌表把样式映射进 <code>launcher-ui/design/Design.kt</code>，再逐屏替换 Compose 布局；信息架构、Model API 与状态机保持不变。
+</footer>
+<style>
+/* ===== 实例库 ===== */
+.toolbar{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.field{display:flex;align-items:center;gap:8px;height:34px;padding:0 11px;border-radius:9px;background:var(--surface);border:1px solid var(--line-2);box-shadow:var(--shadow-sm);font-size:12.5px;color:var(--tx2);min-width:0}
+.field svg{width:14px;height:14px;color:var(--tx3);flex:0 0 auto}
+.field .ph{color:var(--tx4)}
+.field .fill{flex:1}
+.sel{display:flex;align-items:center;gap:7px;height:34px;padding:0 11px;border-radius:9px;background:var(--surface);border:1px solid var(--line-2);box-shadow:var(--shadow-sm);font-size:12.5px;color:var(--tx1)}
+.sel svg{width:13px;height:13px;color:var(--tx3)}
+.seg{display:flex;gap:2px;padding:2px;border-radius:9px;background:var(--surface-3);border:1px solid var(--line)}
+.seg span{display:flex;align-items:center;gap:5px;height:26px;padding:0 9px;border-radius:7px;font-size:11.5px;color:var(--tx3);font-weight:500}
+.seg span.on{background:var(--surface);color:var(--tx1);font-weight:600;box-shadow:var(--shadow-sm)}
+.seg svg{width:13px;height:13px}
+.inst-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;flex:0 0 auto}
+.inst-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow-sm);padding:16px 18px;height:238px;display:flex;flex-direction:column;position:relative}
+.inst-card.cur{border-color:var(--blue-line);box-shadow:0 0 0 3px var(--blue-50),var(--shadow-sm)}
+.inst-card .top{display:flex;align-items:flex-start;gap:11px}
+.inst-card .top .cube{width:44px;height:44px;filter:drop-shadow(0 4px 8px rgba(22,26,34,.1))}
+.inst-card h3{font-size:14.5px;font-weight:650;letter-spacing:-.01em;line-height:1.35}
+.inst-card .sub{font-size:11.5px;color:var(--tx3);margin-top:3px}
+.inst-card .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.inst-card .grow{flex:1}
+.inst-card .foot{display:flex;align-items:center;gap:8px;padding-top:12px;border-top:1px solid var(--surface-3);font-size:11px;color:var(--tx3)}
+.inst-card .foot .go{margin-left:auto;width:26px;height:26px;border-radius:50%;background:var(--blue-50);color:var(--blue);display:grid;place-items:center}
+.inst-card .foot .go svg{width:12px;height:12px}
+.inst-card .more{position:absolute;top:14px;right:14px;opacity:.55}
+.new-card{border:1.5px dashed var(--line-3);border-radius:var(--r-l);height:238px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,.45);color:var(--tx2)}
+.new-card .pl{width:40px;height:40px;border-radius:12px;background:var(--blue-50);color:var(--blue);display:grid;place-items:center}
+.new-card .pl svg{width:18px;height:18px}
+.new-card b{font-size:13px;font-weight:600}
+.new-card span{font-size:11.5px;color:var(--tx3)}
+.sum-bar{display:flex;align-items:center;gap:18px;padding:12px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2);font-size:11.5px;color:var(--tx3);margin-top:auto}
+.sum-bar b{color:var(--tx1);font-weight:600}
+.sum-bar .sp{margin-left:auto}
+
+/* ===== 实例详情 ===== */
+.detail-head{display:flex;align-items:center;gap:14px;flex:0 0 auto}
+.detail-head .cube{width:52px;height:52px;filter:drop-shadow(0 6px 10px rgba(22,26,34,.12))}
+.detail-head h2{font-size:20px;font-weight:700;letter-spacing:-.02em}
+.detail-head .meta{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:12px;color:var(--tx2)}
+.detail-head .meta .sep{width:3px;height:3px;border-radius:50%;background:var(--line-3)}
+.detail-head .right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.tabs{display:flex;align-items:center;gap:24px;border-bottom:1px solid var(--line);flex:0 0 auto;padding:0 2px}
+.tab{position:relative;padding:0 0 11px;font-size:12.5px;color:var(--tx3);font-weight:500;display:flex;align-items:center;gap:6px}
+.tab b{font-weight:600;font-size:10.5px;background:var(--surface-3);color:var(--tx3);border-radius:5px;padding:0 5px;height:17px;display:grid;place-items:center}
+.tab.on{color:var(--tx1);font-weight:650}
+.tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:var(--blue)}
+.tab.on b{background:var(--blue-50);color:var(--blue-700)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow-sm);display:flex;flex-direction:column;min-height:0;flex:1}
+.panel-tools{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);flex:0 0 auto}
+.panel-tools .sp{margin-left:auto}
+.tbl{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.tr{display:grid;grid-template-columns:28px 1fr 92px 96px 116px;align-items:center;gap:10px;padding:0 16px;height:52px;border-bottom:1px solid var(--surface-3);font-size:12px}
+.tr.head{height:36px;background:var(--surface-2);color:var(--tx3);font-size:10.5px;letter-spacing:.06em;font-weight:600;border-bottom:1px solid var(--line)}
+.tr:last-child{border-bottom:0}
+.cbx{width:15px;height:15px;border-radius:4px;border:1.5px solid var(--line-3);background:#fff;display:grid;place-items:center}
+.cbx.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.cbx.on svg{width:9px;height:9px;stroke-width:3}
+.mod{display:flex;align-items:center;gap:10px;min-width:0}
+.mod .ico{width:30px;height:30px;border-radius:8px;background:var(--surface-3);display:grid;place-items:center;color:var(--tx3);flex:0 0 auto;overflow:hidden}
+.mod .ico svg{width:16px;height:16px}
+.mod .nm{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mod .ds{font-size:10.5px;color:var(--tx3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ver{font-size:11.5px;color:var(--tx2)}
+.act{display:flex;align-items:center;gap:4px;justify-content:flex-end;opacity:.85}
+.panel-foot{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--line);font-size:11px;color:var(--tx3);flex:0 0 auto}
+.panel-foot .sp{margin-left:auto}
+/* 右侧概览栏 */
+.detail-cols{display:grid;grid-template-columns:1fr 306px;gap:16px;flex:1;min-height:0}
+.info-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow-sm);padding:16px;display:flex;flex-direction:column;gap:12px}
+.info-card h4{font-size:12px;font-weight:650;color:var(--tx2)}
+.kv{display:flex;font-size:11.5px;color:var(--tx3);align-items:center}
+.kv b{color:var(--tx1);font-weight:600;margin-left:auto}
+</style>
+
+<style>
+body.solo{width:1280px;background:#fff}
+body.solo .doc,body.solo .caption,body.solo .notes,body.solo .doc-footer{display:none}
+body.solo #screens .frame{display:none}
+body.solo #screens .frame.active{display:flex;margin:0;border-radius:0;box-shadow:none;width:1280px;height:800px}
+</style>
+<script>
+const q = new URLSearchParams(location.search).get('p');
+if (q) { document.body.classList.add('solo'); const el = document.getElementById(q); if (el) el.classList.add('active'); }
+</script>
+</body>
+</html>
+

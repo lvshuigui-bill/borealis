@@ -983,7 +983,7 @@ class LauncherModel(private val dataDir: Path = LauncherPaths.dataDir()) {
         if (loader == Loader.FABRIC) {
             loadLoaderVersions(inst.versionId)
             scope.launch {
-                val lv = FabricSupport.loaderVersions(inst.versionId).firstOrNull()
+                val lv = fabricLoaderVersions(inst.versionId).firstOrNull()
                 if (lv != null) {
                     updateInstance(updated.copy(loaderVersion = lv))
                     _state.update { it.copy(loaderVersions = _state.value.loaderVersions.ifEmpty { listOf(lv) }) }
@@ -1118,12 +1118,20 @@ class LauncherModel(private val dataDir: Path = LauncherPaths.dataDir()) {
         }
     }
 
+    /** 取 Fabric 加载器版本列表（meta.fabricmc.net）：20s 超时，空响应自动重试一次。
+     *  偶发空/超时若不重试：向导版本列表为空、finishWizard 会误把 Fabric 实例回退成原版。 */
+    private suspend fun fabricLoaderVersions(gameVersion: String): List<String> {
+        var list = runCatching { withTimeoutOrNull(20_000) { FabricSupport.loaderVersions(gameVersion) } }.getOrNull().orEmpty()
+        if (list.isEmpty()) {
+            list = runCatching { withTimeoutOrNull(20_000) { FabricSupport.loaderVersions(gameVersion) } }.getOrNull().orEmpty()
+        }
+        return list
+    }
+
     fun loadLoaderVersions(gameVersion: String) {
         val token = ++loaderToken
         scope.launch {
-            val versions = runCatching {
-                withTimeoutOrNull(20_000) { FabricSupport.loaderVersions(gameVersion) }
-            }.getOrNull().orEmpty()
+            val versions = fabricLoaderVersions(gameVersion)
             if (token != loaderToken) return@launch
             _state.update { s ->
                 val w = s.wizard
@@ -2050,7 +2058,7 @@ class LauncherModel(private val dataDir: Path = LauncherPaths.dataDir()) {
         opJob = scope.launch {
             try {
                 if (inst.loader == Loader.FABRIC) {
-                    val lv = inst.loaderVersion ?: FabricSupport.loaderVersions(inst.versionId).firstOrNull()
+                    val lv = inst.loaderVersion ?: fabricLoaderVersions(inst.versionId).firstOrNull()
                     if (lv == null) {
                         // 该版本无 Fabric 加载器（Fabric API 对老版本返回 400，列表为空）。
                         // 不修正会创建一个永远加载失败、启动按钮永远置灰的实例 → 回退原版。

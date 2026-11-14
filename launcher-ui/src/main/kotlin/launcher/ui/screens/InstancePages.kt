@@ -76,9 +76,9 @@ import launcher.ui.model.State
 @Composable
 fun FilesPage(state: State, model: LauncherModel) {
     val inst = state.selected ?: return
-    VScrollColumn(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp)) {
+    VScrollColumn(Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Text("游戏文件", color = C.tx1, fontSize = T.s14, fontWeight = FontWeight.Bold)
+            Text("游戏文件", color = C.tx1, fontSize = 22.sp, fontWeight = FontWeight.Bold, letterSpacing = (-.3).sp)
             if (state.installed) Chip("✓ 校验通过", Tone.OK) else Chip("文件未就绪", Tone.WARN)
             Spacer(Modifier.weight(1f))
             Btn("重新校验", { model.reverify() }, height = 32.dp, icon = Icons.Outlined.Refresh, fontSize = 12f)
@@ -135,11 +135,11 @@ fun FilesPage(state: State, model: LauncherModel) {
 private fun StatCard(title: String, value: String, sub: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier = Modifier) {
     Column(
         modifier
-            .height(98.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(C.panel)
-            .border(1.dp, C.strokeInput, RoundedCornerShape(12.dp))
-            .padding(12.dp),
+            .height(108.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(C.panel.copy(alpha = .7f))
+            .border(1.dp, Color.White.copy(alpha = .06f), RoundedCornerShape(16.dp))
+            .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -156,13 +156,13 @@ private fun SectionCard(title: String, content: @Composable () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(C.panel)
-            .border(1.dp, C.strokeInput, RoundedCornerShape(12.dp))
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+            .clip(RoundedCornerShape(16.dp))
+            .background(C.panel.copy(alpha = .7f))
+            .border(1.dp, Color.White.copy(alpha = .06f), RoundedCornerShape(16.dp))
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(9.dp),
     ) {
-        Text(title, color = C.tx2, fontSize = T.s12, fontWeight = FontWeight.SemiBold)
+        Text(title, color = C.tx1, fontSize = T.s13, fontWeight = FontWeight.SemiBold)
         content()
     }
 }
@@ -208,8 +208,8 @@ fun GameSettingsPage(state: State, model: LauncherModel) {
     var java by remember(inst.id, inst.javaMajor) { mutableStateOf(inst.javaMajor?.toString() ?: "auto") }
     var fabricApi by remember(inst.id, inst.fabricApi) { mutableStateOf(inst.fabricApi) }
 
-    VScrollColumn(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp)) {
-        Text("游戏设置", color = C.tx1, fontSize = T.s14, fontWeight = FontWeight.Bold)
+    VScrollColumn(Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 18.dp)) {
+        Text("游戏设置", color = C.tx1, fontSize = 22.sp, fontWeight = FontWeight.Bold, letterSpacing = (-.3).sp)
         Spacer(Modifier.height(3.dp))
         Text("修改后在下一次启动时生效；实例级配置不会影响其他实例。", color = C.tx3, fontSize = T.s115)
         Spacer(Modifier.height(14.dp))
@@ -347,8 +347,8 @@ fun GameSettingsPage(state: State, model: LauncherModel) {
 @Composable
 fun MultiplayerPage(state: State, model: LauncherModel) {
     val inst = state.selected ?: return
-    VScrollColumn(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp)) {
-        Text("联机", color = C.tx1, fontSize = T.s14, fontWeight = FontWeight.Bold)
+    VScrollColumn(Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 18.dp)) {
+        Text("联机", color = C.tx1, fontSize = 22.sp, fontWeight = FontWeight.Bold, letterSpacing = (-.3).sp)
         Spacer(Modifier.height(3.dp))
         Text("当前版本使用离线账号，无法通过 Mojang 会话服务加入正版服务器。", color = C.tx3, fontSize = T.s115)
         Spacer(Modifier.height(14.dp))
@@ -399,9 +399,9 @@ fun MultiplayerPage(state: State, model: LauncherModel) {
 fun NotesPage(state: State, model: LauncherModel) {
     val inst = state.selected ?: return
     var text by remember(inst.id, inst.notes) { mutableStateOf(inst.notes) }
-    Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp)) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Text("备注", color = C.tx1, fontSize = T.s14, fontWeight = FontWeight.Bold)
+            Text("备注", color = C.tx1, fontSize = 22.sp, fontWeight = FontWeight.Bold, letterSpacing = (-.3).sp)
             Text("${text.length} 字符", color = C.tx4, fontSize = T.s10)
             Spacer(Modifier.weight(1f))
             Btn(

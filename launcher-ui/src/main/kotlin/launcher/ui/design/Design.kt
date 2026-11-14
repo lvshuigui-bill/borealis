@@ -17,43 +17,51 @@ import java.time.temporal.ChronoUnit
  * 全部 ≥ WCAG AA。状态一律“符号 + 颜色 + 文字”三重编码，不只靠颜色。
  */
 object C {
-    val bg = Color(0xFF0A0D13)
-    val panel = Color(0xFF10141C)
-    val elev = Color(0xFF141A26)
-    val inset = Color(0xFF0C1017)
-    val stroke = Color(0xFF1E2634)
-    val strokeSoft = Color(0xFF171E2B)
-    val strokeStrong = Color(0xFF2A3550)
-    val strokeInput = Color(0xFF222B3B)
-    val hover = Color(0xFF1A2130)
+    // “极光钴蓝”色系：比 PCL 的天蓝更深、更偏靛，靠青与紫做极光层次。
+    val bg = Color(0xFF05070E)
+    val bgDeep = Color(0xFF03050A)
+    val panel = Color(0xFF0B1020)
+    val panelSoft = Color(0xFF0E1528)
+    val elev = Color(0xFF121B31)
+    val elevHi = Color(0xFF172241)
+    val inset = Color(0xFF080D19)
+    val stroke = Color(0xFF1A2540)
+    val strokeSoft = Color(0xFF131C31)
+    val strokeStrong = Color(0xFF293B65)
+    val strokeInput = Color(0xFF202F50)
+    val hover = Color(0xFF18233D)
 
-    val tx1 = Color(0xFFEEF2F8)
-    val tx2 = Color(0xFFB9C3D4)
-    val tx3 = Color(0xFF8D99AE)
-    val tx4 = Color(0xFF6B7790)
+    val tx1 = Color(0xFFF4F7FF)
+    val tx2 = Color(0xFFB6C3DE)
+    val tx3 = Color(0xFF8392B1)
+    val tx4 = Color(0xFF62708D)
 
-    val acc = Color(0xFF7C9BFF)
-    val accSoft = Color(0xFF9DB1FF)
-    val accStrong = Color(0xFF5E7BF5)
-    val accLight = Color(0xFF93ACFF)
-    val accBg = Color(0x247C9BFF) // 14%
-    val accBgStrong = Color(0x297C9BFF) // 16%
+    val acc = Color(0xFF5F7DFF)
+    val accSoft = Color(0xFFA8B9FF)
+    val accStrong = Color(0xFF3D5BFF)
+    val accLight = Color(0xFF8CA4FF)
+    val accBg = Color(0x1F5F7DFF) // 12%
+    val accBgStrong = Color(0x335F7DFF) // 20%
+    val cyan = Color(0xFF5CE1FF)
+    val cyanSoft = Color(0xFFA9F1FF)
+    val violet = Color(0xFFA08CFF)
 
-    val ok = Color(0xFF4ED6A2)
-    val warn = Color(0xFFEFAF63)
-    val err = Color(0xFFF2726B)
-    val info = Color(0xFF82B7EA)
+    val ok = Color(0xFF45E0B2)
+    val warn = Color(0xFFFFC46B)
+    val err = Color(0xFFFF7485)
+    val info = Color(0xFF72D5FF)
 
-    val okBg = Color(0x1F4ED6A2)
-    val warnBg = Color(0x1FEFAF63)
-    val errBg = Color(0x1FF2726B)
-    val infoBg = Color(0x1F82B7EA)
-    val dimBg = Color(0xFF1A2130)
+    val okBg = Color(0x1F45E0B2)
+    val warnBg = Color(0x1FFFC46B)
+    val errBg = Color(0x1FFF7485)
+    val infoBg = Color(0x1F72D5FF)
+    val dimBg = Color(0xFF141D33)
 
-    val gradStart = Color(0xFF93ACFF)
-    val gradEnd = Color(0xFF5E7BF5)
-    val errGradStart = Color(0xFFF58E86)
-    val errGradEnd = Color(0xFFE15A50)
+    val gradStart = Color(0xFF8CA6FF)
+    val gradEnd = Color(0xFF3F5BFF)
+    val gradCyan = Color(0xFF5CE1FF)
+    val errGradStart = Color(0xFFFF9AA5)
+    val errGradEnd = Color(0xFFE84E68)
 }
 
 object D {
@@ -61,20 +69,26 @@ object D {
     val r10 = 10.dp
     val r12 = 12.dp
     val r14 = 14.dp
+    val r16 = 16.dp
     val r20 = 20.dp
+    val r24 = 24.dp
+    val r28 = 28.dp
 }
 
 object T {
     val s10 = 10.5.sp
-    val s11 = 11.sp
-    val s115 = 11.5.sp
-    val s12 = 12.sp
-    val s125 = 12.5.sp
-    val s13 = 13.sp
-    val s135 = 13.5.sp
-    val s14 = 14.sp
-    val s15 = 15.sp
-    val s22 = 22.sp
+    val s11 = 11.5.sp
+    val s115 = 12.sp
+    val s12 = 12.5.sp
+    val s125 = 13.sp
+    val s13 = 13.5.sp
+    val s135 = 14.sp
+    val s14 = 15.sp
+    val s15 = 18.sp
+    val s18 = 20.sp
+    val s22 = 24.sp
+    val page = 27.sp
+    val hero = 40.sp
 }
 
 fun fmtBytes(bytes: Long): String = when {

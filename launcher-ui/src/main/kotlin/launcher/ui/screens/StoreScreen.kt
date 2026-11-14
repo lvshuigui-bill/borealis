@@ -51,6 +51,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -104,19 +105,19 @@ fun StoreScreen(state: State, model: LauncherModel) {
     val target = state.instances.firstOrNull { it.id == (store.targetId ?: state.selectedId) }
     Column(Modifier.fillMaxSize()) {
         Row(
-            Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 14.dp),
+            Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("下载中心", color = C.tx1, fontSize = T.s15, fontWeight = FontWeight.Bold)
+                    Text("发现与安装", color = C.tx1, fontSize = 27.sp, fontWeight = FontWeight.Bold, letterSpacing = (-.6).sp)
                     Chip("Modrinth 实时", Tone.OK)
                 }
                 Spacer(Modifier.height(2.dp))
                 Text(
                     if (target != null) "安装到 ${target.name} · ${target.versionId} · ${target.loaderLabel}" else "先选择一个实例作为安装目标",
                     color = if (target != null) C.tx3 else C.warn,
-                    fontSize = T.s11,
+                    fontSize = T.s12,
                 )
             }
             Spacer(Modifier.weight(1f))
@@ -139,7 +140,7 @@ fun StoreScreen(state: State, model: LauncherModel) {
         }
         Spacer(Modifier.height(10.dp))
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 20.dp).height(38.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 24.dp).height(44.dp),
             verticalAlignment = Alignment.Bottom,
         ) {
             storeTabs.forEach { st ->
@@ -151,7 +152,7 @@ fun StoreScreen(state: State, model: LauncherModel) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Row(
-                        Modifier.height(32.dp),
+                        Modifier.height(38.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
@@ -159,7 +160,7 @@ fun StoreScreen(state: State, model: LauncherModel) {
                         Text(
                             st.tab.label,
                             color = if (on) C.accSoft else C.tx2,
-                            fontSize = T.s125,
+                            fontSize = T.s12,
                             fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
                         )
                     }
@@ -211,7 +212,7 @@ private fun StoreBrowser(state: State, model: LauncherModel, target: launcher.ui
         ContentTab.MODPACKS -> listOf("全部", "冒险", "科技", "魔法")
         else -> listOf("全部")
     }
-    Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.weight(1f)) {
                 SearchField(
@@ -388,9 +389,9 @@ private fun FeaturedCard(item: StoreItem, target: launcher.ui.model.Instance?, m
         Modifier
             .fillMaxWidth()
             .heightIn(min = 142.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(20.dp))
             .background(Brush.linearGradient(listOf(Color(0xFF1A2340), C.panel)))
-            .border(1.dp, C.acc.copy(alpha = .25f), RoundedCornerShape(14.dp))
+            .border(1.dp, C.acc.copy(alpha = .25f), RoundedCornerShape(20.dp))
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -438,12 +439,12 @@ private fun StoreCard(item: StoreItem, target: launcher.ui.model.Instance?, mode
     Column(
         Modifier
             .fillMaxWidth()
-            .heightIn(min = 172.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(if (hovered) C.elev else C.panel)
-            .border(1.dp, if (hovered) C.strokeStrong else C.strokeInput, RoundedCornerShape(12.dp))
+            .heightIn(min = 182.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .background(if (hovered) Brush.verticalGradient(listOf(C.elevHi, C.elev)) else SolidColor(C.panel.copy(alpha = .78f)))
+            .border(1.dp, if (hovered) C.acc.copy(alpha = .3f) else Color.White.copy(alpha = .06f), RoundedCornerShape(18.dp))
             .clickable(interactionSource = interaction, indication = null) { model.selectStoreItem(item) }
-            .padding(12.dp),
+            .padding(14.dp),
     ) {
         Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             RemoteImage(item.iconUrl, 44.dp, radius = 10.dp, iconSize = 18.dp)
@@ -578,7 +579,7 @@ private fun GameVersionsStore(state: State, model: LauncherModel) {
         .filter { it.type == filter.type }
         .filter { query.isBlank() || it.id.contains(query, true) }
         .take(40)
-    Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Text("Mojang 官方版本清单", color = C.tx2, fontSize = T.s12, fontWeight = FontWeight.SemiBold)
             Text("${state.manifest.size} 个版本", color = C.tx4, fontSize = T.s10)

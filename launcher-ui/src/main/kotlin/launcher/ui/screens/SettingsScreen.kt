@@ -60,14 +60,14 @@ import kotlin.math.roundToInt
 
 @Composable
 fun SettingsScreen(state: State, model: LauncherModel) {
-    VScrollColumn(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 14.dp)) {
+    VScrollColumn(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("设置", color = C.tx1, fontSize = T.s15, fontWeight = FontWeight.Bold)
+            Text("偏好设置", color = C.tx1, fontSize = 27.sp, fontWeight = FontWeight.Bold, letterSpacing = (-.6).sp)
             Chip("v0.1", Tone.DIM)
         }
         Spacer(Modifier.height(2.dp))
-        Text("启动器级默认值；实例级设置可在实例详情的“游戏设置”中覆盖。", color = C.tx3, fontSize = T.s115)
-        Spacer(Modifier.height(14.dp))
+        Text("启动器级默认值；实例级设置可在实例详情的“游戏设置”中覆盖。", color = C.tx3, fontSize = T.s12)
+        Spacer(Modifier.height(18.dp))
 
         SettingsCard("通用", Icons.Outlined.Tune) {
             SettingRow("界面字号", "所有页面文字缩放；可直接输入，或用右侧步进调整") {
@@ -249,12 +249,22 @@ fun SettingsScreen(state: State, model: LauncherModel) {
 @Composable
 private fun SettingsCard(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, content: @Composable () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(C.panel).border(1.dp, C.strokeInput, RoundedCornerShape(12.dp)).padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(C.panel.copy(alpha = .72f))
+            .border(1.dp, Color.White.copy(alpha = .06f), RoundedCornerShape(18.dp))
+            .padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(9.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            Icon(icon, null, tint = C.tx3, modifier = Modifier.size(14.dp))
-            Text(title, color = C.tx2, fontSize = T.s12, fontWeight = FontWeight.SemiBold)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(
+                Modifier.size(26.dp).clip(RoundedCornerShape(8.dp)).background(C.accBg),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(icon, null, tint = C.accSoft, modifier = Modifier.size(14.dp))
+            }
+            Text(title, color = C.tx1, fontSize = T.s135, fontWeight = FontWeight.SemiBold)
         }
         content()
     }

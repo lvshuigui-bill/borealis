@@ -32,7 +32,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -69,9 +71,9 @@ fun VersionsPage(state: State, model: LauncherModel) {
         .take(30)
     val latestRelease = state.manifest.firstOrNull { it.type == "release" }?.id
 
-    Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp)) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("加载器", color = C.tx2, fontSize = T.s12, fontWeight = FontWeight.SemiBold)
+            Text("加载器", color = C.tx1, fontSize = 18.sp, fontWeight = FontWeight.Bold, letterSpacing = (-.2).sp)
             Text("一个实例一种，互斥", color = C.tx4, fontSize = T.s11)
             Spacer(Modifier.weight(1f))
             if (inst.loader == Loader.FABRIC) {
@@ -113,9 +115,9 @@ fun VersionsPage(state: State, model: LauncherModel) {
             LoaderTile(Loader.NEOFORGE, "blast", inst.loader, null) { model.setLoader(Loader.NEOFORGE) }
             LoaderTile(Loader.OPTIFINE, "glass", inst.loader, null) { model.setLoader(Loader.OPTIFINE) }
         }
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(22.dp))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Text("游戏版本", color = C.tx2, fontSize = T.s12, fontWeight = FontWeight.SemiBold)
+            Text("游戏版本", color = C.tx1, fontSize = 18.sp, fontWeight = FontWeight.Bold, letterSpacing = (-.2).sp)
             if (state.versionsLoading) {
                 CircularProgressIndicator(modifier = Modifier.size(13.dp), color = C.acc, strokeWidth = 1.5.dp)
             }
@@ -189,17 +191,17 @@ private fun LoaderTile(
     val hovered by interaction.collectIsHoveredAsState()
     Column(
         Modifier
-            .width(96.dp)
-            .height(116.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(if (on) C.accBg else if (hovered && supported) C.elev else C.panel)
+            .width(108.dp)
+            .height(128.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (on) Brush.verticalGradient(listOf(C.accBgStrong, C.accBg.copy(alpha = .3f))) else SolidColor(if (hovered && supported) C.elev else C.panel.copy(alpha = .7f)))
             .border(
                 1.dp,
                 if (on) C.acc.copy(alpha = .6f) else C.strokeInput,
-                RoundedCornerShape(14.dp),
+                RoundedCornerShape(16.dp),
             )
             .then(
-                if (on) Modifier.shadow(18.dp, RoundedCornerShape(14.dp), ambientColor = C.accStrong.copy(alpha = .25f), spotColor = C.accStrong.copy(alpha = .25f))
+                if (on) Modifier.shadow(18.dp, RoundedCornerShape(16.dp), ambientColor = C.accStrong.copy(alpha = .25f), spotColor = C.accStrong.copy(alpha = .25f))
                 else Modifier
             )
             .clickable(interactionSource = interaction, indication = null) { onClick() }
@@ -207,7 +209,7 @@ private fun LoaderTile(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        BlockIcon(icon, 30.dp, radius = 8.dp)
+        BlockIcon(icon, 38.dp, radius = 10.dp)
         Spacer(Modifier.height(5.dp))
         Text(
             loader.label,

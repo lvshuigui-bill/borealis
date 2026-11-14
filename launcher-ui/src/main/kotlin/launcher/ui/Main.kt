@@ -2,6 +2,7 @@ package launcher.ui
 
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
@@ -17,7 +18,8 @@ fun main() = application {
             exitApplication()
         },
         state = rememberWindowState(width = 1280.dp, height = 800.dp),
-        title = "Minecraft 启动器",
+        title = "Aurora · Minecraft 启动器",
+        icon = painterResource("aurora-icon.png"),
     ) {
         LaunchedEffect(Unit) {
             window.minimumSize = Dimension(1080, 700)

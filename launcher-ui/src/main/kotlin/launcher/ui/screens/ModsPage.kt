@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import launcher.ui.LauncherModel
 import launcher.ui.SystemDialogs
 import launcher.ui.design.Btn
@@ -78,26 +79,26 @@ fun ModsPage(state: State, model: LauncherModel) {
 
     Column(Modifier.fillMaxSize()) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 18.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(9.dp),
         ) {
-            Text("已安装模组", color = C.tx1, fontSize = T.s14, fontWeight = FontWeight.Bold)
+            Text("已安装模组", color = C.tx1, fontSize = 22.sp, fontWeight = FontWeight.Bold, letterSpacing = (-.3).sp)
             Chip("${state.mods.size}", Tone.DIM)
             if (state.mods.any { it.updateVersion != null }) {
                 Chip("${state.mods.count { it.updateVersion != null }} 个可更新", Tone.WARN)
             }
             Spacer(Modifier.weight(1f))
             Box(Modifier.width(200.dp)) {
-                SearchField(query, { query = it }, "搜索模组 / mod id…", modifier = Modifier.fillMaxWidth(), height = 32.dp)
+                SearchField(query, { query = it }, "搜索模组 / mod id…", modifier = Modifier.fillMaxWidth(), height = 36.dp)
             }
             Btn(
                 if (state.modUpdatesChecking) "检查中…" else "检查更新",
                 { model.checkModUpdates() },
                 kind = BtnKind.SECONDARY,
-                height = 32.dp,
+                height = 36.dp,
                 icon = Icons.Outlined.Refresh,
-                fontSize = 12f,
+                fontSize = 11.5f,
             )
             Btn(
                 "导入 .jar",
@@ -106,17 +107,17 @@ fun ModsPage(state: State, model: LauncherModel) {
                     if (files.isNotEmpty()) model.importMods(files)
                 },
                 kind = BtnKind.SECONDARY,
-                height = 32.dp,
+                height = 36.dp,
                 icon = Icons.Outlined.Upload,
-                fontSize = 12f,
+                fontSize = 11.5f,
             )
             Btn(
                 "添加模组",
                 { model.setStoreTarget(inst.id); model.openPage(Page.STORE) },
                 kind = BtnKind.PRIMARY,
-                height = 32.dp,
+                height = 36.dp,
                 icon = Icons.Outlined.Add,
-                fontSize = 12f,
+                fontSize = 11.5f,
             )
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(C.strokeInput))
@@ -163,7 +164,7 @@ fun ModsPage(state: State, model: LauncherModel) {
         }
         if (state.mods.isNotEmpty()) {
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 7.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -182,15 +183,15 @@ fun ModsPage(state: State, model: LauncherModel) {
 @Composable
 private fun TableHeader(allSelected: Boolean, onToggleAll: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().height(30.dp).padding(horizontal = 18.dp),
+        Modifier.fillMaxWidth().height(36.dp).padding(horizontal = 22.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(30.dp)) { CheckBox(allSelected, { onToggleAll() }) }
-        Text("模组", color = C.tx4, fontSize = T.s10, modifier = Modifier.weight(1f))
-        Text("版本", color = C.tx4, fontSize = T.s10, modifier = Modifier.width(190.dp))
-        Text("状态", color = C.tx4, fontSize = T.s10, modifier = Modifier.width(100.dp))
-        Text("大小", color = C.tx4, fontSize = T.s10, modifier = Modifier.width(80.dp))
-        Text("操作", color = C.tx4, fontSize = T.s10, modifier = Modifier.width(90.dp))
+        Text("模组", color = C.tx4, fontSize = 9.5.sp, modifier = Modifier.weight(1f))
+        Text("版本", color = C.tx4, fontSize = 9.5.sp, modifier = Modifier.width(190.dp))
+        Text("状态", color = C.tx4, fontSize = 9.5.sp, modifier = Modifier.width(100.dp))
+        Text("大小", color = C.tx4, fontSize = 9.5.sp, modifier = Modifier.width(80.dp))
+        Text("操作", color = C.tx4, fontSize = 9.5.sp, modifier = Modifier.width(90.dp))
     }
     Box(Modifier.fillMaxWidth().height(1.dp).background(C.strokeInput))
 }
@@ -204,9 +205,9 @@ private fun ModRow(mod: ModEntry, state: State, model: LauncherModel) {
     Row(
         Modifier
             .fillMaxWidth()
-            .height(58.dp)
+            .height(64.dp)
             .background(if (hovered) C.elev.copy(alpha = .65f) else Color.Transparent)
-            .padding(horizontal = 18.dp),
+            .padding(horizontal = 22.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(30.dp)) {
@@ -218,10 +219,10 @@ private fun ModRow(mod: ModEntry, state: State, model: LauncherModel) {
         }
         Row(Modifier.weight(1f).padding(end = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             if (mod.modId.equals("fabric-api", true) || mod.name.contains("Fabric API", true)) {
-                FabricApiIcon(30.dp)
+                FabricApiIcon(34.dp)
             } else {
                 Box(
-                    Modifier.size(30.dp).clip(RoundedCornerShape(8.dp)).background(C.inset),
+                    Modifier.size(34.dp).clip(RoundedCornerShape(9.dp)).background(C.inset),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(Icons.Outlined.Extension, null, tint = Color(0xFF6B7790), modifier = Modifier.size(15.dp))
@@ -309,7 +310,7 @@ private fun ModRow(mod: ModEntry, state: State, model: LauncherModel) {
             }
         }
     }
-    Box(Modifier.fillMaxWidth().padding(horizontal = 18.dp).height(1.dp).background(C.strokeInput.copy(alpha = .55f)))
+    Box(Modifier.fillMaxWidth().padding(horizontal = 22.dp).height(1.dp).background(C.strokeInput.copy(alpha = .55f)))
 }
 
 @Composable
@@ -317,10 +318,10 @@ private fun BatchBar(state: State, model: LauncherModel) {
     Row(
         Modifier
             .fillMaxWidth()
-            .height(46.dp)
+            .height(52.dp)
             .background(C.elev)
             .border(1.dp, C.strokeInput)
-            .padding(horizontal = 18.dp),
+            .padding(horizontal = 22.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {

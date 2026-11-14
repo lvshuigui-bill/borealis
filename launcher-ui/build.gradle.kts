@@ -18,14 +18,15 @@ compose.desktop {
     }
 }
 
-// 无头 UI 流程测试（与界面按钮调用相同的 LauncherModel API，带断言，失败退出码 1）
+// 无头 UI 流程测试（与界面按钮调用相同的 LauncherModel API，带断言，失败退出码 1）。
+// 测试入口放在标准 src/test 源集，classpath 用 test runtime（含 main 全部类与依赖）。
 tasks.register<JavaExec>("uiFlowTest") {
     mainClass.set("launcher.ui.UiFlowTestKt")
-    classpath = sourceSets["main"].runtimeClasspath
+    classpath = sourceSets["test"].runtimeClasspath
 }
 
 // 玩家完整使用流程模拟（最终测试）：真实游戏进程 + X 显示，需要 DISPLAY（禁止 :0）
 tasks.register<JavaExec>("playerE2E") {
     mainClass.set("launcher.ui.PlayerE2EKt")
-    classpath = sourceSets["main"].runtimeClasspath
+    classpath = sourceSets["test"].runtimeClasspath
 }

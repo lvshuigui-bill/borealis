@@ -1,13 +1,10 @@
 package launcher.ui
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -20,19 +17,19 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.focusable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Keyboard
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Keyboard
@@ -41,7 +38,6 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Spa
 import androidx.compose.material.icons.outlined.StopCircle
 import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material3.Icon
@@ -54,23 +50,20 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
@@ -78,126 +71,102 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import launcher.ui.design.Avatar
-import launcher.ui.design.BlockIcon
-import launcher.ui.design.Btn
-import launcher.ui.design.BtnKind
 import launcher.ui.design.C
-import launcher.ui.design.Chip
+import launcher.ui.design.Divider
 import launcher.ui.design.D
 import launcher.ui.design.IconBtn
+import launcher.ui.design.KeyCap
 import launcher.ui.design.MenuDivider
-import launcher.ui.design.MenuHeader
 import launcher.ui.design.MenuItem
 import launcher.ui.design.PopupMenu
 import launcher.ui.design.StatusDot
 import launcher.ui.design.T
+import launcher.ui.design.TextAction
+import launcher.ui.design.ToggleSwitch
 import launcher.ui.design.Tone
 import launcher.ui.model.AccountType
-import launcher.ui.model.LaunchState
 import launcher.ui.model.Page
 import launcher.ui.model.State
-import launcher.ui.screens.CreateWizardScreen
+import launcher.ui.screens.DetailScreen
 import launcher.ui.screens.HomeScreen
-import launcher.ui.screens.InstanceDetailScreen
 import launcher.ui.screens.InstancesScreen
 import launcher.ui.screens.SettingsScreen
 import launcher.ui.screens.StoreScreen
+import launcher.ui.screens.WizardScreen
+import java.time.LocalDate
 
-// m3 默认 bodyLarge 带 lineHeight=24sp：小字号 CJK 文本会被额外 leading 推低，
-// 与图标/相邻文字错位。置 0 让排版回落到字体自然行高。
 private val TightTypography = Typography().copy(
     bodyLarge = Typography().bodyLarge.copy(lineHeight = 0.sp),
 )
 
 private val AppScheme = lightColorScheme(
-    primary = C.acc,
+    primary = C.blue,
     onPrimary = Color.White,
-    background = C.bg,
+    background = C.canvas,
     onBackground = C.tx1,
-    surface = C.panel,
+    surface = C.surface,
     onSurface = C.tx1,
-    surfaceVariant = C.elev,
-    onSurfaceVariant = C.tx2,
-    outline = C.stroke,
-    error = C.err,
+    outline = C.line2,
 )
 
 @Composable
 fun LauncherApp(model: LauncherModel) {
     val state by model.state.collectAsState()
-    val baseDensity = LocalDensity.current
-    val scaledDensity = Density(
-        density = baseDensity.density,
-        fontScale = baseDensity.fontScale * state.settings.fontScale.coerceIn(0.9f, 1.35f),
-    )
+    val base = LocalDensity.current
+    val density = Density(base.density, base.fontScale * state.settings.fontScale.coerceIn(0.9f, 1.35f))
     var commandOpen by remember { mutableStateOf(false) }
     val rootFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { rootFocus.requestFocus() } }
-    LaunchedEffect(commandOpen) {
-        if (!commandOpen) runCatching { rootFocus.requestFocus() }
-    }
+    LaunchedEffect(commandOpen) { if (!commandOpen) runCatching { rootFocus.requestFocus() } }
 
-    CompositionLocalProvider(LocalDensity provides scaledDensity) {
+    CompositionLocalProvider(LocalDensity provides density) {
         MaterialTheme(colorScheme = AppScheme, typography = TightTypography) {
             BoxWithConstraints(
                 Modifier
                     .fillMaxSize()
-                    .background(C.bg)
+                    .background(C.canvas)
                     .focusRequester(rootFocus)
                     .focusable()
-                    .onPreviewKeyEvent { event ->
-                        if (event.type == KeyEventType.KeyDown && event.isCtrlPressed && event.key == Key.K) {
-                            commandOpen = !commandOpen
-                            true
-                        } else if (event.type == KeyEventType.KeyDown && event.key == Key.Escape && commandOpen) {
-                            commandOpen = false
-                            true
+                    .onPreviewKeyEvent { e ->
+                        if (e.type == KeyEventType.KeyDown && e.isCtrlPressed && e.key == Key.K) {
+                            commandOpen = !commandOpen; true
+                        } else if (e.type == KeyEventType.KeyDown && e.key == Key.Escape && commandOpen) {
+                            commandOpen = false; true
                         } else false
                     },
             ) {
                 val compact = maxWidth < 1150.dp
                 Row(Modifier.fillMaxSize()) {
                     NavRail(state, model, compact, onCommand = { commandOpen = true })
-                    Column(Modifier.weight(1f).fillMaxHeight().background(C.bg)) {
+                    Column(Modifier.weight(1f).fillMaxHeight().background(C.canvas)) {
                         TopBar(state, model, compact, onCommand = { commandOpen = true })
                         Box(Modifier.weight(1f).fillMaxWidth()) {
                             PageHost(state, model)
-                            val hasActiveTasks = state.tasks.any {
+                            val active = state.tasks.any {
                                 it.status == launcher.ui.model.TaskStatus.RUNNING || it.status == launcher.ui.model.TaskStatus.VERIFYING
                             }
-                            if (hasActiveTasks || state.trayOpen) {
-                                if (state.trayOpen) {
-                                    DownloadTray(state, model, Modifier.align(Alignment.BottomEnd).padding(14.dp))
-                                } else {
-                                    DownloadPill(state, model, Modifier.align(Alignment.BottomEnd).padding(14.dp))
-                                }
+                            if (active || state.trayOpen) {
+                                if (state.trayOpen) DownloadTray(state, model, Modifier.align(Alignment.BottomEnd).padding(14.dp))
+                                else Box(Modifier)
                             }
                         }
                         ConsoleDrawer(state, model)
                         LaunchBar(state, model, compact)
                     }
                 }
+                if (state.toast != null) Toast(state.toast ?: "", Modifier.align(Alignment.BottomCenter).padding(bottom = 110.dp))
                 if (state.error != null && state.crash == null) {
-                    ErrorBar(
-                        state.error ?: "",
-                        { model.dismissError() },
-                        Modifier.align(Alignment.TopCenter).padding(top = 78.dp),
-                    )
-                }
-                if (state.toast != null) {
-                    Toast(state.toast ?: "", Modifier.align(Alignment.BottomCenter).padding(bottom = 110.dp))
-                }
-                if (commandOpen) {
-                    CommandPalette(state, model, onClose = { commandOpen = false })
+                    ErrorBar(state.error ?: "", { model.dismissError() }, Modifier.align(Alignment.TopCenter).padding(top = 70.dp))
                 }
                 GlobalDialogs(state, model)
+                if (commandOpen) CommandPalette(state, model, onClose = { commandOpen = false })
             }
         }
     }
@@ -205,370 +174,21 @@ fun LauncherApp(model: LauncherModel) {
 
 @Composable
 private fun PageHost(state: State, model: LauncherModel) {
-    var shown by remember(state.page) { mutableStateOf(false) }
-    LaunchedEffect(state.page) { shown = true }
-    val alpha by animateFloatAsState(if (shown) 1f else 0f, tween(240), label = "pageAlpha")
-    val offset by animateDpAsState(if (shown) 0.dp else 10.dp, tween(240), label = "pageOffset")
-    Box(
-        Modifier
-            .fillMaxSize()
-            .graphicsLayer {
-                this.alpha = alpha
-                translationY = offset.toPx()
-            },
-    ) {
-        when (state.page) {
-            Page.HOME -> HomeScreen(state, model)
-            Page.INSTANCES -> InstancesScreen(state, model)
-            Page.STORE -> StoreScreen(state, model)
-            Page.SETTINGS -> SettingsScreen(state, model)
-            Page.DETAIL -> InstanceDetailScreen(state, model)
-            Page.WIZARD -> CreateWizardScreen(state, model)
-        }
+    when (state.page) {
+        Page.HOME -> HomeScreen(state, model)
+        Page.INSTANCES -> InstancesScreen(state, model)
+        Page.STORE -> StoreScreen(state, model)
+        Page.SETTINGS -> SettingsScreen(state, model)
+        Page.DETAIL -> DetailScreen(state, model)
+        Page.WIZARD -> WizardScreen(state, model)
     }
 }
 
 // ---------------------------------------------------------------------------
-// 氛围背景
+// 侧栏
 // ---------------------------------------------------------------------------
 
-@Composable
-private fun AmbientBackground() {
-    Box(Modifier.fillMaxSize().background(C.bgDeep)) {
-        Canvas(Modifier.fillMaxSize()) {
-            drawRect(
-                Brush.verticalGradient(
-                    listOf(Color(0xFF070B16), Color(0xFF04070D), Color(0xFF03050A)),
-                ),
-            )
-            // 细点阵：提供“仪器面板”的秩序感，但保持极低对比度。
-            val step = 26.dp.toPx()
-            var y = 0f
-            while (y < size.height) {
-                var x = 0f
-                while (x < size.width) {
-                    drawCircle(Color.White.copy(alpha = .035f), radius = .7f, center = Offset(x, y))
-                    x += step
-                }
-                y += step
-            }
-            // 左上角的静态冷光。
-            drawCircle(
-                brush = Brush.radialGradient(
-                    listOf(C.acc.copy(alpha = .16f), C.acc.copy(alpha = .04f), Color.Transparent),
-                    center = Offset(size.width * .13f, size.height * .1f),
-                    radius = size.width * .55f,
-                ),
-                radius = size.width * .55f,
-                center = Offset(size.width * .13f, size.height * .1f),
-            )
-        }
-        // 极光作为静态氛围：软件渲染下常驻全屏动画会持续整窗重绘，得不偿失。
-        val drift = .42f
-        Canvas(Modifier.fillMaxSize()) {
-            val w = size.width
-            val h = size.height
-            // 两条缓慢呼吸的极光带，是整套界面的色彩来源。
-            val a = Offset(w * (.18f + .06f * drift), h * (.28f - .04f * drift))
-            drawCircle(
-                brush = Brush.radialGradient(
-                    listOf(C.acc.copy(alpha = .13f), C.acc.copy(alpha = .03f), Color.Transparent),
-                    center = a,
-                    radius = w * .42f,
-                ),
-                radius = w * .42f,
-                center = a,
-            )
-            val b = Offset(w * (.82f - .07f * drift), h * (.18f + .06f * drift))
-            drawCircle(
-                brush = Brush.radialGradient(
-                    listOf(C.cyan.copy(alpha = .08f), C.cyan.copy(alpha = .02f), Color.Transparent),
-                    center = b,
-                    radius = w * .34f,
-                ),
-                radius = w * .34f,
-                center = b,
-            )
-            val c = Offset(w * (.55f + .08f * drift), h * (1.02f - .04f * drift))
-            drawCircle(
-                brush = Brush.radialGradient(
-                    listOf(C.violet.copy(alpha = .07f), Color.Transparent),
-                    center = c,
-                    radius = w * .36f,
-                ),
-                radius = w * .36f,
-                center = c,
-            )
-            // 斜向流光，弱到只在深色里偶尔可见。
-            val beam = Path().apply {
-                moveTo(w * .62f, 0f)
-                lineTo(w * .74f, 0f)
-                lineTo(w * .34f, h)
-                lineTo(w * .22f, h)
-                close()
-            }
-            drawPath(
-                beam,
-                Brush.verticalGradient(
-                    listOf(Color.Transparent, C.acc.copy(alpha = .022f), Color.Transparent),
-                ),
-            )
-        }
-    }
-}
-
-@Composable
-private fun AuroraMark(size: Int = 28) {
-    Box(
-        Modifier
-            .size(size.dp)
-            .clip(RoundedCornerShape((size * .32f).dp))
-            .background(C.acc),
-        contentAlignment = Alignment.Center,
-    ) {
-        Canvas(Modifier.size((size * .58f).dp)) {
-            val w = this.size.width
-            val h = this.size.height
-            val top = Path().apply {
-                moveTo(w / 2f, 0f); lineTo(w, h * .25f); lineTo(w / 2f, h * .5f); lineTo(0f, h * .25f); close()
-            }
-            val left = Path().apply {
-                moveTo(0f, h * .25f); lineTo(w / 2f, h * .5f); lineTo(w / 2f, h); lineTo(0f, h * .75f); close()
-            }
-            val right = Path().apply {
-                moveTo(w, h * .25f); lineTo(w / 2f, h * .5f); lineTo(w / 2f, h); lineTo(w, h * .75f); close()
-            }
-            drawPath(top, Color.White)
-            drawPath(left, Color.White.copy(alpha = .78f))
-            drawPath(right, Color.White.copy(alpha = .55f))
-        }
-    }
-}
-
-// ---------------------------------------------------------------------------
-// 顶栏
-// ---------------------------------------------------------------------------
-
-private fun pageMeta(page: Page): Pair<String, String> = when (page) {
-    Page.HOME -> "工作台" to "OVERVIEW"
-    Page.INSTANCES -> "实例库" to "LIBRARY"
-    Page.STORE -> "内容工坊" to "CONTENT"
-    Page.SETTINGS -> "偏好设置" to "PREFERENCES"
-    Page.DETAIL -> "实例详情" to "INSTANCE"
-    Page.WIZARD -> "新建实例" to "NEW WORLD"
-}
-
-@Composable
-private fun TopBar(state: State, model: LauncherModel, compact: Boolean, onCommand: () -> Unit) {
-    val (title, _) = pageMeta(state.page)
-    Row(
-        Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 24.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(title, color = C.tx1, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-.1).sp)
-        if (state.page == Page.HOME) {
-            Text(todayLabel(), color = C.tx3, fontSize = T.s12, maxLines = 1)
-        }
-        Spacer(Modifier.weight(1f))
-        CommandTrigger(compact, onCommand)
-        AccountChip(state, model)
-        if (!compact) {
-            IconBtn(
-                Icons.Outlined.Settings,
-                "设置",
-                { model.openPage(Page.SETTINGS) },
-                bordered = true,
-                tint = if (state.page == Page.SETTINGS) C.acc else C.tx3,
-                iconSize = 15.dp,
-                size = 32.dp,
-            )
-        }
-    }
-}
-
-private fun todayLabel(): String {
-    val d = java.time.LocalDate.now()
-    val w = listOf("周一", "周二", "周三", "周四", "周五", "周六", "周日")[d.dayOfWeek.value - 1]
-    return d.year.toString() + " 年 " + d.monthValue + " 月 " + d.dayOfMonth + " 日 · " + w
-}
-
-@Composable
-private fun CommandTrigger(compact: Boolean, onCommand: () -> Unit) {
-    val interaction = remember { MutableInteractionSource() }
-    val hovered by interaction.collectIsHoveredAsState()
-    Row(
-        Modifier
-            .width(if (compact) 36.dp else 208.dp)
-            .height(32.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .background(C.panel)
-            .border(1.dp, if (hovered) C.strokeStrong else C.line, RoundedCornerShape(8.dp))
-            .clickable(interactionSource = interaction, indication = null, onClick = onCommand)
-            .padding(horizontal = if (compact) 0.dp else 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = if (compact) Arrangement.Center else Arrangement.spacedBy(7.dp),
-    ) {
-        Icon(Icons.Outlined.Search, null, tint = C.tx3, modifier = Modifier.size(14.dp))
-        if (!compact) {
-            Text("搜索实例、页面或命令", color = C.tx3, fontSize = T.s11, modifier = Modifier.weight(1f), maxLines = 1)
-            KeyCap("Ctrl K")
-        }
-    }
-}
-
-@Composable
-private fun KeyCap(text: String) {
-    Text(
-        text,
-        color = C.tx4,
-        fontSize = 9.sp,
-        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-        modifier = Modifier
-            .clip(RoundedCornerShape(4.dp))
-            .background(C.inset)
-            .border(1.dp, C.strokeInput, RoundedCornerShape(4.dp))
-            .padding(horizontal = 4.dp, vertical = 2.dp),
-    )
-}
-
-@Composable
-private fun StatusPill(state: State) {
-    val (text, color) = when (state.launchState) {
-        LaunchState.S6_RUNNING -> "游戏运行中" to C.ok
-        LaunchState.S2_DOWNLOADING, LaunchState.S3_VERIFYING -> "正在准备文件" to C.cyan
-        LaunchState.S7_CRASHED -> "上次异常退出" to C.err
-        LaunchState.S4_MISSING_JAVA -> "缺少 Java" to C.warn
-        LaunchState.S0_NO_ACCOUNT -> "未登录" to C.warn
-        else -> "准备就绪" to C.ok
-    }
-    Row(
-        Modifier
-            .height(34.dp)
-            .clip(RoundedCornerShape(50))
-            .background(C.panelSoft.copy(alpha = .65f))
-            .border(1.dp, color.copy(alpha = .16f), RoundedCornerShape(50))
-            .padding(horizontal = 11.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(7.dp),
-    ) {
-        StatusDot(color, glow = state.launchState == LaunchState.S6_RUNNING)
-        Text(text, color = color.copy(alpha = .92f), fontSize = T.s10, fontWeight = FontWeight.Medium)
-    }
-}
-
-@Composable
-private fun AccountChip(state: State, model: LauncherModel) {
-    val acc = state.activeAccount
-    val interaction = remember { MutableInteractionSource() }
-    val hovered by interaction.collectIsHoveredAsState()
-    Box {
-        Row(
-            Modifier
-                .height(32.dp)
-                .clip(RoundedCornerShape(18.dp))
-                .background(if (state.accountMenuOpen) C.accBg else C.panel)
-                .border(
-                    1.dp,
-                    if (state.accountMenuOpen) C.acc.copy(alpha = .5f) else if (hovered) C.strokeStrong else C.line,
-                    RoundedCornerShape(18.dp),
-                )
-                .clickable(interactionSource = interaction, indication = null) { model.toggleAccountMenu() }
-                .padding(start = 6.dp, end = 9.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            if (acc != null) {
-                Box {
-                    Avatar(acc, 24.dp)
-                    Box(
-                        Modifier
-                            .align(Alignment.BottomEnd)
-                            .size(8.dp)
-                            .clip(CircleShape)
-                            .background(C.ok)
-                            .border(2.dp, C.panelSoft, CircleShape),
-                    )
-                }
-                Column(verticalArrangement = Arrangement.Center) {
-                    Text(acc.name, color = C.tx1, fontSize = T.s12, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                    Text(acc.typeLabel + "账号", color = C.tx3, fontSize = 8.5.sp, lineHeight = 10.sp, maxLines = 1)
-                }
-                Icon(Icons.Outlined.ExpandMore, null, tint = C.tx3, modifier = Modifier.size(13.dp))
-            } else {
-                Box(
-                    Modifier.size(28.dp).clip(CircleShape).background(C.inset),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(Icons.Outlined.Person, null, tint = C.tx3, modifier = Modifier.size(15.dp))
-                }
-                Text("登录", color = C.tx2, fontSize = T.s12, fontWeight = FontWeight.Medium)
-                Icon(Icons.Outlined.ExpandMore, null, tint = C.tx3, modifier = Modifier.size(13.dp))
-            }
-        }
-        PopupMenu(
-            expanded = state.accountMenuOpen,
-            onDismiss = { model.closeAccountMenu() },
-            alignment = Alignment.TopEnd,
-            offset = IntOffset(0, 36),
-            width = 310.dp,
-        ) {
-            MenuHeader("账号")
-            state.accounts.forEach { a ->
-                val active = a.id == state.activeAccountId
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(52.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(if (active) C.accBg else Color.Transparent)
-                        .clickable { model.switchAccount(a.id) }
-                        .padding(horizontal = 9.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(9.dp),
-                ) {
-                    Avatar(a, 30.dp)
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
-                        Text(a.name, color = C.tx1, fontSize = T.s125, lineHeight = 17.sp, fontWeight = FontWeight.Medium, maxLines = 1)
-                        Spacer(Modifier.height(1.dp))
-                        Text(a.typeLabel, color = C.tx4, fontSize = T.s10, lineHeight = 14.sp, maxLines = 1)
-                    }
-                    if (active) Icon(Icons.Filled.Check, null, tint = C.accSoft, modifier = Modifier.size(14.dp))
-                    IconBtn(
-                        Icons.Outlined.Logout,
-                        "移除账号",
-                        { model.removeAccount(a.id) },
-                        size = 24.dp,
-                        tint = C.tx4,
-                        iconSize = 13.dp,
-                    )
-                }
-            }
-            if (state.accounts.isEmpty()) {
-                Text("还没有账号", color = C.tx3, fontSize = T.s12, modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp))
-            }
-            MenuDivider()
-            MenuItem("添加离线账号", { model.openAddAccount() }, icon = Icons.Outlined.PersonAdd)
-            MenuItem(
-                "微软账号登录",
-                { model.microsoftLoginUnavailable() },
-                icon = Icons.Outlined.Person,
-                trailing = { Chip("即将支持", Tone.DIM) },
-            )
-            MenuDivider()
-            MenuItem("账号与设置", { model.closeAccountMenu(); model.openPage(Page.SETTINGS) }, icon = Icons.Outlined.Settings)
-            if (state.activeAccount != null) {
-                MenuItem("登出", { model.logout() }, icon = Icons.Outlined.Logout, danger = true)
-            }
-        }
-    }
-}
-
-// ---------------------------------------------------------------------------
-// 左侧导航
-// ---------------------------------------------------------------------------
-
-private data class NavEntry(val page: Page, val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
+private data class NavEntry(val page: Page, val label: String, val icon: ImageVector)
 
 private val navGroups = listOf(
     "浏览" to listOf(
@@ -587,9 +207,9 @@ private val navGroups = listOf(
 private fun NavRail(state: State, model: LauncherModel, compact: Boolean, onCommand: () -> Unit) {
     Column(
         Modifier
-            .width(if (compact) 76.dp else 212.dp)
+            .width(if (compact) 72.dp else 212.dp)
             .fillMaxHeight()
-            .background(C.panel)
+            .background(C.surface)
             .border(width = 1.dp, color = C.line)
             .padding(horizontal = if (compact) 10.dp else 12.dp, vertical = 14.dp),
     ) {
@@ -598,7 +218,7 @@ private fun NavRail(state: State, model: LauncherModel, compact: Boolean, onComm
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = if (compact) Arrangement.Center else Arrangement.spacedBy(9.dp),
         ) {
-            AuroraMark(28)
+            CubeMark(28)
             if (!compact) {
                 Text("Minecraft", color = C.tx1, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.weight(1f))
@@ -634,8 +254,8 @@ private fun NavRail(state: State, model: LauncherModel, compact: Boolean, onComm
                 Modifier
                     .fillMaxWidth()
                     .height(30.dp)
-                    .clip(RoundedCornerShape(7.dp))
-                    .background(C.inset)
+                    .clip(RoundedCornerShape(D.r8))
+                    .background(C.surface3)
                     .clickable(onClick = onCommand)
                     .padding(horizontal = 9.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -653,30 +273,8 @@ private fun NavRail(state: State, model: LauncherModel, compact: Boolean, onComm
             horizontalArrangement = if (compact) Arrangement.Center else Arrangement.spacedBy(6.dp),
         ) {
             StatusDot(C.ok)
-            if (!compact) {
-                Text("运行正常 · v0.4.0", color = C.tx4, fontSize = 10.5.sp)
-            }
+            if (!compact) Text("运行正常 · v0.4.0", color = C.tx4, fontSize = 10.5.sp)
         }
-    }
-}
-
-@Composable
-private fun NavAction(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
-    val interaction = remember { MutableInteractionSource() }
-    val hovered by interaction.collectIsHoveredAsState()
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .height(34.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .background(if (hovered) C.hover else Color.Transparent)
-            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
-            .padding(horizontal = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Icon(icon, label, tint = C.tx3, modifier = Modifier.size(16.dp))
-        Text(label, color = C.tx2, fontSize = T.s125)
     }
 }
 
@@ -688,11 +286,11 @@ private fun NavItem(entry: NavEntry, on: Boolean, compact: Boolean, onClick: () 
         Modifier
             .fillMaxWidth()
             .height(34.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(D.r8))
             .background(
                 when {
-                    on -> C.accBg
-                    hovered -> C.hover
+                    on -> C.blue50
+                    hovered -> C.surface3
                     else -> Color.Transparent
                 },
             )
@@ -701,16 +299,11 @@ private fun NavItem(entry: NavEntry, on: Boolean, compact: Boolean, onClick: () 
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = if (compact) Arrangement.Center else Arrangement.spacedBy(10.dp),
     ) {
-        Icon(
-            entry.icon,
-            entry.label,
-            tint = if (on) C.acc else C.tx3,
-            modifier = Modifier.size(16.dp),
-        )
+        Icon(entry.icon, entry.label, tint = if (on) C.blue else C.tx3, modifier = Modifier.size(16.dp))
         if (!compact) {
             Text(
                 entry.label,
-                color = if (on) C.accSoft else C.tx2,
+                color = if (on) C.blue700 else C.tx2,
                 fontSize = T.s125,
                 fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
             )
@@ -718,25 +311,329 @@ private fun NavItem(entry: NavEntry, on: Boolean, compact: Boolean, onClick: () 
     }
 }
 
-// ---------------------------------------------------------------------------
-// 页面通用头部（保留给后续页面复用）
-// ---------------------------------------------------------------------------
+@Composable
+private fun NavAction(label: String, icon: ImageVector, onClick: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    val hovered by interaction.collectIsHoveredAsState()
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(34.dp)
+            .clip(RoundedCornerShape(D.r8))
+            .background(if (hovered) C.surface3 else Color.Transparent)
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(icon, label, tint = C.tx3, modifier = Modifier.size(16.dp))
+        Text(label, color = C.tx2, fontSize = T.s125)
+    }
+}
 
 @Composable
-fun PageTitle(title: String, badge: String? = null, subtitle: String? = null) {
-    Column {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, color = C.tx1, fontSize = T.page, fontWeight = FontWeight.Bold, letterSpacing = (-.3).sp)
-            if (badge != null) Chip(badge, Tone.DIM)
+private fun CubeMark(size: Int) {
+    Box(
+        Modifier.size(size.dp).clip(RoundedCornerShape((size * .32f).dp)).background(C.blue),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.size((size * .58f).dp)) {
+            val w = this.size.width
+            val h = this.size.height
+            val top = Path().apply { moveTo(w / 2f, 0f); lineTo(w, h * .25f); lineTo(w / 2f, h * .5f); lineTo(0f, h * .25f); close() }
+            val left = Path().apply { moveTo(0f, h * .25f); lineTo(w / 2f, h * .5f); lineTo(w / 2f, h); lineTo(0f, h * .75f); close() }
+            val right = Path().apply { moveTo(w, h * .25f); lineTo(w / 2f, h * .5f); lineTo(w / 2f, h); lineTo(w, h * .75f); close() }
+            drawPath(top, Color.White)
+            drawPath(left, Color.White.copy(alpha = .78f))
+            drawPath(right, Color.White.copy(alpha = .55f))
         }
-        if (subtitle != null) {
-            Spacer(Modifier.height(3.dp))
-            Text(subtitle, color = C.tx3, fontSize = T.s12)
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 顶栏
+// ---------------------------------------------------------------------------
+
+private fun pageTitle(page: Page): String = when (page) {
+    Page.HOME -> "工作台"
+    Page.INSTANCES -> "实例库"
+    Page.STORE -> "内容工坊"
+    Page.SETTINGS -> "偏好设置"
+    Page.DETAIL -> "实例详情"
+    Page.WIZARD -> "新建实例"
+}
+
+private fun todayLabel(): String {
+    val d = LocalDate.now()
+    val w = listOf("周一", "周二", "周三", "周四", "周五", "周六", "周日")[d.dayOfWeek.value - 1]
+    return d.year.toString() + " 年 " + d.monthValue + " 月 " + d.dayOfMonth + " 日 · " + w
+}
+
+@Composable
+private fun TopBar(state: State, model: LauncherModel, compact: Boolean, onCommand: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 24.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(pageTitle(state.page), color = C.tx1, fontSize = T.s15, fontWeight = FontWeight.SemiBold)
+        if (state.page == Page.HOME) Text(todayLabel(), color = C.tx3, fontSize = T.s12, maxLines = 1)
+        Spacer(Modifier.weight(1f))
+        CommandTrigger(compact, onCommand)
+        AccountChip(state, model)
+        if (!compact) {
+            IconBtn(
+                Icons.Outlined.Settings,
+                "设置",
+                { model.openPage(Page.SETTINGS) },
+                bordered = true,
+                tint = if (state.page == Page.SETTINGS) C.blue else C.tx3,
+                size = 32.dp,
+            )
         }
     }
 }
 
 @Composable
-fun ScreenPadding(content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 16.dp)) { content() }
+private fun CommandTrigger(compact: Boolean, onCommand: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    val hovered by interaction.collectIsHoveredAsState()
+    Row(
+        Modifier
+            .width(if (compact) 36.dp else 210.dp)
+            .height(32.dp)
+            .clip(RoundedCornerShape(D.r8))
+            .background(C.surface)
+            .border(1.dp, if (hovered) C.line3 else C.line, RoundedCornerShape(D.r8))
+            .clickable(interactionSource = interaction, indication = null, onClick = onCommand)
+            .padding(horizontal = if (compact) 0.dp else 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = if (compact) Arrangement.Center else Arrangement.spacedBy(7.dp),
+    ) {
+        Icon(Icons.Outlined.Search, null, tint = C.tx3, modifier = Modifier.size(14.dp))
+        if (!compact) {
+            Text("搜索实例、页面或命令", color = C.tx3, fontSize = T.s11, modifier = Modifier.weight(1f), maxLines = 1)
+            KeyCap("Ctrl K")
+        }
+    }
 }
+
+@Composable
+private fun AccountChip(state: State, model: LauncherModel) {
+    val acc = state.activeAccount
+    val interaction = remember { MutableInteractionSource() }
+    val hovered by interaction.collectIsHoveredAsState()
+    Box {
+        Row(
+            Modifier
+                .height(32.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .background(if (state.accountMenuOpen) C.blue50 else C.surface)
+                .border(1.dp, if (state.accountMenuOpen) C.blueLine else C.line, RoundedCornerShape(18.dp))
+                .clickable(interactionSource = interaction, indication = null) { model.toggleAccountMenu() }
+                .padding(start = 4.dp, end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            if (acc != null) {
+                Avatar(acc, 24.dp)
+                Text(acc.name, color = C.tx1, fontSize = T.s12, fontWeight = FontWeight.Medium, maxLines = 1)
+                Text(acc.typeLabel, color = C.tx3, fontSize = T.s10)
+            } else {
+                Box(Modifier.size(24.dp).clip(CircleShape).background(C.surface3), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Outlined.Person, null, tint = C.tx3, modifier = Modifier.size(14.dp))
+                }
+                Text("登录", color = C.tx2, fontSize = T.s12)
+            }
+            Icon(Icons.Outlined.ExpandMore, null, tint = C.tx3, modifier = Modifier.size(13.dp))
+        }
+        PopupMenu(
+            expanded = state.accountMenuOpen,
+            onDismiss = { model.closeAccountMenu() },
+            offset = androidx.compose.ui.unit.IntOffset(0, 36),
+            width = 300.dp,
+        ) {
+            state.accounts.forEach { a ->
+                val active = a.id == state.activeAccountId
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(46.dp)
+                        .clip(RoundedCornerShape(D.r8))
+                        .background(if (active) C.blue50 else Color.Transparent)
+                        .clickable { model.switchAccount(a.id) }
+                        .padding(horizontal = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(9.dp),
+                ) {
+                    Avatar(a, 28.dp)
+                    Column(Modifier.weight(1f)) {
+                        Text(a.name, color = C.tx1, fontSize = T.s125, fontWeight = FontWeight.Medium, maxLines = 1)
+                        Text(a.typeLabel + "账号", color = C.tx3, fontSize = T.s10, maxLines = 1)
+                    }
+                    if (active) Icon(Icons.Filled.Check, null, tint = C.blue, modifier = Modifier.size(14.dp))
+                    IconBtn(Icons.Outlined.Logout, "移除账号", { model.removeAccount(a.id) }, size = 22.dp, iconSize = 12.dp)
+                }
+            }
+            if (state.accounts.isEmpty()) {
+                Text("还没有账号", color = C.tx3, fontSize = T.s12, modifier = Modifier.padding(horizontal = 9.dp, vertical = 8.dp))
+            }
+            MenuDivider()
+            MenuItem("添加离线账号", { model.closeAccountMenu(); model.openAddAccount() }, icon = Icons.Outlined.PersonAdd)
+            MenuItem("微软账号登录", { model.microsoftLoginUnavailable() }, icon = Icons.Outlined.Person, enabled = false)
+            MenuDivider()
+            MenuItem("账号与设置", { model.closeAccountMenu(); model.openPage(Page.SETTINGS) }, icon = Icons.Outlined.Settings)
+            if (state.activeAccount != null) {
+                MenuItem("登出", { model.logout() }, icon = Icons.Outlined.Logout, danger = true)
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 命令面板
+// ---------------------------------------------------------------------------
+
+private data class CommandItem(
+    val title: String,
+    val subtitle: String,
+    val group: String,
+    val icon: ImageVector,
+    val action: () -> Unit,
+)
+
+@Composable
+fun CommandPalette(state: State, model: LauncherModel, onClose: () -> Unit) {
+    var query by remember { mutableStateOf("") }
+    var index by remember { mutableIntStateOf(0) }
+    val focus = remember { FocusRequester() }
+    val commands = remember(state.page, state.instances, state.running) {
+        buildList {
+            add(CommandItem("工作台", "回到当前实例概览", "前往", Icons.Outlined.Home) { model.openPage(Page.HOME) })
+            add(CommandItem("实例库", "浏览、复制、重命名全部实例", "前往", Icons.Outlined.GridView) { model.openPage(Page.INSTANCES) })
+            add(CommandItem("内容工坊", "从 Modrinth 发现模组、光影与整合包", "前往", Icons.Outlined.Download) { model.openPage(Page.STORE) })
+            add(CommandItem("偏好设置", "字号、内存、Java 与账号", "前往", Icons.Outlined.Settings) { model.openPage(Page.SETTINGS) })
+            add(CommandItem("创建实例", "选择版本与加载器，开启新世界", "操作", Icons.Outlined.Add) { model.openWizard() })
+            add(CommandItem("添加离线账号", "用新的玩家名开始游戏", "操作", Icons.Outlined.PersonAdd) { model.openAddAccount() })
+            add(CommandItem("打开控制台", "查看 stdout / stderr 实时日志", "工具", Icons.Outlined.Terminal) { model.setConsoleExpanded(true) })
+            add(CommandItem("下载任务", "查看正在下载与校验的文件", "工具", Icons.Outlined.Download) { model.setTrayOpen(true) })
+            state.selected?.let { inst ->
+                add(CommandItem("启动 " + inst.name, inst.versionId + " · " + inst.loaderLabel, "实例", Icons.Filled.PlayArrow) { model.launch() })
+                add(CommandItem("打开 " + inst.name, "进入实例详情与管理页", "实例", Icons.Outlined.Folder) { model.openInstance(inst.id) })
+                add(CommandItem("打开实例目录", inst.dir, "工具", Icons.Outlined.Folder) { model.openInstanceFolder(inst) })
+            }
+            if (state.running != null) {
+                add(CommandItem("停止游戏", "优雅结束当前游戏进程", "实例", Icons.Outlined.StopCircle) { model.stopGame() })
+            }
+        }
+    }
+    val filtered = remember(query, commands) {
+        val q = query.trim()
+        if (q.isBlank()) commands else commands.filter { it.title.contains(q, true) || it.subtitle.contains(q, true) || it.group.contains(q, true) }
+    }.take(20)
+    LaunchedEffect(query) { index = 0 }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Color(0x5C000000))
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        Column(
+            Modifier
+                .padding(top = 80.dp)
+                .width(600.dp)
+                .shadow(24.dp, RoundedCornerShape(D.r14), ambientColor = Color(0x1A161A22), spotColor = Color(0x1A161A22))
+                .clip(RoundedCornerShape(D.r14))
+                .background(C.surface)
+                .border(1.dp, C.line, RoundedCornerShape(D.r14))
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
+        ) {
+            Row(
+                Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Icon(Icons.Outlined.Search, null, tint = C.tx3, modifier = Modifier.size(17.dp))
+                androidx.compose.foundation.text.BasicTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    singleLine = true,
+                    textStyle = TextStyle(color = C.tx1, fontSize = 14.sp),
+                    cursorBrush = SolidColor(C.blue),
+                    modifier = Modifier
+                        .weight(1f)
+                        .focusRequester(focus)
+                        .onPreviewKeyEvent { e ->
+                            if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                            when (e.key) {
+                                Key.DirectionDown -> { if (filtered.isNotEmpty()) index = (index + 1) % filtered.size; true }
+                                Key.DirectionUp -> { if (filtered.isNotEmpty()) index = (index - 1 + filtered.size) % filtered.size; true }
+                                Key.Enter, Key.NumPadEnter -> { filtered.getOrNull(index)?.action?.invoke(); onClose(); true }
+                                Key.Escape -> { onClose(); true }
+                                else -> false
+                            }
+                        },
+                    decorationBox = { inner ->
+                        Box {
+                            if (query.isEmpty()) Text("输入页面、实例或操作…", color = C.tx4, fontSize = 14.sp)
+                            inner()
+                        }
+                    },
+                )
+                KeyCap("Esc")
+            }
+            Divider()
+            if (filtered.isEmpty()) {
+                Box(Modifier.fillMaxWidth().height(120.dp), contentAlignment = Alignment.Center) {
+                    Text("没有找到匹配的命令", color = C.tx3, fontSize = T.s12)
+                }
+            } else {
+                Column(Modifier.fillMaxWidth().heightIn(max = 420.dp).padding(5.dp)) {
+                    var lastGroup = ""
+                    filtered.forEachIndexed { i, item ->
+                        if (item.group != lastGroup) {
+                            lastGroup = item.group
+                            Text(item.group, color = C.tx4, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 9.dp, top = 7.dp, bottom = 3.dp))
+                        }
+                        val on = i == index
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .height(44.dp)
+                                .clip(RoundedCornerShape(D.r8))
+                                .background(if (on) C.blue50 else Color.Transparent)
+                                .clickable { item.action(); onClose() }
+                                .padding(horizontal = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(9.dp),
+                        ) {
+                            Box(Modifier.size(28.dp).clip(RoundedCornerShape(D.r8)).background(if (on) C.surface else C.surface3), contentAlignment = Alignment.Center) {
+                                Icon(item.icon, null, tint = if (on) C.blue else C.tx3, modifier = Modifier.size(14.dp))
+                            }
+                            Column(Modifier.weight(1f)) {
+                                Text(item.title, color = if (on) C.blue700 else C.tx1, fontSize = T.s125, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium, maxLines = 1)
+                                Text(item.subtitle, color = C.tx3, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                            if (on) Text("↵", color = C.blue, fontSize = 12.sp)
+                        }
+                    }
+                }
+            }
+            Divider()
+            Row(
+                Modifier.fillMaxWidth().height(34.dp).padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text("↑↓ 选择", color = C.tx4, fontSize = 10.sp)
+                Text("↵ 执行", color = C.tx4, fontSize = 10.sp)
+                Spacer(Modifier.weight(1f))
+                Text("Ctrl K 随时呼出", color = C.tx4, fontSize = 10.sp)
+            }
+        }
+    }
+}
+

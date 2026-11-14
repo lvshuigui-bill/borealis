@@ -209,6 +209,8 @@ class LauncherModel(private val dataDir: Path = LauncherPaths.dataDir()) {
         log("创建默认实例 ${inst.name} (${inst.versionId})")
     }
 
+    private var persistJob: Job? = null
+
     private fun persist() {
         val s = _state.value
         val cfg = ConfigStore.Config(
@@ -218,7 +220,13 @@ class LauncherModel(private val dataDir: Path = LauncherPaths.dataDir()) {
             selectedId = s.selectedId,
             settings = s.settings,
         )
-        scope.launch(Dispatchers.IO) { runCatching { configStore.save(cfg) } }
+        // 串行写盘：后到的快照必须等先到的写完才落盘。并发写会让磁盘顺序 = 完成顺序而非快照顺序，
+        // 旧快照后写就会把新变更"盖回"（删了实例 B 的配置条目又被含 B 的旧快照复活）。
+        val prev = persistJob
+        persistJob = scope.launch(Dispatchers.IO) {
+            prev?.join()
+            runCatching { configStore.save(cfg) }
+        }
     }
 
     private fun updateInstance(instance: Instance) {
@@ -2270,7 +2278,10 @@ class LauncherModel(private val dataDir: Path = LauncherPaths.dataDir()) {
         }
     }
 
-    fun close() {
+    suspend fun close() {
+        // 等待未完成的配置写盘：进程若在状态变更（创建/删除实例、改设置）后立即退出，
+        // 最后一次变更会丢失——重启后实例"复活"（目录已删的幽灵条目）或设置回退。
+        runCatching { withTimeoutOrNull(3_000) { persistJob?.join() } }
         scope.cancel()
         runCatching { game.kill() }
     }

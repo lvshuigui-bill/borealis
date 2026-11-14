@@ -7,12 +7,13 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import java.awt.Dimension
+import kotlinx.coroutines.runBlocking
 
 fun main() = application {
     val model = remember { LauncherModel() }
     Window(
         onCloseRequest = {
-            model.close()
+            runBlocking { model.close() } // close 会等待最后一笔配置写盘完成，避免退出丢状态
             exitApplication()
         },
         state = rememberWindowState(width = 1280.dp, height = 800.dp),

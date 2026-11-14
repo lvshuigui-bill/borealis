@@ -7,20 +7,23 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Add
@@ -71,6 +74,11 @@ import launcher.ui.design.fmtDate
 import launcher.ui.model.Page
 import launcher.ui.model.State
 
+private sealed interface PaletteRow {
+    data class Header(val group: String) : PaletteRow
+    data class Row(val item: CommandItem, val flatIndex: Int) : PaletteRow
+}
+
 private data class CommandItem(
     val title: String,
     val subtitle: String,
@@ -85,7 +93,7 @@ fun CommandPalette(state: State, model: LauncherModel, onClose: () -> Unit) {
     var query by remember { mutableStateOf("") }
     var index by remember { mutableIntStateOf(0) }
     val focus = remember { FocusRequester() }
-    val scroll = rememberScrollState()
+    val listState = rememberLazyListState()
 
     val commands = remember(state.page, state.instances, state.running, state.selectedId) {
         buildList {
@@ -121,7 +129,7 @@ fun CommandPalette(state: State, model: LauncherModel, onClose: () -> Unit) {
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     LaunchedEffect(query, filtered.size) {
         index = 0
-        scroll.scrollTo(0)
+        listState.scrollToItem(0)
     }
 
     Box(
@@ -226,30 +234,64 @@ fun CommandPalette(state: State, model: LauncherModel, onClose: () -> Unit) {
                     Text("试试“实例”“下载”“控制台”", color = C.tx4, fontSize = T.s11)
                 }
             } else {
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 470.dp)
-                        .verticalScroll(scroll)
-                        .padding(8.dp),
-                ) {
-                    var flatIndex = 0
-                    groups.forEach { (group, items) ->
-                        Text(
-                            group.uppercase(),
-                            color = C.tx4,
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            letterSpacing = 1.8.sp,
-                            modifier = Modifier.padding(start = 10.dp, top = 9.dp, bottom = 4.dp),
-                        )
-                        items.forEach { item ->
-                            val selected = flatIndex == index
-                            CommandRow(item, selected) {
-                                item.action()
-                                onClose()
+                val rows = remember(groups) {
+                    buildList<PaletteRow> {
+                        var flat = 0
+                        groups.forEach { (group, items) ->
+                            add(PaletteRow.Header(group))
+                            items.forEach { add(PaletteRow.Row(it, flat)) ; flat++ }
+                        }
+                    }
+                }
+                LaunchedEffect(index, rows) {
+                    val target = rows.indexOfFirst { it is PaletteRow.Row && it.flatIndex == index }
+                    if (target >= 0) listState.animateScrollToItem(target)
+                }
+                Box(Modifier.fillMaxWidth().heightIn(max = 470.dp)) {
+                    LazyColumn(
+                        Modifier.fillMaxWidth().padding(end = 6.dp),
+                        state = listState,
+                    ) {
+                        items(rows.size) { i ->
+                            when (val row = rows[i]) {
+                                is PaletteRow.Header -> Text(
+                                    row.group.uppercase(),
+                                    color = C.tx4,
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    letterSpacing = 1.8.sp,
+                                    modifier = Modifier.padding(start = 10.dp, top = 9.dp, bottom = 4.dp),
+                                )
+                                is PaletteRow.Row -> CommandRow(row.item, row.flatIndex == index) {
+                                    row.item.action()
+                                    onClose()
+                                }
                             }
-                            flatIndex++
+                        }
+                        item { Spacer(Modifier.height(8.dp)) }
+                    }
+                    val info = listState.layoutInfo
+                    val total = info.totalItemsCount
+                    val visible = info.visibleItemsInfo
+                    if (visible.isNotEmpty() && total > visible.size) {
+                        val first = visible.first().index
+                        BoxWithConstraints(
+                            Modifier
+                                .align(Alignment.CenterEnd)
+                                .fillMaxHeight()
+                                .width(4.dp)
+                                .padding(vertical = 8.dp),
+                        ) {
+                            val track = maxHeight
+                            val frac = visible.size.toFloat() / total
+                            Box(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .height(track * frac)
+                                    .offset(y = track * (first.toFloat() / total))
+                                    .clip(RoundedCornerShape(2.dp))
+                                    .background(C.acc.copy(alpha = .42f)),
+                            )
                         }
                     }
                 }

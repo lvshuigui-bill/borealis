@@ -93,7 +93,7 @@ fun GlobalDialogs(state: State, model: LauncherModel) {
                 crash.lines.forEach { line ->
                     Text(
                         line.text,
-                        color = if (line.level == "ERROR") Color(0xFFFF9B93) else C.tx2,
+                        color = if (line.level == "ERROR") C.err else C.tx2,
                         fontSize = 11.sp,
                         fontFamily = FontFamily.Monospace,
                         lineHeight = 16.sp,

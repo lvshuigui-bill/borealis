@@ -17,62 +17,75 @@ import java.time.temporal.ChronoUnit
  * 全部 ≥ WCAG AA。状态一律“符号 + 颜色 + 文字”三重编码，不只靠颜色。
  */
 object C {
-    // “极光钴蓝”色系：比 PCL 的天蓝更深、更偏靛，靠青与紫做极光层次。
-    val bg = Color(0xFF05070E)
-    val bgDeep = Color(0xFF03050A)
-    val panel = Color(0xFF0B1020)
-    val panelSoft = Color(0xFF0E1528)
-    val elev = Color(0xFF121B31)
-    val elevHi = Color(0xFF172241)
-    val inset = Color(0xFF080D19)
-    val stroke = Color(0xFF1A2540)
-    val strokeSoft = Color(0xFF131C31)
-    val strokeStrong = Color(0xFF293B65)
-    val strokeInput = Color(0xFF202F50)
-    val hover = Color(0xFF18233D)
+    // v4“白昼”色系：灰画布 + 白卡片 + 单一钴蓝。蓝色只承担“可点 / 当前 / 进行中”。
+    val bg = Color(0xFFF5F6F8)
+    val bgDeep = Color(0xFFEEF0F4)
+    val panel = Color(0xFFFFFFFF)
+    val panelSoft = Color(0xFFFAFBFC)
+    val elev = Color(0xFFFFFFFF)
+    val elevHi = Color(0xFFFFFFFF)
+    val inset = Color(0xFFF2F4F7)
+    val stroke = Color(0xFFE9ECF1)
+    val strokeSoft = Color(0xFFF0F2F5)
+    val strokeStrong = Color(0xFFDFE3EA)
+    val strokeInput = Color(0xFFDFE3EA)
+    val hover = Color(0xFFF2F4F7)
 
-    val tx1 = Color(0xFFF4F7FF)
-    val tx2 = Color(0xFFB6C3DE)
-    val tx3 = Color(0xFF8392B1)
-    val tx4 = Color(0xFF62708D)
+    val tx1 = Color(0xFF161A22)
+    val tx2 = Color(0xFF555D6E)
+    val tx3 = Color(0xFF8A91A1)
+    val tx4 = Color(0xFFA9B0BE)
 
-    val acc = Color(0xFF5F7DFF)
-    val accSoft = Color(0xFFA8B9FF)
-    val accStrong = Color(0xFF3D5BFF)
-    val accLight = Color(0xFF8CA4FF)
-    val accBg = Color(0x1F5F7DFF) // 12%
-    val accBgStrong = Color(0x335F7DFF) // 20%
-    val cyan = Color(0xFF5CE1FF)
-    val cyanSoft = Color(0xFFA9F1FF)
-    val violet = Color(0xFFA08CFF)
+    val acc = Color(0xFF2F6BFF)
+    val accSoft = Color(0xFF1B49BE)
+    val accStrong = Color(0xFF1F58E6)
+    val accLight = Color(0xFF5B86FF)
+    val accBg = Color(0xFFEEF3FF)
+    val accBgStrong = Color(0xFFDDE8FF)
+    val cyan = Color(0xFF2F6BFF)
+    val cyanSoft = Color(0xFFDDE8FF)
+    val violet = Color(0xFF55607A)
 
-    val ok = Color(0xFF45E0B2)
-    val warn = Color(0xFFFFC46B)
-    val err = Color(0xFFFF7485)
-    val info = Color(0xFF72D5FF)
+    val ok = Color(0xFF0F855C)
+    val warn = Color(0xFF96590A)
+    val err = Color(0xFFC23B3B)
+    val info = Color(0xFF1B49BE)
 
-    val okBg = Color(0x1F45E0B2)
-    val warnBg = Color(0x1FFFC46B)
-    val errBg = Color(0x1FFF7485)
-    val infoBg = Color(0x1F72D5FF)
-    val dimBg = Color(0xFF141D33)
+    val okBg = Color(0xFFE7F6EF)
+    val warnBg = Color(0xFFFFF4DF)
+    val errBg = Color(0xFFFDECEC)
+    val infoBg = Color(0xFFEEF3FF)
+    val dimBg = Color(0xFFF2F4F7)
 
-    val gradStart = Color(0xFF8CA6FF)
-    val gradEnd = Color(0xFF3F5BFF)
-    val gradCyan = Color(0xFF5CE1FF)
-    val errGradStart = Color(0xFFFF9AA5)
-    val errGradEnd = Color(0xFFE84E68)
+    // 渐变令牌保留但统一为纯色：v4 不再使用渐变。
+    val gradStart = Color(0xFF2F6BFF)
+    val gradEnd = Color(0xFF2F6BFF)
+    val gradCyan = Color(0xFF2F6BFF)
+    val errGradStart = Color(0xFFC23B3B)
+    val errGradEnd = Color(0xFFB03030)
+
+    // v4 语义别名
+    val surface = panel
+    val surface2 = panelSoft
+    val surface3 = inset
+    val line = stroke
+    val line2 = strokeInput
+    val line3 = Color(0xFFCBD2DD)
+    val blue = acc
+    val blue50 = accBg
+    val blue100 = accBgStrong
+    val blueLine = Color(0xFFC8D8FF)
 }
 
 object D {
     val r8 = 8.dp
     val r10 = 10.dp
-    val r12 = 12.dp
-    val r14 = 14.dp
-    val r16 = 16.dp
-    val r20 = 20.dp
-    val r24 = 24.dp
-    val r28 = 28.dp
+    val r12 = 11.dp
+    val r14 = 12.dp
+    val r16 = 14.dp
+    val r20 = 16.dp
+    val r24 = 18.dp
+    val r28 = 20.dp
 }
 
 object T {
@@ -87,8 +100,8 @@ object T {
     val s15 = 18.sp
     val s18 = 20.sp
     val s22 = 24.sp
-    val page = 27.sp
-    val hero = 40.sp
+    val page = 24.sp
+    val hero = 34.sp
 }
 
 fun fmtBytes(bytes: Long): String = when {

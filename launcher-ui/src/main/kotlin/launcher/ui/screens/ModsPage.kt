@@ -85,21 +85,10 @@ fun ModsPage(state: State, model: LauncherModel) {
         ) {
             Text("已安装模组", color = C.tx1, fontSize = 22.sp, fontWeight = FontWeight.Bold, letterSpacing = (-.3).sp)
             Chip("${state.mods.size}", Tone.DIM)
-            if (state.mods.any { it.updateVersion != null }) {
-                Chip("${state.mods.count { it.updateVersion != null }} 个可更新", Tone.WARN)
-            }
             Spacer(Modifier.weight(1f))
             Box(Modifier.width(200.dp)) {
                 SearchField(query, { query = it }, "搜索模组 / mod id…", modifier = Modifier.fillMaxWidth(), height = 36.dp)
             }
-            Btn(
-                if (state.modUpdatesChecking) "检查中…" else "检查更新",
-                { model.checkModUpdates() },
-                kind = BtnKind.SECONDARY,
-                height = 36.dp,
-                icon = Icons.Outlined.Refresh,
-                fontSize = 11.5f,
-            )
             Btn(
                 "导入 .jar",
                 {
@@ -225,7 +214,7 @@ private fun ModRow(mod: ModEntry, state: State, model: LauncherModel) {
                     Modifier.size(34.dp).clip(RoundedCornerShape(9.dp)).background(C.inset),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.Outlined.Extension, null, tint = Color(0xFF6B7790), modifier = Modifier.size(15.dp))
+                    Icon(Icons.Outlined.Extension, null, tint = C.tx3, modifier = Modifier.size(15.dp))
                 }
             }
             Column(Modifier.weight(1f)) {
@@ -241,7 +230,6 @@ private fun ModRow(mod: ModEntry, state: State, model: LauncherModel) {
                     if (mod.missingDependencies.isNotEmpty()) {
                         Chip("缺依赖 ${mod.missingDependencies.take(2).joinToString("、")}", Tone.ERR)
                     }
-                    if (mod.updateVersion != null) Chip("可更新", Tone.WARN)
                 }
                 Text(
                     mod.description.ifBlank { "${mod.modId} · ${mod.fileName}" },
@@ -261,9 +249,6 @@ private fun ModRow(mod: ModEntry, state: State, model: LauncherModel) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (mod.updateVersion != null) {
-                Text("→ ${mod.updateVersion}", color = C.warn, fontSize = T.s10, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
         }
         Row(Modifier.width(100.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             ToggleSwitch(mod.enabled, { model.toggleMod(mod.fileName) })
@@ -271,9 +256,6 @@ private fun ModRow(mod: ModEntry, state: State, model: LauncherModel) {
         }
         Text(fmtBytes(mod.size), color = C.tx3, fontSize = T.s11, modifier = Modifier.width(80.dp))
         Row(Modifier.width(90.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (mod.updateVersion != null) {
-                Btn("更新", { model.installModUpdate(mod.fileName) }, kind = BtnKind.PRIMARY, height = 26.dp, fontSize = 10.5f, corner = 7.dp)
-            }
             Box {
                 IconBtn(Icons.Outlined.MoreVert, "更多", { menu = true }, size = 28.dp, iconSize = 15.dp)
                 PopupMenu(

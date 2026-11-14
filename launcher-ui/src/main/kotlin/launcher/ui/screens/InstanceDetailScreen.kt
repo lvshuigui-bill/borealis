@@ -85,13 +85,10 @@ fun InstanceDetailScreen(state: State, model: LauncherModel) {
         Row(
             Modifier
                 .fillMaxWidth()
-                .height(78.dp)
-                .background(
-                    Brush.verticalGradient(
-                        listOf(Color(0xFF101A31), Color(0xFF0B1222)),
-                    ),
-                )
-                .padding(horizontal = 18.dp),
+                .height(76.dp)
+                .background(C.panel)
+                .border(width = 1.dp, color = C.line)
+                .padding(horizontal = 24.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(11.dp),
         ) {
@@ -104,19 +101,10 @@ fun InstanceDetailScreen(state: State, model: LauncherModel) {
                 bordered = true,
                 iconSize = 17.dp,
             )
-            Box(
-                Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(13.dp))
-                    .background(Color.White.copy(alpha = .045f))
-                    .border(1.dp, Color.White.copy(alpha = .08f), RoundedCornerShape(13.dp)),
-                contentAlignment = Alignment.Center,
-            ) {
-                BlockIcon(inst.icon, 40.dp, radius = 10.dp)
-            }
+            BlockIcon(inst.icon, 44.dp, radius = 10.dp)
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Text("实例 / ${inst.name}", color = C.tx4, fontSize = 9.5.sp, letterSpacing = .5.sp)
+                    Text("实例库 / ${inst.name}", color = C.tx3, fontSize = T.s11)
                     IconBtn(Icons.Outlined.Edit, "重命名", { model.requestRename(inst) }, size = 20.dp, tint = C.tx4, iconSize = 11.dp)
                 }
                 Spacer(Modifier.height(2.dp))
@@ -138,20 +126,14 @@ fun InstanceDetailScreen(state: State, model: LauncherModel) {
             Btn("重新校验", { model.reverify() }, kind = BtnKind.SECONDARY, height = 36.dp, icon = Icons.Outlined.Refresh, fontSize = 11.5f)
             IconBtn(Icons.Outlined.Folder, "打开目录", { model.openInstanceFolder(inst) }, bordered = true, size = 36.dp, iconSize = 16.dp)
         }
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(Brush.horizontalGradient(listOf(Color.Transparent, C.acc.copy(alpha = .4f), Color.Transparent))),
-        )
+        Box(Modifier.fillMaxWidth().height(1.dp).background(C.line))
         Row(Modifier.fillMaxSize()) {
             Column(
                 Modifier
                     .width(194.dp)
                     .fillMaxHeight()
                     .onSizeChanged { compactSidebar = it.height < 420 }
-                    .background(C.panel.copy(alpha = .42f))
-                    .border(width = 0.dp, color = Color.Transparent)
+                    .background(C.panelSoft)
                     .padding(horizontal = 11.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(3.dp),
             ) {
@@ -171,24 +153,24 @@ fun InstanceDetailScreen(state: State, model: LauncherModel) {
                         Modifier
                             .fillMaxWidth()
                             .height(if (compactSidebar) 38.dp else 42.dp)
-                            .clip(RoundedCornerShape(11.dp))
+                            .clip(RoundedCornerShape(8.dp))
                             .background(
                                 when {
-                                    on -> Brush.horizontalGradient(listOf(C.accBgStrong, C.accBg.copy(alpha = .3f)))
-                                    hovered -> SolidColor(C.hover.copy(alpha = .6f))
+                                    on -> SolidColor(C.accBg)
+                                    hovered -> SolidColor(C.hover)
                                     else -> SolidColor(Color.Transparent)
                                 },
                             )
-                            .border(1.dp, if (on) C.acc.copy(alpha = .2f) else Color.Transparent, RoundedCornerShape(11.dp))
+                            .border(1.dp, if (on) C.blueLine else Color.Transparent, RoundedCornerShape(8.dp))
                             .clickable(interactionSource = interaction, indication = null) { model.selectDetailTab(tab) }
                             .padding(horizontal = 11.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(9.dp),
                     ) {
-                        Icon(tabIcon(tab), null, tint = if (on) C.cyanSoft else C.tx3, modifier = Modifier.size(16.dp))
+                        Icon(tabIcon(tab), null, tint = if (on) C.acc else C.tx3, modifier = Modifier.size(16.dp))
                         Text(
                             tab.label,
-                            color = if (on) C.tx1 else C.tx2,
+                            color = if (on) C.accSoft else C.tx2,
                             fontSize = T.s12,
                             fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
                             maxLines = 1,
@@ -211,8 +193,7 @@ fun InstanceDetailScreen(state: State, model: LauncherModel) {
                     Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(14.dp))
-                        .background(C.inset.copy(alpha = .62f))
-                        .border(1.dp, C.strokeInput, RoundedCornerShape(14.dp))
+                        .background(C.inset)
                         .padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(7.dp),
                 ) {
@@ -223,7 +204,7 @@ fun InstanceDetailScreen(state: State, model: LauncherModel) {
                 }
                 }
             }
-            Box(Modifier.width(1.dp).fillMaxHeight().background(Color.White.copy(alpha = .055f)))
+            Box(Modifier.width(1.dp).fillMaxHeight().background(C.line))
             Box(Modifier.weight(1f).fillMaxHeight()) {
                 when (state.detailTab) {
                     DetailTab.MODS -> ModsPage(state, model)

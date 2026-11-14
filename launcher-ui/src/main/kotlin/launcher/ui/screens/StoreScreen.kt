@@ -283,7 +283,7 @@ private fun StoreBrowser(state: State, model: LauncherModel, target: launcher.ui
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Icon(Icons.Outlined.ErrorOutline, null, tint = C.err, modifier = Modifier.size(15.dp))
-                Text(store.error, color = Color(0xFFFFB4AE), fontSize = T.s11, modifier = Modifier.weight(1f))
+                Text(store.error, color = C.err, fontSize = T.s11, modifier = Modifier.weight(1f))
                 if (store.source == StoreSource.CURSEFORGE) {
                     launcher.ui.design.TextAction("切换 Modrinth", { model.setStoreSource(StoreSource.MODRINTH) }, tint = C.accSoft)
                 } else {
@@ -390,7 +390,7 @@ private fun FeaturedCard(item: StoreItem, target: launcher.ui.model.Instance?, m
             .fillMaxWidth()
             .heightIn(min = 142.dp)
             .clip(RoundedCornerShape(20.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFF1A2340), C.panel)))
+            .background(C.panelSoft)
             .border(1.dp, C.acc.copy(alpha = .25f), RoundedCornerShape(20.dp))
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,

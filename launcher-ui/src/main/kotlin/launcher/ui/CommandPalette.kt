@@ -135,7 +135,7 @@ fun CommandPalette(state: State, model: LauncherModel, onClose: () -> Unit) {
     Box(
         Modifier
             .fillMaxSize()
-            .background(Color(0xFF03050A).copy(alpha = .72f))
+            .background(Color(0x66000000))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -147,12 +147,10 @@ fun CommandPalette(state: State, model: LauncherModel, onClose: () -> Unit) {
             Modifier
                 .padding(top = 86.dp)
                 .width(640.dp)
-                .shadow(50.dp, RoundedCornerShape(24.dp), ambientColor = C.accStrong.copy(alpha = .24f))
-                .clip(RoundedCornerShape(24.dp))
-                .background(
-                    Brush.verticalGradient(listOf(Color(0xFF121C34), Color(0xFF0A1020))),
-                )
-                .border(1.dp, Color.White.copy(alpha = .1f), RoundedCornerShape(24.dp))
+                .shadow(24.dp, RoundedCornerShape(14.dp), ambientColor = Color(0x1A161A22), spotColor = Color(0x1A161A22))
+                .clip(RoundedCornerShape(14.dp))
+                .background(C.panel)
+                .border(1.dp, C.line, RoundedCornerShape(14.dp))
                 .pointerInput(Unit) {},
         ) {
             Row(
@@ -222,7 +220,7 @@ fun CommandPalette(state: State, model: LauncherModel, onClose: () -> Unit) {
                         .padding(horizontal = 5.dp, vertical = 3.dp),
                 )
             }
-            Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = .07f)))
+            Box(Modifier.fillMaxWidth().height(1.dp).background(C.line))
             if (filtered.isEmpty()) {
                 Column(
                     Modifier.fillMaxWidth().height(150.dp),
@@ -255,11 +253,11 @@ fun CommandPalette(state: State, model: LauncherModel, onClose: () -> Unit) {
                         items(rows.size) { i ->
                             when (val row = rows[i]) {
                                 is PaletteRow.Header -> Text(
-                                    row.group.uppercase(),
+                                    row.group,
                                     color = C.tx4,
-                                    fontSize = 9.sp,
+                                    fontSize = 10.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    letterSpacing = 1.8.sp,
+                                    letterSpacing = 1.2.sp,
                                     modifier = Modifier.padding(start = 10.dp, top = 9.dp, bottom = 4.dp),
                                 )
                                 is PaletteRow.Row -> CommandRow(row.item, row.flatIndex == index) {
@@ -296,7 +294,7 @@ fun CommandPalette(state: State, model: LauncherModel, onClose: () -> Unit) {
                     }
                 }
             }
-            Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = .06f)))
+            Box(Modifier.fillMaxWidth().height(1.dp).background(C.line))
             Row(
                 Modifier.fillMaxWidth().height(38.dp).padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -319,15 +317,15 @@ private fun CommandRow(item: CommandItem, selected: Boolean, onClick: () -> Unit
         Modifier
             .fillMaxWidth()
             .height(52.dp)
-            .clip(RoundedCornerShape(11.dp))
+            .clip(RoundedCornerShape(9.dp))
             .background(
                 when {
-                    selected -> Brush.horizontalGradient(listOf(C.accBgStrong, C.accBg.copy(alpha = .4f)))
-                    hovered -> SolidColor(C.hover.copy(alpha = .8f))
+                    selected -> SolidColor(C.accBg)
+                    hovered -> SolidColor(C.hover)
                     else -> SolidColor(Color.Transparent)
                 },
             )
-            .border(1.dp, if (selected) C.acc.copy(alpha = .2f) else Color.Transparent, RoundedCornerShape(11.dp))
+            .border(1.dp, if (selected) C.blueLine else Color.Transparent, RoundedCornerShape(9.dp))
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -340,8 +338,8 @@ private fun CommandRow(item: CommandItem, selected: Boolean, onClick: () -> Unit
             Icon(item.icon, null, tint = if (selected) item.accent else C.tx3, modifier = Modifier.size(16.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text(item.title, color = if (selected) C.tx1 else C.tx2, fontSize = T.s125, fontWeight = FontWeight.Medium, maxLines = 1)
-            Text(item.subtitle, color = C.tx4, fontSize = T.s10, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(item.title, color = if (selected) C.accSoft else C.tx1, fontSize = T.s125, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium, maxLines = 1)
+            Text(item.subtitle, color = C.tx3, fontSize = T.s10, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (selected) {
             Text("↵", color = C.accSoft, fontSize = 13.sp, fontFamily = FontFamily.Monospace)

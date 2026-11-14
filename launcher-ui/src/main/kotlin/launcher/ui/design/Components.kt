@@ -96,6 +96,23 @@ import java.util.concurrent.ConcurrentHashMap
 import javax.imageio.ImageIO
 
 // ---------------------------------------------------------------------------
+// 基础容器
+// ---------------------------------------------------------------------------
+
+/** v4 内容卡：白底 + 1px 描边 + 14dp 圆角，内边距默认 16dp。 */
+@Composable
+fun SurfaceCard(modifier: Modifier = Modifier, padding: Dp = 16.dp, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier
+            .clip(RoundedCornerShape(D.r16))
+            .background(C.panel)
+            .border(1.dp, C.line, RoundedCornerShape(D.r16))
+            .padding(padding),
+        content = content,
+    )
+}
+
+// ---------------------------------------------------------------------------
 // 基础按钮
 // ---------------------------------------------------------------------------
 
@@ -131,29 +148,25 @@ fun Btn(
     )
     val alpha = if (!enabled) 0.42f else 1f
     val bg: Brush = when (kind) {
-        BtnKind.PRIMARY -> Brush.linearGradient(
-            if (hovered) listOf(Color(0xFF9DB2FF), Color(0xFF4A66FF)) else listOf(C.gradStart, C.gradEnd),
-            Offset.Zero,
-            Offset(260f, 90f),
-        )
-        BtnKind.DANGER -> Brush.linearGradient(listOf(C.errGradStart, C.errGradEnd), Offset.Zero, Offset(220f, 80f))
-        BtnKind.SECONDARY -> SolidColor(if (hovered) Color(0xFF1B2845) else Color(0xCC111A2E))
-        BtnKind.RUN -> SolidColor(if (hovered) Color(0xFF12352F) else Color(0xCC0D2A26))
+        BtnKind.PRIMARY -> SolidColor(if (hovered) C.accStrong else C.acc)
+        BtnKind.DANGER -> SolidColor(if (hovered) Color(0xFFA82F2F) else C.err)
+        BtnKind.SECONDARY -> SolidColor(if (hovered) C.hover else C.panel)
+        BtnKind.RUN -> SolidColor(if (hovered) C.inset else C.panel)
         BtnKind.GHOST -> SolidColor(if (hovered) C.accBg else Color.Transparent)
     }
     val contentColor = when (kind) {
-        BtnKind.PRIMARY -> Color(0xFFF8FAFF)
-        BtnKind.DANGER -> Color(0xFFFFF5F6)
-        BtnKind.RUN -> C.ok
+        BtnKind.PRIMARY -> Color.White
+        BtnKind.DANGER -> Color.White
+        BtnKind.RUN -> C.tx1
         BtnKind.SECONDARY -> C.tx1
         BtnKind.GHOST -> C.tx2
     }
     val borderColor = when (kind) {
-        BtnKind.PRIMARY -> Color.White.copy(alpha = .18f)
-        BtnKind.DANGER -> Color.White.copy(alpha = .14f)
-        BtnKind.RUN -> C.ok.copy(alpha = if (hovered) .45f else .24f)
-        BtnKind.SECONDARY -> if (hovered) C.strokeStrong else C.strokeInput
-        BtnKind.GHOST -> if (hovered) C.acc.copy(alpha = .28f) else Color.Transparent
+        BtnKind.PRIMARY -> Color.Transparent
+        BtnKind.DANGER -> Color.Transparent
+        BtnKind.RUN -> C.line3
+        BtnKind.SECONDARY -> if (hovered) C.strokeStrong else C.line2
+        BtnKind.GHOST -> if (hovered) C.acc.copy(alpha = .12f) else Color.Transparent
     }
     Box(
         modifier = modifier
@@ -169,10 +182,10 @@ fun Btn(
             .then(
                 if (kind == BtnKind.PRIMARY && enabled) {
                     Modifier.shadow(
-                        22.dp,
+                        8.dp,
                         shape,
-                        ambientColor = C.accStrong.copy(alpha = .42f),
-                        spotColor = C.accStrong.copy(alpha = .5f),
+                        ambientColor = C.acc.copy(alpha = .22f),
+                        spotColor = C.acc.copy(alpha = .22f),
                     )
                 } else Modifier
             )
@@ -180,18 +193,6 @@ fun Btn(
             .padding(horizontal = 15.dp),
         contentAlignment = Alignment.Center,
     ) {
-        if (kind == BtnKind.PRIMARY) {
-            Box(
-                Modifier
-                    .matchParentSize()
-                    .background(
-                        Brush.verticalGradient(
-                            0f to Color.White.copy(alpha = .16f),
-                            .55f to Color.Transparent,
-                        ),
-                    ),
-            )
-        }
         if (progress != null) {
             Box(
                 Modifier
@@ -254,7 +255,7 @@ fun IconBtn(
                 when {
                     !enabled -> Color.Transparent
                     hovered -> C.hover
-                    bordered -> Color(0xFF151B28)
+                    bordered -> C.panel
                     else -> Color.Transparent
                 }
             )
@@ -303,10 +304,9 @@ fun Chip(text: String, tone: Tone = Tone.DIM, modifier: Modifier = Modifier, ico
     }
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(50))
+            .clip(RoundedCornerShape(6.dp))
             .background(bg)
-            .border(1.dp, fg.copy(alpha = .18f), RoundedCornerShape(50))
-            .padding(horizontal = 8.dp, vertical = 2.5.dp),
+            .padding(horizontal = 7.dp, vertical = 2.5.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -317,19 +317,12 @@ fun Chip(text: String, tone: Tone = Tone.DIM, modifier: Modifier = Modifier, ico
 
 @Composable
 fun StatusDot(color: Color, glow: Boolean = false, modifier: Modifier = Modifier) {
-    Box(modifier.size(10.dp), contentAlignment = Alignment.Center) {
-        Box(Modifier.size(10.dp).clip(CircleShape).background(color.copy(alpha = .16f)))
-        Box(
-            Modifier
-                .size(if (glow) 6.dp else 5.dp)
-                .clip(CircleShape)
-                .background(color)
-                .then(
-                    if (glow) Modifier.shadow(9.dp, CircleShape, ambientColor = color.copy(alpha = .9f), spotColor = color.copy(alpha = .9f))
-                    else Modifier,
-                ),
-        )
-    }
+    Box(
+        modifier
+            .size(6.dp)
+            .clip(CircleShape)
+            .background(color),
+    )
 }
 
 // ---------------------------------------------------------------------------
@@ -356,10 +349,9 @@ fun SearchField(
         interactionSource = interaction,
         modifier = modifier
             .height(height)
-            .clip(RoundedCornerShape(12.dp))
-            .background(C.inset.copy(alpha = .86f))
-            .border(1.dp, if (focused) C.acc.copy(alpha = .72f) else C.strokeInput, RoundedCornerShape(12.dp))
-            .then(if (focused) Modifier.shadow(12.dp, RoundedCornerShape(12.dp), ambientColor = C.acc.copy(alpha = .18f), spotColor = C.acc.copy(alpha = .18f)) else Modifier),
+            .clip(RoundedCornerShape(9.dp))
+            .background(C.panel)
+            .border(1.dp, if (focused) C.acc else C.line2, RoundedCornerShape(9.dp)),
         decorationBox = { inner ->
             Row(
                 Modifier.fillMaxSize().padding(horizontal = 11.dp),
@@ -397,8 +389,8 @@ fun PathField(
         modifier
             .height(height)
             .clip(RoundedCornerShape(9.dp))
-            .background(C.inset)
-            .border(1.dp, if (focused) C.acc.copy(alpha = .6f) else C.strokeInput, RoundedCornerShape(9.dp))
+            .background(C.panel)
+            .border(1.dp, if (focused) C.acc else C.line2, RoundedCornerShape(9.dp))
             .padding(start = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -452,9 +444,9 @@ fun SelectField(
         Row(
             modifier = (if (width != null) Modifier.width(width) else Modifier)
                 .height(height)
-                .clip(RoundedCornerShape(8.dp))
-                .background(C.inset)
-                .border(1.dp, if (open || hovered) C.strokeStrong else C.strokeInput, RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(9.dp))
+                .background(C.panel)
+                .border(1.dp, if (open || hovered) C.strokeStrong else C.line2, RoundedCornerShape(9.dp))
                 .clickable(interactionSource = interaction, indication = null, enabled = enabled) { open = true }
                 .padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -540,24 +532,23 @@ fun SelectField(
 
 @Composable
 fun ToggleSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
-    val x by animateDpAsState(if (checked) 18.dp else 3.dp, label = "switch")
-    val bg by animateColorAsState(if (checked) C.accStrong else C.strokeStrong, label = "switchBg")
+    val x by animateDpAsState(if (checked) 16.dp else 2.dp, label = "switch")
+    val bg by animateColorAsState(if (checked) C.acc else C.line3, label = "switchBg")
     Box(
         modifier
-            .width(38.dp)
-            .height(22.dp)
-            .clip(RoundedCornerShape(11.dp))
-            .background(if (checked) Brush.horizontalGradient(listOf(C.accStrong, C.acc)) else SolidColor(bg))
-            .border(1.dp, if (checked) Color.White.copy(alpha = .14f) else C.strokeInput, RoundedCornerShape(11.dp))
+            .width(32.dp)
+            .height(18.dp)
+            .clip(RoundedCornerShape(9.dp))
+            .background(bg)
             .clickable { onCheckedChange(!checked) },
     ) {
         Box(
             Modifier
-                .offset(x = x, y = 3.dp)
-                .size(16.dp)
+                .offset(x = x, y = 2.dp)
+                .size(14.dp)
                 .clip(CircleShape)
-                .background(if (checked) Color.White else C.tx2)
-                .shadow(if (checked) 6.dp else 0.dp, CircleShape),
+                .background(Color.White)
+                .shadow(1.dp, CircleShape),
         )
     }
 }
@@ -634,9 +625,9 @@ fun CheckBox(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Mod
     Box(
         modifier
             .size(16.dp)
-            .clip(RoundedCornerShape(5.dp))
-            .background(if (checked) C.accStrong else C.dimBg)
-            .border(1.dp, if (checked) C.acc.copy(alpha = .8f) else C.strokeStrong, RoundedCornerShape(5.dp))
+            .clip(RoundedCornerShape(4.dp))
+            .background(if (checked) C.acc else C.panel)
+            .border(1.dp, if (checked) C.acc else C.line3, RoundedCornerShape(4.dp))
             .clickable(enabled = enabled) { onCheckedChange(!checked) },
         contentAlignment = Alignment.Center,
     ) {
@@ -650,7 +641,7 @@ fun RadioDot(selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifi
         modifier
             .size(14.dp)
             .clip(CircleShape)
-            .border(1.5.dp, if (selected) C.acc else Color(0xFF33405A), CircleShape)
+            .border(1.5.dp, if (selected) C.acc else C.line3, CircleShape)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -664,26 +655,26 @@ data class SegOption(val value: String, val label: String, val icon: ImageVector
 fun Segmented(options: List<SegOption>, selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(C.inset.copy(alpha = .8f))
-            .border(1.dp, C.strokeInput, RoundedCornerShape(12.dp))
-            .padding(3.dp),
+            .clip(RoundedCornerShape(9.dp))
+            .background(C.inset)
+            .border(1.dp, C.line, RoundedCornerShape(9.dp))
+            .padding(2.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         options.forEach { o ->
             val on = o.value == selected
             Row(
                 Modifier
-                    .clip(RoundedCornerShape(9.dp))
-                    .background(if (on) Brush.horizontalGradient(listOf(C.accBgStrong, C.accBg)) else SolidColor(Color.Transparent))
-                    .border(1.dp, if (on) C.acc.copy(alpha = .22f) else Color.Transparent, RoundedCornerShape(9.dp))
+                    .clip(RoundedCornerShape(7.dp))
+                    .background(if (on) C.panel else Color.Transparent)
+                    .then(if (on) Modifier.shadow(1.dp, RoundedCornerShape(7.dp)) else Modifier)
                     .clickable { onSelect(o.value) }
-                    .padding(horizontal = 11.dp, vertical = 5.dp),
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 if (o.icon != null) Icon(o.icon, null, tint = if (on) C.accSoft else C.tx3, modifier = Modifier.size(13.dp))
-                Text(o.label, color = if (on) Color(0xFFC9D6FF) else C.tx3, fontSize = T.s12, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal)
+                Text(o.label, color = if (on) C.tx1 else C.tx3, fontSize = T.s12, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal)
             }
         }
     }
@@ -697,11 +688,11 @@ fun Segmented(options: List<SegOption>, selected: String, onSelect: (String) -> 
 fun MenuSurface(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier
-            .shadow(30.dp, RoundedCornerShape(16.dp))
-            .clip(RoundedCornerShape(16.dp))
-            .background(C.elev)
-            .border(1.dp, C.strokeStrong, RoundedCornerShape(16.dp))
-            .padding(6.dp),
+            .shadow(14.dp, RoundedCornerShape(12.dp), ambientColor = Color(0x1A161A22), spotColor = Color(0x1A161A22))
+            .clip(RoundedCornerShape(12.dp))
+            .background(C.panel)
+            .border(1.dp, C.line, RoundedCornerShape(12.dp))
+            .padding(5.dp),
         content = content,
     )
 }
@@ -781,14 +772,14 @@ fun ProgressBar(progress: Float, modifier: Modifier = Modifier, height: Dp = 4.d
         modifier
             .height(height)
             .clip(RoundedCornerShape(height / 2))
-            .background(C.strokeInput),
+            .background(C.strokeSoft),
     ) {
         Box(
             Modifier
                 .fillMaxHeight()
                 .fillMaxWidth(progress.coerceIn(0f, 1f))
                 .clip(RoundedCornerShape(height / 2))
-                .background(if (color == C.acc) Brush.horizontalGradient(listOf(C.gradStart, C.gradEnd)) else SolidColor(color)),
+                .background(color),
         )
     }
 }
@@ -838,7 +829,7 @@ fun Avatar(account: Account?, size: Dp = 20.dp, modifier: Modifier = Modifier) {
     Image(
         painter = painterResource("icons/$file.png"),
         contentDescription = null,
-        modifier = modifier.size(size).clip(CircleShape).background(Color(0xFF131A28)),
+        modifier = modifier.size(size).clip(CircleShape).background(C.inset),
         contentScale = ContentScale.Crop,
     )
 }
@@ -876,7 +867,7 @@ fun RemoteImage(
         if (b != null) {
             Image(b, null, Modifier.fillMaxSize(), contentScale = contentScale, filterQuality = FilterQuality.Medium)
         } else {
-            Icon(Icons.Outlined.Image, null, tint = Color(0xFF55617A), modifier = Modifier.size(iconSize))
+            Icon(Icons.Outlined.Image, null, tint = C.tx3, modifier = Modifier.size(iconSize))
         }
     }
 }
@@ -902,7 +893,7 @@ fun EmptyState(
             Modifier
                 .size(60.dp)
                 .clip(RoundedCornerShape(20.dp))
-                .background(Brush.linearGradient(listOf(C.accBgStrong, C.cyan.copy(alpha = .06f))))
+                .background(C.accBg)
                 .border(1.dp, C.acc.copy(alpha = .18f), RoundedCornerShape(20.dp)),
             contentAlignment = Alignment.Center,
         ) {

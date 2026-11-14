@@ -43,11 +43,12 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Spa
 import androidx.compose.material.icons.outlined.StopCircle
+import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.Typography
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -115,9 +116,9 @@ private val TightTypography = Typography().copy(
     bodyLarge = Typography().bodyLarge.copy(lineHeight = 0.sp),
 )
 
-private val DarkScheme = darkColorScheme(
+private val AppScheme = lightColorScheme(
     primary = C.acc,
-    onPrimary = Color(0xFFF8FAFF),
+    onPrimary = Color.White,
     background = C.bg,
     onBackground = C.tx1,
     surface = C.panel,
@@ -139,9 +140,12 @@ fun LauncherApp(model: LauncherModel) {
     var commandOpen by remember { mutableStateOf(false) }
     val rootFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { rootFocus.requestFocus() } }
+    LaunchedEffect(commandOpen) {
+        if (!commandOpen) runCatching { rootFocus.requestFocus() }
+    }
 
     CompositionLocalProvider(LocalDensity provides scaledDensity) {
-        MaterialTheme(colorScheme = DarkScheme, typography = TightTypography) {
+        MaterialTheme(colorScheme = AppScheme, typography = TightTypography) {
             BoxWithConstraints(
                 Modifier
                     .fillMaxSize()
@@ -159,56 +163,26 @@ fun LauncherApp(model: LauncherModel) {
                     },
             ) {
                 val compact = maxWidth < 1150.dp
-                AmbientBackground()
-                Column(Modifier.fillMaxSize().padding(12.dp)) {
-                    Row(Modifier.weight(1f).fillMaxWidth()) {
-                        NavRail(state, model, compact, onCommand = { commandOpen = true })
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f).fillMaxHeight()) {
-                            TopBar(state, model, compact, onCommand = { commandOpen = true })
-                            Spacer(Modifier.height(10.dp))
-                            Box(
-                                Modifier
-                                    .weight(1f)
-                                    .fillMaxWidth()
-                                    .shadow(30.dp, RoundedCornerShape(26.dp), ambientColor = Color.Black.copy(alpha = .45f))
-                                    .clip(RoundedCornerShape(26.dp))
-                                    .background(
-                                        Brush.verticalGradient(
-                                            listOf(C.panel.copy(alpha = .94f), C.bg.copy(alpha = .97f)),
-                                        ),
-                                    )
-                                    .border(1.dp, Color.White.copy(alpha = .055f), RoundedCornerShape(26.dp)),
-                            ) {
-                                Box(
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .height(1.dp)
-                                        .align(Alignment.TopCenter)
-                                        .background(
-                                            Brush.horizontalGradient(
-                                                listOf(Color.Transparent, C.acc.copy(alpha = .55f), C.cyan.copy(alpha = .25f), Color.Transparent),
-                                            ),
-                                        ),
-                                )
-                                PageHost(state, model)
-                                val hasActiveTasks = state.tasks.any {
-                                    it.status == launcher.ui.model.TaskStatus.RUNNING || it.status == launcher.ui.model.TaskStatus.VERIFYING
-                                }
-                                if (hasActiveTasks || state.trayOpen) {
-                                    if (state.trayOpen) {
-                                        DownloadTray(state, model, Modifier.align(Alignment.BottomEnd).padding(14.dp))
-                                    } else {
-                                        DownloadPill(state, model, Modifier.align(Alignment.BottomEnd).padding(14.dp))
-                                    }
+                Row(Modifier.fillMaxSize()) {
+                    NavRail(state, model, compact, onCommand = { commandOpen = true })
+                    Column(Modifier.weight(1f).fillMaxHeight().background(C.bg)) {
+                        TopBar(state, model, compact, onCommand = { commandOpen = true })
+                        Box(Modifier.weight(1f).fillMaxWidth()) {
+                            PageHost(state, model)
+                            val hasActiveTasks = state.tasks.any {
+                                it.status == launcher.ui.model.TaskStatus.RUNNING || it.status == launcher.ui.model.TaskStatus.VERIFYING
+                            }
+                            if (hasActiveTasks || state.trayOpen) {
+                                if (state.trayOpen) {
+                                    DownloadTray(state, model, Modifier.align(Alignment.BottomEnd).padding(14.dp))
+                                } else {
+                                    DownloadPill(state, model, Modifier.align(Alignment.BottomEnd).padding(14.dp))
                                 }
                             }
                         }
+                        ConsoleDrawer(state, model)
+                        LaunchBar(state, model, compact)
                     }
-                    Spacer(Modifier.height(10.dp))
-                    ConsoleDrawer(state, model)
-                    Spacer(Modifier.height(8.dp))
-                    LaunchBar(state, model, compact)
                 }
                 if (state.error != null && state.crash == null) {
                     ErrorBar(
@@ -344,37 +318,29 @@ private fun AmbientBackground() {
 }
 
 @Composable
-private fun AuroraMark(size: Int = 36) {
+private fun AuroraMark(size: Int = 28) {
     Box(
         Modifier
             .size(size.dp)
-            .clip(RoundedCornerShape((size * .3f).dp))
-            .background(Brush.linearGradient(listOf(Color(0xFF9CB2FF), Color(0xFF3D5BFF), Color(0xFF2237C8))))
-            .border(1.dp, Color.White.copy(alpha = .18f), RoundedCornerShape((size * .3f).dp)),
+            .clip(RoundedCornerShape((size * .32f).dp))
+            .background(C.acc),
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(Modifier.fillMaxSize()) {
-            val r = size.dp.toPx() * .25f
-            val c = Offset(this.size.width / 2f, this.size.height / 2f)
-            drawCircle(Color.White.copy(alpha = .92f), radius = r * .26f, center = c)
-            drawArc(
-                color = Color.White.copy(alpha = .9f),
-                startAngle = 200f,
-                sweepAngle = 140f,
-                useCenter = false,
-                topLeft = Offset(c.x - r, c.y - r),
-                size = Size(r * 2, r * 2),
-                style = Stroke(width = 1.8.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round),
-            )
-            drawArc(
-                color = Color(0xFF9DF1FF).copy(alpha = .95f),
-                startAngle = 15f,
-                sweepAngle = 115f,
-                useCenter = false,
-                topLeft = Offset(c.x - r * .58f, c.y - r * .58f),
-                size = Size(r * 1.16f, r * 1.16f),
-                style = Stroke(width = 1.5.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round),
-            )
+        Canvas(Modifier.size((size * .58f).dp)) {
+            val w = this.size.width
+            val h = this.size.height
+            val top = Path().apply {
+                moveTo(w / 2f, 0f); lineTo(w, h * .25f); lineTo(w / 2f, h * .5f); lineTo(0f, h * .25f); close()
+            }
+            val left = Path().apply {
+                moveTo(0f, h * .25f); lineTo(w / 2f, h * .5f); lineTo(w / 2f, h); lineTo(0f, h * .75f); close()
+            }
+            val right = Path().apply {
+                moveTo(w, h * .25f); lineTo(w / 2f, h * .5f); lineTo(w / 2f, h); lineTo(w, h * .75f); close()
+            }
+            drawPath(top, Color.White)
+            drawPath(left, Color.White.copy(alpha = .78f))
+            drawPath(right, Color.White.copy(alpha = .55f))
         }
     }
 }
@@ -394,47 +360,37 @@ private fun pageMeta(page: Page): Pair<String, String> = when (page) {
 
 @Composable
 private fun TopBar(state: State, model: LauncherModel, compact: Boolean, onCommand: () -> Unit) {
-    val (title, kicker) = pageMeta(state.page)
+    val (title, _) = pageMeta(state.page)
     Row(
-        Modifier.fillMaxWidth().height(64.dp),
+        Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 24.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column(Modifier.padding(start = 4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                Box(Modifier.size(5.dp).clip(CircleShape).background(C.cyan))
-                Text(kicker, color = C.accSoft.copy(alpha = .78f), fontSize = 9.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 2.2.sp)
-            }
-            Spacer(Modifier.height(2.dp))
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                Text(title, color = C.tx1, fontSize = 25.sp, fontWeight = FontWeight.Bold, letterSpacing = (-.2).sp)
-                if (state.page == Page.HOME) {
-                    Text(
-                        "让每次进入世界，都像一次启程",
-                        color = C.tx3,
-                        fontSize = T.s115,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
+        Text(title, color = C.tx1, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-.1).sp)
+        if (state.page == Page.HOME) {
+            Text(todayLabel(), color = C.tx3, fontSize = T.s12, maxLines = 1)
         }
         Spacer(Modifier.weight(1f))
         CommandTrigger(compact, onCommand)
-        if (!compact) {
-            StatusPill(state)
-        }
         AccountChip(state, model)
-        IconBtn(
-            Icons.Outlined.Settings,
-            "设置",
-            { model.openPage(Page.SETTINGS) },
-            bordered = true,
-            tint = if (state.page == Page.SETTINGS) C.accSoft else C.tx3,
-            iconSize = 16.dp,
-            size = 38.dp,
-        )
+        if (!compact) {
+            IconBtn(
+                Icons.Outlined.Settings,
+                "设置",
+                { model.openPage(Page.SETTINGS) },
+                bordered = true,
+                tint = if (state.page == Page.SETTINGS) C.acc else C.tx3,
+                iconSize = 15.dp,
+                size = 32.dp,
+            )
+        }
     }
+}
+
+private fun todayLabel(): String {
+    val d = java.time.LocalDate.now()
+    val w = listOf("周一", "周二", "周三", "周四", "周五", "周六", "周日")[d.dayOfWeek.value - 1]
+    return d.year.toString() + " 年 " + d.monthValue + " 月 " + d.dayOfMonth + " 日 · " + w
 }
 
 @Composable
@@ -443,21 +399,20 @@ private fun CommandTrigger(compact: Boolean, onCommand: () -> Unit) {
     val hovered by interaction.collectIsHoveredAsState()
     Row(
         Modifier
-            .width(if (compact) 42.dp else 244.dp)
-            .height(38.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(if (hovered) C.elev else C.panelSoft.copy(alpha = .72f))
-            .border(1.dp, if (hovered) C.strokeStrong else C.strokeInput, RoundedCornerShape(12.dp))
+            .width(if (compact) 36.dp else 208.dp)
+            .height(32.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(C.panel)
+            .border(1.dp, if (hovered) C.strokeStrong else C.line, RoundedCornerShape(8.dp))
             .clickable(interactionSource = interaction, indication = null, onClick = onCommand)
-            .padding(horizontal = if (compact) 0.dp else 11.dp),
+            .padding(horizontal = if (compact) 0.dp else 10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = if (compact) Arrangement.Center else Arrangement.spacedBy(8.dp),
+        horizontalArrangement = if (compact) Arrangement.Center else Arrangement.spacedBy(7.dp),
     ) {
-        Icon(Icons.Outlined.Search, null, tint = if (hovered) C.accSoft else C.tx3, modifier = Modifier.size(15.dp))
+        Icon(Icons.Outlined.Search, null, tint = C.tx3, modifier = Modifier.size(14.dp))
         if (!compact) {
             Text("搜索实例、页面或命令", color = C.tx3, fontSize = T.s11, modifier = Modifier.weight(1f), maxLines = 1)
-            KeyCap("Ctrl")
-            KeyCap("K")
+            KeyCap("Ctrl K")
         }
     }
 }
@@ -510,13 +465,13 @@ private fun AccountChip(state: State, model: LauncherModel) {
     Box {
         Row(
             Modifier
-                .height(44.dp)
-                .clip(RoundedCornerShape(14.dp))
-                .background(if (state.accountMenuOpen) C.accBg else C.panelSoft.copy(alpha = .78f))
+                .height(32.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .background(if (state.accountMenuOpen) C.accBg else C.panel)
                 .border(
                     1.dp,
-                    if (state.accountMenuOpen) C.acc.copy(alpha = .5f) else if (hovered) C.strokeStrong else C.strokeInput,
-                    RoundedCornerShape(14.dp),
+                    if (state.accountMenuOpen) C.acc.copy(alpha = .5f) else if (hovered) C.strokeStrong else C.line,
+                    RoundedCornerShape(18.dp),
                 )
                 .clickable(interactionSource = interaction, indication = null) { model.toggleAccountMenu() }
                 .padding(start = 6.dp, end = 9.dp),
@@ -525,7 +480,7 @@ private fun AccountChip(state: State, model: LauncherModel) {
         ) {
             if (acc != null) {
                 Box {
-                    Avatar(acc, 28.dp)
+                    Avatar(acc, 24.dp)
                     Box(
                         Modifier
                             .align(Alignment.BottomEnd)
@@ -555,7 +510,7 @@ private fun AccountChip(state: State, model: LauncherModel) {
             expanded = state.accountMenuOpen,
             onDismiss = { model.closeAccountMenu() },
             alignment = Alignment.TopEnd,
-            offset = IntOffset(0, 46),
+            offset = IntOffset(0, 36),
             width = 310.dp,
         ) {
             MenuHeader("账号")
@@ -616,11 +571,11 @@ private fun AccountChip(state: State, model: LauncherModel) {
 private data class NavEntry(val page: Page, val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
 
 private val navGroups = listOf(
-    "世界" to listOf(
+    "浏览" to listOf(
         NavEntry(Page.HOME, "工作台", Icons.Outlined.Home),
         NavEntry(Page.INSTANCES, "实例库", Icons.Outlined.GridView),
     ),
-    "探索" to listOf(
+    "内容" to listOf(
         NavEntry(Page.STORE, "内容工坊", Icons.Outlined.Download),
     ),
     "系统" to listOf(
@@ -632,96 +587,96 @@ private val navGroups = listOf(
 private fun NavRail(state: State, model: LauncherModel, compact: Boolean, onCommand: () -> Unit) {
     Column(
         Modifier
-            .width(if (compact) 76.dp else 218.dp)
+            .width(if (compact) 76.dp else 212.dp)
             .fillMaxHeight()
-            .shadow(30.dp, RoundedCornerShape(26.dp), ambientColor = Color.Black.copy(alpha = .4f))
-            .clip(RoundedCornerShape(26.dp))
-            .background(
-                Brush.verticalGradient(
-                    listOf(Color(0xFF0B1224), Color(0xFF080D19)),
-                ),
-            )
-            .border(1.dp, Color.White.copy(alpha = .06f), RoundedCornerShape(26.dp))
-            .padding(horizontal = if (compact) 10.dp else 13.dp, vertical = 15.dp),
-        verticalArrangement = Arrangement.spacedBy(3.dp),
+            .background(C.panel)
+            .border(width = 1.dp, color = C.line)
+            .padding(horizontal = if (compact) 10.dp else 12.dp, vertical = 14.dp),
     ) {
         Row(
-            Modifier.fillMaxWidth().height(56.dp).padding(horizontal = if (compact) 0.dp else 4.dp),
+            Modifier.fillMaxWidth().height(34.dp).padding(horizontal = if (compact) 0.dp else 4.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = if (compact) Arrangement.Center else Arrangement.spacedBy(10.dp),
+            horizontalArrangement = if (compact) Arrangement.Center else Arrangement.spacedBy(9.dp),
         ) {
-            AuroraMark(36)
+            AuroraMark(28)
             if (!compact) {
-                Column {
-                    Text("AURORA", color = C.tx1, fontSize = 15.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.4.sp)
-                    Text("MINECRAFT LAUNCHER", color = C.tx4, fontSize = 7.5.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.2.sp)
-                }
+                Text("Minecraft", color = C.tx1, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.weight(1f))
+                Text("v4", color = C.tx3, fontSize = 10.5.sp)
             }
         }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(18.dp))
         navGroups.forEach { (group, entries) ->
             if (!compact) {
                 Text(
                     group,
-                    color = C.tx4.copy(alpha = .86f),
-                    fontSize = 9.5.sp,
+                    color = C.tx4,
+                    fontSize = 10.sp,
                     fontWeight = FontWeight.Medium,
-                    letterSpacing = 2.sp,
-                    modifier = Modifier.padding(start = 12.dp, top = 11.dp, bottom = 4.dp),
+                    letterSpacing = 1.6.sp,
+                    modifier = Modifier.padding(start = 10.dp, top = 12.dp, bottom = 5.dp),
                 )
             } else {
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(8.dp))
             }
             entries.forEach { entry ->
                 val on = state.page == entry.page ||
                     (entry.page == Page.INSTANCES && (state.page == Page.DETAIL || state.page == Page.WIZARD))
                 NavItem(entry, on, compact) { model.openPage(entry.page) }
             }
-        }
-        Spacer(Modifier.height(16.dp))
-        if (compact) {
-            IconBtn(Icons.Outlined.Add, "新建实例", { model.openWizard() }, size = 42.dp, bordered = true, tint = C.accSoft)
-        } else {
-            Btn(
-                "新建实例",
-                { model.openWizard() },
-                Modifier.fillMaxWidth(),
-                BtnKind.PRIMARY,
-                38.dp,
-                icon = Icons.Outlined.Add,
-                fontSize = 12f,
-            )
+            if (group == "系统" && !compact) {
+                NavAction("控制台", Icons.Outlined.Terminal) { model.toggleConsole() }
+            }
         }
         Spacer(Modifier.weight(1f))
         if (!compact) {
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .height(38.dp)
-                    .clip(RoundedCornerShape(11.dp))
-                    .background(C.inset.copy(alpha = .72f))
-                    .border(1.dp, C.strokeInput, RoundedCornerShape(11.dp))
+                    .height(30.dp)
+                    .clip(RoundedCornerShape(7.dp))
+                    .background(C.inset)
                     .clickable(onClick = onCommand)
-                    .padding(horizontal = 10.dp),
+                    .padding(horizontal = 9.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(7.dp),
             ) {
-                Icon(Icons.Outlined.Keyboard, null, tint = C.accSoft, modifier = Modifier.size(14.dp))
-                Text("快速命令", color = C.tx3, fontSize = T.s10, modifier = Modifier.weight(1f))
+                Icon(Icons.Outlined.Keyboard, null, tint = C.tx3, modifier = Modifier.size(13.dp))
+                Text("命令面板", color = C.tx3, fontSize = T.s10, modifier = Modifier.weight(1f))
                 KeyCap("Ctrl K")
             }
             Spacer(Modifier.height(10.dp))
         }
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = if (compact) 0.dp else 10.dp, vertical = 4.dp),
+            Modifier.fillMaxWidth().padding(horizontal = if (compact) 0.dp else 10.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = if (compact) Arrangement.Center else Arrangement.spacedBy(7.dp),
+            horizontalArrangement = if (compact) Arrangement.Center else Arrangement.spacedBy(6.dp),
         ) {
-            StatusDot(C.ok.copy(alpha = .8f))
+            StatusDot(C.ok)
             if (!compact) {
-                Text("v0.1 · Aurora", color = C.tx4, fontSize = 9.5.sp, letterSpacing = .4.sp)
+                Text("运行正常 · v0.4.0", color = C.tx4, fontSize = 10.5.sp)
             }
         }
+    }
+}
+
+@Composable
+private fun NavAction(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    val hovered by interaction.collectIsHoveredAsState()
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(34.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(if (hovered) C.hover else Color.Transparent)
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(icon, label, tint = C.tx3, modifier = Modifier.size(16.dp))
+        Text(label, color = C.tx2, fontSize = T.s125)
     }
 }
 
@@ -729,51 +684,36 @@ private fun NavRail(state: State, model: LauncherModel, compact: Boolean, onComm
 private fun NavItem(entry: NavEntry, on: Boolean, compact: Boolean, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
-    val bg by animateColorAsState(
-        when {
-            on -> C.accBgStrong
-            hovered -> C.hover.copy(alpha = .72f)
-            else -> Color.Transparent
-        },
-        label = "navBg",
-    )
     Row(
         Modifier
             .fillMaxWidth()
-            .height(44.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(if (on) Brush.horizontalGradient(listOf(bg, C.accBg.copy(alpha = .35f))) else SolidColor(bg))
-            .border(1.dp, if (on) C.acc.copy(alpha = .22f) else Color.Transparent, RoundedCornerShape(12.dp))
+            .height(34.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(
+                when {
+                    on -> C.accBg
+                    hovered -> C.hover
+                    else -> Color.Transparent
+                },
+            )
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
-            .padding(horizontal = if (compact) 0.dp else 9.dp),
+            .padding(horizontal = if (compact) 0.dp else 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = if (compact) Arrangement.Center else Arrangement.spacedBy(10.dp),
     ) {
-        Box(
-            Modifier
-                .size(28.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(if (on) C.acc.copy(alpha = .16f) else Color.Transparent),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                entry.icon,
-                entry.label,
-                tint = if (on) C.cyanSoft else if (hovered) C.tx1 else C.tx3,
-                modifier = Modifier.size(17.dp),
-            )
-        }
+        Icon(
+            entry.icon,
+            entry.label,
+            tint = if (on) C.acc else C.tx3,
+            modifier = Modifier.size(16.dp),
+        )
         if (!compact) {
             Text(
                 entry.label,
-                color = if (on) C.tx1 else C.tx2,
+                color = if (on) C.accSoft else C.tx2,
                 fontSize = T.s125,
                 fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
             )
-            Spacer(Modifier.weight(1f))
-            if (on) {
-                Box(Modifier.size(5.dp).clip(CircleShape).background(C.cyan))
-            }
         }
     }
 }

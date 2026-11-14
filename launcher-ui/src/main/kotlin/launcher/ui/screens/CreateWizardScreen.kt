@@ -311,7 +311,7 @@ private fun StepLabel(step: Int, label: String, active: Boolean) {
         ) {
             Text(
                 "$step",
-                color = if (active) Color(0xFF0A1020) else C.tx4,
+                color = if (active) Color.White else C.tx4,
                 fontSize = 11.sp,
                 lineHeight = 12.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,

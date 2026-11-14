@@ -113,22 +113,16 @@ fun LaunchBar(state: State, model: LauncherModel, compact: Boolean) {
     Row(
         Modifier
             .fillMaxWidth()
-            .height(84.dp)
-            .shadow(34.dp, RoundedCornerShape(24.dp), ambientColor = Color.Black.copy(alpha = .5f))
-            .clip(RoundedCornerShape(24.dp))
-            .background(
-                Brush.linearGradient(
-                    listOf(Color(0xFF111B32), Color(0xFF0A101F)),
-                ),
-            )
-            .border(1.dp, Color.White.copy(alpha = .075f), RoundedCornerShape(24.dp))
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .height(68.dp)
+            .background(C.panel)
+            .border(width = 1.dp, color = C.line)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         InstanceChip(state, model, compact)
         if (!compact) {
-            Box(Modifier.width(1.dp).height(38.dp).background(Color.White.copy(alpha = .07f)))
+            Box(Modifier.width(1.dp).height(32.dp).background(C.line))
             DockStatus(state, Modifier.weight(1f))
         } else {
             CompactDockStatus(state, Modifier.weight(1f))
@@ -149,14 +143,14 @@ private fun InstanceChip(state: State, model: LauncherModel, compact: Boolean) {
     Box {
         Row(
             Modifier
-                .height(62.dp)
-                .widthIn(min = if (compact) 220.dp else 290.dp, max = if (compact) 290.dp else 380.dp)
-                .clip(RoundedCornerShape(17.dp))
-                .background(if (state.instanceMenuOpen) C.accBg else if (hovered) C.elev.copy(alpha = .7f) else Color.Transparent)
+                .height(46.dp)
+                .widthIn(min = if (compact) 220.dp else 280.dp, max = if (compact) 290.dp else 360.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(if (state.instanceMenuOpen) C.accBg else if (hovered) C.hover else Color.Transparent)
                 .border(
                     1.dp,
-                    if (state.instanceMenuOpen) C.acc.copy(alpha = .28f) else if (hovered) Color.White.copy(alpha = .08f) else Color.Transparent,
-                    RoundedCornerShape(17.dp),
+                    if (state.instanceMenuOpen) C.blueLine else Color.Transparent,
+                    RoundedCornerShape(10.dp),
                 )
                 .clickable(interactionSource = interaction, indication = null) {
                     if (inst == null) model.openWizard() else model.toggleInstanceMenu()
@@ -167,14 +161,10 @@ private fun InstanceChip(state: State, model: LauncherModel, compact: Boolean) {
         ) {
             if (inst != null) {
                 Box(
-                    Modifier
-                        .size(48.dp)
-                        .clip(RoundedCornerShape(13.dp))
-                        .background(Color.White.copy(alpha = .04f))
-                        .border(1.dp, Color.White.copy(alpha = .07f), RoundedCornerShape(13.dp)),
+                    Modifier.size(30.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    BlockIcon(inst.icon, 40.dp, radius = 10.dp)
+                    BlockIcon(inst.icon, 30.dp, radius = 8.dp)
                 }
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -538,7 +528,7 @@ private fun RunningButton(state: State, modifier: Modifier = Modifier) {
 
 @Composable
 private fun ReadyPlayButton(state: State, model: LauncherModel) {
-    val shape = RoundedCornerShape(15.dp)
+    val shape = RoundedCornerShape(10.dp)
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     val scale by animateFloatAsState(
@@ -546,15 +536,14 @@ private fun ReadyPlayButton(state: State, model: LauncherModel) {
         animationSpec = spring(dampingRatio = .72f, stiffness = 480f),
         label = "playScale",
     )
-    Box(Modifier.width(206.dp).height(50.dp)) {
+    Box(Modifier.width(176.dp).height(44.dp)) {
         Row(
             Modifier
                 .fillMaxSize()
                 .graphicsLayer { scaleX = scale; scaleY = scale }
                 .clip(shape)
-                .background(Brush.linearGradient(if (hovered) listOf(Color(0xFFA4B7FF), Color(0xFF4A66FF)) else listOf(C.gradStart, C.gradEnd)))
-                .border(1.dp, Color.White.copy(alpha = .2f), shape)
-                .shadow(24.dp, shape, ambientColor = C.accStrong.copy(alpha = .55f), spotColor = C.accStrong.copy(alpha = .55f)),
+                .background(if (hovered) C.accStrong else C.acc)
+                .shadow(8.dp, shape, ambientColor = C.acc.copy(alpha = .22f), spotColor = C.acc.copy(alpha = .22f)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(
@@ -566,21 +555,13 @@ private fun ReadyPlayButton(state: State, model: LauncherModel) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(9.dp),
             ) {
-                Box(
-                    Modifier.size(32.dp).clip(CircleShape).background(Color.White.copy(alpha = .18f)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(Icons.Filled.PlayArrow, null, tint = Color.White, modifier = Modifier.size(18.dp))
-                }
-                Column {
-                    Text("启动游戏", color = Color.White, fontSize = 13.5.sp, fontWeight = FontWeight.Bold, letterSpacing = .2.sp)
-                    Text("LAUNCH", color = Color.White.copy(alpha = .6f), fontSize = 7.5.sp, letterSpacing = 1.4.sp)
-                }
+                Icon(Icons.Filled.PlayArrow, null, tint = Color.White, modifier = Modifier.size(16.dp))
+                Text("启动游戏", color = Color.White, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold)
             }
             Box(Modifier.width(1.dp).height(22.dp).background(Color.White.copy(alpha = .16f)))
             Box(
                 Modifier
-                    .width(34.dp)
+                    .width(30.dp)
                     .fillMaxHeight()
                     .clickable { model.togglePlayMenu() },
                 contentAlignment = Alignment.Center,
@@ -733,12 +714,11 @@ fun ConsoleDrawer(state: State, model: LauncherModel) {
         Row(
             Modifier
                 .fillMaxWidth()
-                .height(32.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(C.panel.copy(alpha = .48f))
-                .border(1.dp, Color.White.copy(alpha = .055f), RoundedCornerShape(12.dp))
+                .height(34.dp)
+                .background(C.panelSoft)
+                .border(width = 1.dp, color = C.line)
                 .clickable { model.setConsoleExpanded(true) }
-                .padding(horizontal = 12.dp),
+                .padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -780,12 +760,11 @@ private fun ConsoleExpanded(state: State, model: LauncherModel) {
         Modifier
             .fillMaxWidth()
             .height(224.dp)
-            .clip(RoundedCornerShape(16.dp))
             .background(C.inset)
-            .border(1.dp, Color.White.copy(alpha = .07f), RoundedCornerShape(16.dp)),
+            .border(width = 1.dp, color = C.line),
     ) {
         Row(
-            Modifier.fillMaxWidth().height(42.dp).background(C.panel.copy(alpha = .8f)).padding(horizontal = 12.dp),
+            Modifier.fillMaxWidth().height(42.dp).background(C.panel).padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -860,7 +839,7 @@ private fun ConsoleExpanded(state: State, model: LauncherModel) {
                             )
                             Text(
                                 line.text,
-                                color = if (line.level == "ERROR") Color(0xFFFF9B93) else C.tx2,
+                                color = if (line.level == "ERROR") C.err else C.tx2,
                                 fontSize = 11.sp,
                                 fontFamily = FontFamily.Monospace,
                                 lineHeight = 15.sp,

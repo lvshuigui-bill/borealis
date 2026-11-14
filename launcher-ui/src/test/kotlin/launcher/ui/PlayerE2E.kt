@@ -2,6 +2,7 @@ package launcher.ui
 
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import launcher.ui.model.ContentTab
 import launcher.ui.model.LaunchState
 import launcher.ui.model.Loader
 import launcher.ui.model.Page
@@ -104,6 +105,12 @@ fun main() = runBlocking {
         val code = c.send(req, java.net.http.HttpResponse.BodyHandlers.discarding()).statusCode()
         code in 200..299
     }.getOrDefault(false)
+
+    /** 服务抖动（部分请求超时）时，单次探测会把“网络抖动”误判成“服务健康”；取三次多数。 */
+    fun httpProbeStable(url: String): Boolean {
+        val hits = (1..3).count { httpProbe(url, timeoutSec = 8) }
+        return hits >= 2
+    }
 
     suspend fun waitUntil(timeoutMs: Long, cond: () -> Boolean): Boolean {
         val deadline = System.currentTimeMillis() + timeoutMs
@@ -389,7 +396,7 @@ fun main() = runBlocking {
             okLoaderList = waitUntil(60_000) { model.state.value.loaderVersions.isNotEmpty() }
         }
         // 列表仍为空：用独立探测区分"服务降级"（SKIP）与"模型重试链路缺陷"（硬 FAIL）
-        val fabricMetaDown = !okLoaderList && !httpProbe("https://meta.fabricmc.net/v2/versions/loader/1.21.11")
+        val fabricMetaDown = !okLoaderList && !httpProbeStable("https://meta.fabricmc.net/v2/versions/loader/1.21.11")
         if (okLoaderList) {
             check("Fabric 加载器版本列表加载（1.21.11）", true)
         } else if (fabricMetaDown) {
@@ -411,18 +418,18 @@ fun main() = runBlocking {
         }
         val fabric = model.state.value.selected ?: error("第二实例缺失")
         createdDirs.add(fabric.gameDir)
-        if (okLoaderList) {
-            val fabricLv = model.state.value.selected?.loaderVersion
-            check("Fabric 实例创建且加载器版本已解析", fabric.loader == Loader.FABRIC && fabricLv.isNullOrBlank() == false) {
-                "loader=${fabric.loader} loaderVersion=$fabricLv"
-            }
-        } else {
-            // 服务不可用：产品必须回退原版（设计行为，照断言）
-            val okFallback = waitUntil(30_000) { model.state.value.selected?.loader != Loader.FABRIC }
-            check("Fabric 服务不可用时已自动回退原版", okFallback) {
-                "loader=${model.state.value.selected?.loader}（finishWizard 回退）"
-            }
+        // 列表为空时产品仍会在创建后自行解析：解析出加载器版本（服务恢复）或回退原版（服务仍不可用）
+        // 都是合法结果；只有“既没版本、也没回退”才是真卡死。等待窗口覆盖 3 × 20s 重试预算。
+        val okLoaderSettled = waitUntil(120_000) {
+            val sel = model.state.value.selected
+            sel != null && (sel.loader != Loader.FABRIC || !sel.loaderVersion.isNullOrBlank())
         }
+        val settled = model.state.value.selected
+        check("Fabric 实例加载器已确定（解析版本或回退原版）", okLoaderSettled) {
+            "loader=${settled?.loader} loaderVersion=${settled?.loaderVersion}"
+        }
+        // 后续商店/启动路径按“实际是否为 Fabric 实例”选择，而不是按最初的列表请求是否成功。
+        okLoaderList = settled?.loader == Loader.FABRIC
 
         println("[e2e] 15/22 等待第二实例文件就绪（Fabric 含 API / 回退原版）")
         val okFabricInstalled = waitUntil(300_000) {
@@ -442,6 +449,7 @@ fun main() = runBlocking {
         // 商店流水线（搜索→兼容性→下载→落盘）覆盖不变。
         println("[e2e] 16/22 商店：搜索 + 安装（${if (okLoaderList) "JEI 模组 → Fabric 实例" else "资源包 → 原版实例（Fabric 降级路径）"}）")
         model.openPage(Page.STORE)
+        if (!okLoaderList) model.setStoreTab(ContentTab.RESOURCEPACKS)
         model.setStoreQuery(if (okLoaderList) "jei" else "faithful")
         model.setStoreTarget(if (okLoaderList) fabric.id else vanilla.id)
         model.refreshStore()

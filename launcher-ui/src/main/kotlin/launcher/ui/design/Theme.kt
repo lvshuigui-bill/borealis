@@ -42,16 +42,34 @@ object C {
     val warnBg = Color(0xFFFFF4DF)
     val err = Color(0xFFC23B3B)
     val errBg = Color(0xFFFDECEC)
+    val dark = Color(0xFF20242E)
+
+    /** 卡片阴影的极轻两层（4% 不透明度）。 */
+    val shadow = Color(0x0A161A22)
+    val shadowPop = Color(0x1F161A22)
 }
 
 object D {
+    val r7 = 7.dp
+    val r9 = 9.dp
+    val r11 = 11.dp
+    val r14 = 14.dp
+    val r18 = 18.dp
+
+    // 兼容旧调用的圆角命名
     val r6 = 6.dp
     val r8 = 8.dp
     val r10 = 10.dp
     val r12 = 12.dp
-    val r14 = 14.dp
-    val r16 = 16.dp
-    val r20 = 20.dp
+    val r16 = 14.dp
+    val r20 = 18.dp
+
+    val pageH = 24.dp
+    val gap = 16.dp
+    val titlebar = 28.dp
+    val topbar = 56.dp
+    val sidebar = 212.dp
+    val dock = 68.dp
 }
 
 object T {
@@ -66,11 +84,13 @@ object T {
     val s14 = 14.sp
     val s15 = 15.sp
     val s16 = 16.sp
+    val s17 = 17.sp
     val s18 = 18.sp
+    val s19 = 19.sp
     val s20 = 20.sp
     val s22 = 22.sp
     val s26 = 26.sp
-    val page = 22.sp
+    val page = 15.sp
     val hero = 26.sp
 }
 
@@ -91,7 +111,7 @@ fun fmtDate(epochMs: Long?): String {
         d == today -> "今天 " + time.format(DateTimeFormatter.ofPattern("HH:mm"))
         d == today.minusDays(1) -> "昨天 " + time.format(DateTimeFormatter.ofPattern("HH:mm"))
         days < 7 -> days.toString() + " 天前"
-        else -> d.format(DateTimeFormatter.ofPattern("yyyy-MM-dd"))
+        else -> d.format(DateTimeFormatter.ofPattern("MM 月 dd 日"))
     }
 }
 
@@ -101,6 +121,12 @@ fun fmtElapsed(startedAtMs: Long?): String {
     if (startedAtMs == null) return "00:00"
     val sec = ((System.currentTimeMillis() - startedAtMs) / 1000).coerceAtLeast(0)
     return "%02d:%02d".format(sec / 60, sec % 60)
+}
+
+fun fmtElapsedLong(startedAtMs: Long?): String {
+    if (startedAtMs == null) return "00:00:00"
+    val sec = ((System.currentTimeMillis() - startedAtMs) / 1000).coerceAtLeast(0)
+    return "%02d:%02d:%02d".format(sec / 3600, (sec % 3600) / 60, sec % 60)
 }
 
 fun fmtPlayTime(seconds: Long): String {
@@ -136,7 +162,7 @@ fun fmtDownloads(n: Long): String = when {
 
 fun slugify(name: String, fallback: String): String {
     val ascii = name.lowercase()
-        .replace(Regex("[^a-z0-9\\u4e00-\\u9fa5]+"), "-")
+        .replace(Regex("[^a-z0-9\u4e00-\u9fa5]+"), "-")
         .trim('-')
     return ascii.ifBlank { fallback }.take(40)
 }

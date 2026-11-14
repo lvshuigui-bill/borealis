@@ -1,16 +1,21 @@
 package launcher.ui.design
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ScrollbarStyle
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -24,6 +29,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -38,7 +44,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.DropdownMenu
@@ -53,11 +58,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -82,18 +94,35 @@ import java.awt.image.BufferedImage
 import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
 import javax.imageio.ImageIO
+import kotlin.math.roundToInt
 
 // ---------------------------------------------------------------------------
-// 容器
+// 卡片 / 分隔
 // ---------------------------------------------------------------------------
 
+/** 白卡片：1px 描边 + 极轻阴影，圆角 14。 */
 @Composable
-fun SurfaceCard(modifier: Modifier = Modifier, padding: Dp = 16.dp, content: @Composable ColumnScope.() -> Unit) {
+fun SurfaceCard(
+    modifier: Modifier = Modifier,
+    padding: Dp = 16.dp,
+    radius: Dp = D.r14,
+    border: Color = C.line,
+    elevation: Dp = 2.dp,
+    onClick: (() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val shape = RoundedCornerShape(radius)
+    val interaction = remember { MutableInteractionSource() }
     Column(
         modifier
-            .clip(RoundedCornerShape(D.r16))
+            .then(if (elevation > 0.dp) Modifier.shadow(elevation, shape, ambientColor = C.shadow, spotColor = C.shadow) else Modifier)
+            .clip(shape)
             .background(C.surface)
-            .border(1.dp, C.line, RoundedCornerShape(D.r16))
+            .border(1.dp, border, shape)
+            .then(
+                if (onClick != null) Modifier.clickable(interactionSource = interaction, indication = null, onClick = onClick)
+                else Modifier,
+            )
             .padding(padding),
         content = content,
     )
@@ -105,15 +134,29 @@ fun Divider(modifier: Modifier = Modifier, color: Color = C.line) {
 }
 
 @Composable
-fun VDivider(height: Dp = 16.dp) {
-    Box(Modifier.width(1.dp).height(height).background(C.line))
+fun VDivider(height: Dp = 16.dp, color: Color = C.line) {
+    Box(Modifier.width(1.dp).height(height).background(color))
+}
+
+@Composable
+fun SectionTitle(title: String, modifier: Modifier = Modifier, trailing: @Composable RowScope.() -> Unit = {}) {
+    Row(modifier.fillMaxWidth().height(22.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, color = C.tx1, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.weight(1f))
+        trailing()
+    }
+}
+
+@Composable
+fun FieldLabel(text: String, modifier: Modifier = Modifier) {
+    Text(text, color = C.tx3, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = .6.sp, modifier = modifier)
 }
 
 // ---------------------------------------------------------------------------
 // 按钮
 // ---------------------------------------------------------------------------
 
-enum class BtnKind { PRIMARY, SECONDARY, GHOST, DANGER }
+enum class BtnKind { PRIMARY, SECONDARY, GHOST, DANGER, DANGER_SOFT, PROGRESS }
 
 @Composable
 fun Btn(
@@ -128,19 +171,23 @@ fun Btn(
     enabled: Boolean = true,
     progress: Float? = null,
 ) {
-    val shape = RoundedCornerShape(D.r10)
+    val shape = RoundedCornerShape(if (height >= 38.dp) D.r10 else D.r9)
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     val bg = when (kind) {
         BtnKind.PRIMARY -> if (hovered) C.blue600 else C.blue
-        BtnKind.SECONDARY -> if (hovered) C.surface3 else C.surface
+        BtnKind.SECONDARY -> if (hovered) C.surface2 else C.surface
         BtnKind.GHOST -> if (hovered) C.surface3 else Color.Transparent
         BtnKind.DANGER -> if (hovered) Color(0xFFA82F2F) else C.err
+        BtnKind.DANGER_SOFT -> if (hovered) Color(0xFFFBE1E1) else C.errBg
+        BtnKind.PROGRESS -> if (hovered) Color(0xFFE7EEFF) else C.blue50
     }
     val fg = when (kind) {
         BtnKind.PRIMARY, BtnKind.DANGER -> Color.White
         BtnKind.SECONDARY -> C.tx1
         BtnKind.GHOST -> C.tx2
+        BtnKind.DANGER_SOFT -> C.err
+        BtnKind.PROGRESS -> C.blue700
     }
     Box(
         modifier
@@ -148,45 +195,54 @@ fun Btn(
             .clip(shape)
             .background(bg)
             .then(
-                if (kind == BtnKind.SECONDARY) Modifier.border(1.dp, if (hovered) C.line3 else C.line2, shape)
-                else Modifier,
+                when (kind) {
+                    BtnKind.SECONDARY -> Modifier.border(1.dp, if (hovered) C.line3 else C.line2, shape)
+                    BtnKind.DANGER_SOFT -> Modifier.border(1.dp, Color(0xFFF6D2D2), shape)
+                    BtnKind.PROGRESS -> Modifier.border(1.dp, C.blueLine, shape)
+                    else -> Modifier
+                },
             )
             .then(
-                if (kind == BtnKind.PRIMARY) Modifier.shadow(1.dp, shape)
+                if (kind == BtnKind.PRIMARY || kind == BtnKind.SECONDARY) Modifier.shadow(1.dp, shape, ambientColor = C.shadow, spotColor = C.shadow)
                 else Modifier,
             )
             .clickable(interactionSource = interaction, indication = null, enabled = enabled, onClick = onClick)
-            .padding(horizontal = if (height <= 30.dp) 10.dp else 14.dp),
+            .padding(horizontal = if (height <= 30.dp) 10.dp else 13.dp),
         contentAlignment = Alignment.Center,
     ) {
-        if (progress != null) {
+        if (kind == BtnKind.PROGRESS) {
             Box(
                 Modifier
                     .matchParentSize()
                     .clip(shape)
-                    .background(Color.White.copy(alpha = .22f))
+                    .background(C.blue100)
+                    .fillMaxWidth((progress ?: 0f).coerceIn(0f, 1f)),
+            )
+        } else if (progress != null && kind == BtnKind.PRIMARY) {
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .clip(shape)
+                    .background(Color.White.copy(alpha = .18f))
                     .fillMaxWidth(progress.coerceIn(0f, 1f)),
             )
         }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-        ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
             if (icon != null) {
-                Icon(icon, null, tint = fg.copy(alpha = if (enabled) 1f else .45f), modifier = Modifier.size(if (height <= 30.dp) 13.dp else 15.dp))
+                Icon(icon, null, tint = fg.copy(alpha = if (enabled) 1f else .42f), modifier = Modifier.size(if (height <= 30.dp) 13.dp else 14.dp))
                 Spacer(Modifier.width(6.dp))
             }
             Text(
                 text,
-                color = fg.copy(alpha = if (enabled) 1f else .45f),
+                color = fg.copy(alpha = if (enabled) 1f else .42f),
                 fontSize = fontSize.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             if (trailing != null) {
-                Spacer(Modifier.width(4.dp))
-                Icon(trailing, null, tint = fg.copy(alpha = .75f), modifier = Modifier.size(12.dp))
+                Spacer(Modifier.width(5.dp))
+                Icon(trailing, null, tint = fg.copy(alpha = .72f), modifier = Modifier.size(12.dp))
             }
         }
     }
@@ -206,7 +262,7 @@ fun IconBtn(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
-    val shape = RoundedCornerShape(D.r8)
+    val shape = RoundedCornerShape(if (bordered) D.r9 else D.r7)
     Box(
         modifier
             .size(size)
@@ -214,12 +270,17 @@ fun IconBtn(
             .background(
                 when {
                     !enabled -> Color.Transparent
-                    hovered -> C.surface3
+                    hovered -> if (bordered) C.surface2 else C.surface3
                     bordered -> C.surface
                     else -> Color.Transparent
                 },
             )
-            .then(if (bordered) Modifier.border(1.dp, C.line2, shape) else Modifier)
+            .then(
+                if (bordered) Modifier
+                    .border(1.dp, if (hovered) C.line3 else C.line2, shape)
+                    .shadow(1.dp, shape, ambientColor = C.shadow, spotColor = C.shadow)
+                else Modifier,
+            )
             .clickable(interactionSource = interaction, indication = null, enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -233,21 +294,21 @@ fun TextAction(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
-    tint: Color = C.blue700,
+    tint: Color = C.blue,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     Row(
         modifier
-            .clip(RoundedCornerShape(D.r6))
+            .clip(RoundedCornerShape(D.r7))
             .background(if (hovered) C.blue50 else Color.Transparent)
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
-            .padding(horizontal = 7.dp, vertical = 3.dp),
+            .padding(horizontal = 6.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         if (icon != null) Icon(icon, null, tint = tint, modifier = Modifier.size(12.dp))
-        Text(text, color = tint, fontSize = T.s115, fontWeight = FontWeight.SemiBold)
+        Text(text, color = tint, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -255,27 +316,39 @@ fun TextAction(
 // 标签 / 状态
 // ---------------------------------------------------------------------------
 
-enum class Tone { BLUE, OK, WARN, ERR, GRAY }
+enum class Tone { BLUE, OK, WARN, ERR, GRAY, LINE }
 
 @Composable
-fun Chip(text: String, tone: Tone = Tone.GRAY, modifier: Modifier = Modifier, icon: ImageVector? = null) {
+fun Chip(
+    text: String,
+    tone: Tone = Tone.GRAY,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    dot: Boolean = false,
+    height: Dp = 22.dp,
+    fontSize: Float = 11f,
+) {
     val (bg, fg) = when (tone) {
         Tone.BLUE -> C.blue50 to C.blue700
         Tone.OK -> C.okBg to C.ok
         Tone.WARN -> C.warnBg to C.warn
         Tone.ERR -> C.errBg to C.err
         Tone.GRAY -> C.surface3 to C.tx2
+        Tone.LINE -> C.surface to C.tx2
     }
     Row(
         modifier
-            .clip(RoundedCornerShape(D.r6))
+            .height(height)
+            .clip(RoundedCornerShape(6.dp))
             .background(bg)
-            .padding(horizontal = 7.dp, vertical = 2.dp),
+            .then(if (tone == Tone.LINE) Modifier.border(1.dp, C.line2, RoundedCornerShape(6.dp)) else Modifier)
+            .padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
+        if (dot) StatusDot(fg, size = 5.dp)
         if (icon != null) Icon(icon, null, tint = fg, modifier = Modifier.size(11.dp))
-        Text(text, color = fg, fontSize = T.s10, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Text(text, color = fg, fontSize = fontSize.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
 
@@ -295,6 +368,7 @@ fun SearchField(
     placeholder: String,
     modifier: Modifier = Modifier,
     height: Dp = 34.dp,
+    fontSize: Float = 12.5f,
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -303,14 +377,14 @@ fun SearchField(
         value = value,
         onValueChange = onValueChange,
         singleLine = true,
-        textStyle = TextStyle(color = C.tx1, fontSize = T.s125),
+        textStyle = TextStyle(color = C.tx1, fontSize = fontSize.sp),
         cursorBrush = SolidColor(C.blue),
         interactionSource = interaction,
         modifier = modifier
             .height(height)
-            .clip(RoundedCornerShape(D.r8))
+            .clip(RoundedCornerShape(D.r9))
             .background(C.surface)
-            .border(1.dp, if (focused) C.blue else C.line2, RoundedCornerShape(D.r8)),
+            .border(1.dp, if (focused) C.blue else C.line2, RoundedCornerShape(D.r9)),
         decorationBox = { inner ->
             Row(
                 Modifier.fillMaxSize().padding(horizontal = 10.dp),
@@ -320,7 +394,7 @@ fun SearchField(
                 Icon(Icons.Outlined.Search, null, tint = C.tx3, modifier = Modifier.size(14.dp))
                 Box(Modifier.weight(1f)) {
                     if (value.isEmpty()) {
-                        Text(placeholder, color = C.tx4, fontSize = T.s125, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(placeholder, color = C.tx4, fontSize = fontSize.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     inner()
                 }
@@ -339,9 +413,10 @@ fun SelectField(
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
     width: Dp = 140.dp,
-    height: Dp = 32.dp,
+    height: Dp = 34.dp,
     enabled: Boolean = true,
     fontSize: Float = 12f,
+    label: String? = null,
 ) {
     var open by remember { mutableStateOf(false) }
     val interaction = remember { MutableInteractionSource() }
@@ -351,32 +426,37 @@ fun SelectField(
             Modifier
                 .width(width)
                 .height(height)
-                .clip(RoundedCornerShape(D.r8))
+                .clip(RoundedCornerShape(D.r9))
                 .background(C.surface)
-                .border(1.dp, if (open || hovered) C.line3 else C.line2, RoundedCornerShape(D.r8))
+                .border(1.dp, if (open || hovered) C.line3 else C.line2, RoundedCornerShape(D.r9))
+                .shadow(1.dp, RoundedCornerShape(D.r9), ambientColor = C.shadow, spotColor = C.shadow)
                 .clickable(interactionSource = interaction, indication = null, enabled = enabled) { open = true }
-                .padding(horizontal = 9.dp),
+                .padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            if (label != null) {
+                Text(label + " ", color = C.tx3, fontSize = fontSize.sp, maxLines = 1)
+            }
             Text(
                 text,
                 color = if (enabled) C.tx1 else C.tx3,
                 fontSize = fontSize.sp,
+                fontWeight = if (label != null) FontWeight.SemiBold else FontWeight.Normal,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
-            Icon(Icons.Outlined.ExpandMore, null, tint = C.tx3, modifier = Modifier.size(13.dp))
+            Icon(Icons.Outlined.ExpandMore, null, tint = C.tx3, modifier = Modifier.size(12.dp))
         }
         DropdownMenu(
             expanded = open,
             onDismissRequest = { open = false },
             offset = DpOffset(0.dp, 4.dp),
-            modifier = Modifier.width(width).heightIn(max = 300.dp),
-            shape = RoundedCornerShape(D.r10),
+            modifier = Modifier.width(width).heightIn(max = 320.dp),
+            shape = RoundedCornerShape(D.r11),
             containerColor = C.surface,
             tonalElevation = 0.dp,
-            shadowElevation = 12.dp,
+            shadowElevation = 14.dp,
             border = BorderStroke(1.dp, C.line),
         ) {
             options.forEach { o ->
@@ -387,19 +467,19 @@ fun SelectField(
 }
 
 @Composable
-fun ToggleSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+fun ToggleSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     Box(
         modifier
-            .width(32.dp)
-            .height(18.dp)
+            .width(30.dp)
+            .height(17.dp)
             .clip(RoundedCornerShape(9.dp))
             .background(if (checked) C.blue else C.line3)
-            .clickable { onCheckedChange(!checked) },
+            .clickable(enabled = enabled) { onCheckedChange(!checked) },
     ) {
         Box(
             Modifier
-                .padding(start = if (checked) 16.dp else 2.dp, top = 2.dp)
-                .size(14.dp)
+                .padding(start = if (checked) 15.dp else 2.dp, top = 2.dp)
+                .size(13.dp)
                 .clip(CircleShape)
                 .background(Color.White)
                 .shadow(1.dp, CircleShape),
@@ -411,26 +491,27 @@ fun ToggleSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier:
 fun CheckBox(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     Box(
         modifier
-            .size(16.dp)
+            .size(15.dp)
             .clip(RoundedCornerShape(4.dp))
             .background(if (checked) C.blue else C.surface)
-            .border(1.dp, if (checked) C.blue else C.line3, RoundedCornerShape(4.dp))
+            .border(1.5.dp, if (checked) C.blue else C.line3, RoundedCornerShape(4.dp))
             .clickable { onCheckedChange(!checked) },
         contentAlignment = Alignment.Center,
     ) {
-        if (checked) Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(10.dp))
+        if (checked) Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(9.dp))
     }
 }
 
 data class SegOption(val value: String, val label: String, val icon: ImageVector? = null)
 
 @Composable
-fun Segmented(options: List<SegOption>, selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
+fun Segmented(options: List<SegOption>, selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier, height: Dp = 30.dp) {
     Row(
         modifier
-            .clip(RoundedCornerShape(D.r8))
+            .height(height)
+            .clip(RoundedCornerShape(D.r9))
             .background(C.surface3)
-            .border(1.dp, C.line, RoundedCornerShape(D.r8))
+            .border(1.dp, C.line, RoundedCornerShape(D.r9))
             .padding(2.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
@@ -438,16 +519,23 @@ fun Segmented(options: List<SegOption>, selected: String, onSelect: (String) -> 
             val on = o.value == selected
             Row(
                 Modifier
-                    .clip(RoundedCornerShape(D.r6))
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(D.r7))
                     .background(if (on) C.surface else Color.Transparent)
-                    .then(if (on) Modifier.shadow(1.dp, RoundedCornerShape(D.r6)) else Modifier)
+                    .then(if (on) Modifier.shadow(1.dp, RoundedCornerShape(D.r7), ambientColor = C.shadow, spotColor = C.shadow) else Modifier)
                     .clickable { onSelect(o.value) }
-                    .padding(horizontal = 9.dp, vertical = 5.dp),
+                    .padding(horizontal = 9.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(5.dp),
             ) {
                 if (o.icon != null) Icon(o.icon, null, tint = if (on) C.blue else C.tx3, modifier = Modifier.size(13.dp))
-                Text(o.label, color = if (on) C.tx1 else C.tx3, fontSize = T.s115, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal)
+                Text(
+                    o.label,
+                    color = if (on) C.tx1 else C.tx3,
+                    fontSize = 11.5.sp,
+                    fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
+                    maxLines = 1,
+                )
             }
         }
     }
@@ -466,6 +554,48 @@ fun ProgressBar(progress: Float, modifier: Modifier = Modifier, height: Dp = 4.d
     }
 }
 
+/** 原型里的 6px 轨道 + 白心蓝边滑块；steps 为区间内的档位。 */
+@Composable
+fun SimpleSlider(
+    value: Float,
+    range: ClosedFloatingPointRange<Float>,
+    steps: Int,
+    onValueChange: (Float) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var trackWidth by remember { mutableStateOf(1f) }
+    fun snap(x: Float): Float {
+        val f = ((x - range.start) / (range.endInclusive - range.start)).coerceIn(0f, 1f)
+        val stepCount = (steps - 1).coerceAtLeast(1)
+        val snapped = (f * stepCount).roundToInt() / stepCount.toFloat()
+        return range.start + snapped * (range.endInclusive - range.start)
+    }
+    Canvas(
+        modifier
+            .fillMaxWidth()
+            .height(20.dp)
+            .pointerInput(range, steps) {
+                detectTapGestures { offset -> onValueChange(snap(offset.x)) }
+            }
+            .pointerInput(range, steps) {
+                detectDragGestures { change, _ ->
+                    change.consume()
+                    onValueChange(snap(change.position.x))
+                }
+            },
+    ) {
+        trackWidth = size.width
+        val cy = size.height / 2
+        val radius = 3.dp.toPx()
+        drawRoundRect(C.surface3, topLeft = Offset(0f, cy - radius), size = Size(size.width, radius * 2), cornerRadius = CornerRadius(radius))
+        val fraction = ((value - range.start) / (range.endInclusive - range.start)).coerceIn(0f, 1f)
+        val x = size.width * fraction
+        drawRoundRect(C.blue, topLeft = Offset(0f, cy - radius), size = Size(x, radius * 2), cornerRadius = CornerRadius(radius))
+        drawCircle(Color.White, 8.dp.toPx(), Offset(x, cy))
+        drawCircle(C.blue, 8.dp.toPx(), Offset(x, cy), style = Stroke(2.dp.toPx()))
+    }
+}
+
 // ---------------------------------------------------------------------------
 // 菜单
 // ---------------------------------------------------------------------------
@@ -474,7 +604,7 @@ fun ProgressBar(progress: Float, modifier: Modifier = Modifier, height: Dp = 4.d
 fun MenuSurface(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier
-            .shadow(12.dp, RoundedCornerShape(D.r12), ambientColor = Color(0x1A161A22), spotColor = Color(0x1A161A22))
+            .shadow(16.dp, RoundedCornerShape(D.r12), ambientColor = C.shadowPop, spotColor = C.shadowPop)
             .clip(RoundedCornerShape(D.r12))
             .background(C.surface)
             .border(1.dp, C.line, RoundedCornerShape(D.r12))
@@ -491,32 +621,36 @@ fun MenuItem(
     danger: Boolean = false,
     selected: Boolean = false,
     enabled: Boolean = true,
+    shortcut: String? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     Row(
         Modifier
             .fillMaxWidth()
-            .height(32.dp)
-            .clip(RoundedCornerShape(D.r6))
+            .height(30.dp)
+            .clip(RoundedCornerShape(D.r7))
             .background(if (hovered || selected) C.blue50 else Color.Transparent)
             .clickable(interactionSource = interaction, indication = null, enabled = enabled, onClick = onClick)
             .padding(horizontal = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        if (icon != null) Icon(icon, null, tint = if (danger) C.err else C.tx3, modifier = Modifier.size(14.dp))
+        if (icon != null) Icon(icon, null, tint = if (danger) C.err else C.tx3, modifier = Modifier.size(13.dp))
         Text(
             label,
             color = when {
                 !enabled -> C.tx4
                 danger -> C.err
-                else -> C.tx1
+                selected -> C.blue700
+                else -> C.tx2
             },
-            fontSize = T.s125,
+            fontSize = 12.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
         )
+        if (shortcut != null) Text(shortcut, color = C.tx4, fontSize = 10.sp)
     }
 }
 
@@ -549,18 +683,35 @@ fun PopupMenu(
 // 图标 / 头像 / 图片
 // ---------------------------------------------------------------------------
 
+private val blockKeys = setOf("grass", "planks", "glowstone", "bookshelf", "tnt", "dirt", "fabric", "anvil", "blast", "glass")
+
 @Composable
 fun BlockIcon(key: String, size: Dp, modifier: Modifier = Modifier, radius: Dp = 10.dp) {
-    val safe = when (key) {
-        "grass", "planks", "glowstone", "bookshelf", "tnt", "dirt", "fabric", "anvil", "blast", "glass" -> key
-        else -> "grass"
-    }
+    val safe = if (key in blockKeys) key else "grass"
     Image(
         painter = painterResource("icons/b-" + safe + ".png"),
         contentDescription = null,
         modifier = modifier.size(size).clip(RoundedCornerShape(radius)),
         contentScale = ContentScale.Fit,
     )
+}
+
+/** 模组行图标：Fabric API 使用专门图标，其余按名称稳定映射到方块纹理。 */
+@Composable
+fun ModIcon(name: String, modId: String, size: Dp, modifier: Modifier = Modifier) {
+    val fabricApi = modId.contains("fabric-api", true) || name.contains("Fabric API", true)
+    if (fabricApi) {
+        Image(
+            painter = painterResource("icons/m-fabricapi.png"),
+            contentDescription = null,
+            modifier = modifier.size(size).clip(RoundedCornerShape(8.dp)),
+            contentScale = ContentScale.Fit,
+        )
+        return
+    }
+    val keys = listOf("fabric", "grass", "anvil", "glowstone", "bookshelf", "blast", "glass", "planks", "dirt")
+    val key = keys[(name.hashCode().let { if (it == Int.MIN_VALUE) 0 else kotlin.math.abs(it) }) % keys.size]
+    BlockIcon(key, size, modifier, radius = 8.dp)
 }
 
 @Composable
@@ -590,6 +741,8 @@ fun RemoteImage(
     radius: Dp = 10.dp,
     iconSize: Dp = 20.dp,
     contentScale: ContentScale = ContentScale.Crop,
+    placeholder: Color = C.surface3,
+    placeholderTint: Color = C.tx4,
 ) {
     var bitmap by remember(url) { mutableStateOf(url?.let { remoteCache[it] }) }
     LaunchedEffect(url) {
@@ -598,15 +751,36 @@ fun RemoteImage(
     Box(
         modifier
             .clip(RoundedCornerShape(radius))
-            .background(C.surface3),
+            .background(placeholder),
         contentAlignment = Alignment.Center,
     ) {
         val b = bitmap
         if (b != null) {
             Image(b, null, Modifier.fillMaxSize(), contentScale = contentScale, filterQuality = FilterQuality.Medium)
         } else {
-            Icon(Icons.Outlined.Image, null, tint = C.tx4, modifier = Modifier.size(iconSize))
+            Icon(Icons.Outlined.Image, null, tint = placeholderTint, modifier = Modifier.size(iconSize))
         }
+    }
+}
+
+/** 品牌立方体：单色等距方块，用在侧栏与关于页。 */
+@Composable
+fun CubeMark(size: Dp = 28.dp, modifier: Modifier = Modifier, color: Color = Color.White) {
+    Canvas(modifier.size(size)) {
+        val w = this.size.width
+        val h = this.size.height
+        val top = Path().apply {
+            moveTo(w / 2f, 0f); lineTo(w, h * .25f); lineTo(w / 2f, h * .5f); lineTo(0f, h * .25f); close()
+        }
+        val left = Path().apply {
+            moveTo(0f, h * .25f); lineTo(w / 2f, h * .5f); lineTo(w / 2f, h); lineTo(0f, h * .75f); close()
+        }
+        val right = Path().apply {
+            moveTo(w, h * .25f); lineTo(w / 2f, h * .5f); lineTo(w / 2f, h); lineTo(w, h * .75f); close()
+        }
+        drawPath(top, color)
+        drawPath(left, color.copy(alpha = .72f))
+        drawPath(right, color.copy(alpha = .46f))
     }
 }
 
@@ -628,17 +802,17 @@ fun EmptyState(
         verticalArrangement = Arrangement.Center,
     ) {
         Box(
-            Modifier.size(52.dp).clip(RoundedCornerShape(D.r14)).background(C.surface3),
+            Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(C.surface3),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, null, tint = C.tx3, modifier = Modifier.size(22.dp))
+            Icon(icon, null, tint = C.tx3, modifier = Modifier.size(19.dp))
         }
-        Spacer(Modifier.height(13.dp))
-        Text(title, color = C.tx1, fontSize = T.s14, fontWeight = FontWeight.SemiBold)
-        Spacer(Modifier.height(4.dp))
-        Text(desc, color = C.tx3, fontSize = T.s12, textAlign = TextAlign.Center, lineHeight = 18.sp)
+        Spacer(Modifier.height(10.dp))
+        Text(title, color = C.tx1, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(3.dp))
+        Text(desc, color = C.tx3, fontSize = 11.sp, textAlign = TextAlign.Center, lineHeight = 17.sp)
         if (action != null) {
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(10.dp))
             action()
         }
     }
@@ -654,7 +828,7 @@ fun Modal(
     Box(
         Modifier
             .fillMaxSize()
-            .background(Color(0x52000000))
+            .background(Color(0x4D161A22))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -665,10 +839,10 @@ fun Modal(
         Column(
             Modifier
                 .width(width)
-                .shadow(24.dp, RoundedCornerShape(D.r16), ambientColor = Color(0x1A161A22), spotColor = Color(0x1A161A22))
-                .clip(RoundedCornerShape(D.r16))
+                .shadow(28.dp, RoundedCornerShape(D.r18), ambientColor = C.shadowPop, spotColor = C.shadowPop)
+                .clip(RoundedCornerShape(D.r18))
                 .background(C.surface)
-                .border(1.dp, C.line, RoundedCornerShape(D.r16))
+                .border(1.dp, C.line, RoundedCornerShape(D.r18))
                 .pointerInput(Unit) {},
             content = content,
         )
@@ -678,14 +852,14 @@ fun Modal(
 @Composable
 fun DialogHeader(title: String, subtitle: String? = null, onClose: (() -> Unit)? = null) {
     Row(
-        Modifier.fillMaxWidth().padding(start = 20.dp, end = 14.dp, top = 16.dp, bottom = 12.dp),
+        Modifier.fillMaxWidth().padding(start = 22.dp, end = 16.dp, top = 18.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, color = C.tx1, fontSize = T.s15, fontWeight = FontWeight.SemiBold)
+            Text(title, color = C.tx1, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             if (subtitle != null) {
                 Spacer(Modifier.height(3.dp))
-                Text(subtitle, color = C.tx3, fontSize = T.s115, lineHeight = 17.sp)
+                Text(subtitle, color = C.tx3, fontSize = 11.5.sp, lineHeight = 17.sp)
             }
         }
         if (onClose != null) IconBtn(Icons.Outlined.Close, "关闭", onClose, tint = C.tx3)
@@ -700,7 +874,7 @@ fun VScrollColumn(modifier: Modifier = Modifier, content: @Composable ColumnScop
         VerticalScrollbar(
             adapter = rememberScrollbarAdapter(state),
             modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(6.dp),
-            style = androidx.compose.foundation.ScrollbarStyle(
+            style = ScrollbarStyle(
                 minimalHeight = 28.dp,
                 thickness = 5.dp,
                 shape = RoundedCornerShape(3.dp),
@@ -723,7 +897,7 @@ fun LazyScrollArea(
         VerticalScrollbar(
             adapter = rememberScrollbarAdapter(state),
             modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(6.dp),
-            style = androidx.compose.foundation.ScrollbarStyle(
+            style = ScrollbarStyle(
                 minimalHeight = 28.dp,
                 thickness = 5.dp,
                 shape = RoundedCornerShape(3.dp),
@@ -750,7 +924,18 @@ fun KeyCap(text: String) {
     )
 }
 
+/** 虚线卡（新建实例）。 */
+fun Modifier.dashedBorder(color: Color, radius: Dp, stroke: Dp = 1.5.dp): Modifier = drawBehind {
+    val pathRadius = CornerRadius(radius.toPx())
+    val strokeStyle = Stroke(
+        width = stroke.toPx(),
+        pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 5.dp.toPx())),
+    )
+    drawRoundRect(color = color, cornerRadius = pathRadius, style = strokeStyle)
+}
+
+/** 工具栏样式的小选择器前缀文本，例如「游戏版本」。 */
 @Composable
-fun FieldLabel(text: String, modifier: Modifier = Modifier) {
-    Text(text, color = C.tx3, fontSize = T.s11, fontWeight = FontWeight.SemiBold, letterSpacing = .4.sp, modifier = modifier)
+fun InlineLabel(text: String, modifier: Modifier = Modifier) {
+    Text(text, color = C.tx3, fontSize = 11.sp, modifier = modifier)
 }

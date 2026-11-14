@@ -1,20 +1,22 @@
 package launcher.ui.model
 
-import org.json.JSONArray
-import org.json.JSONObject
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
+import java.util.UUID
+import org.json.JSONArray
+import org.json.JSONObject
 
 /**
- * 启动器 UI 层持久化：实例、账号、设置。
+ * 用户配置持久化：实例、账号、设置与当前选择。
  *
- * 与游戏文件分离：文件都在 dataDir 下（versions / libraries / assets / instances），
- * 这里只保存“用户配置”。写入采用临时文件 + 原子移动，避免半截 JSON。
+ * 游戏文件保存在数据目录的 versions / libraries / assets / instances 下；
+ * 这里只保存「用户配置」，并沿用 ui-state.json 的结构，已有玩家数据无需迁移。
+ * 写入采用临时文件 + 原子移动，close() 会等待最后一笔写盘，避免退出丢状态。
  */
-class ConfigStore(private val dataDir: Path) {
+class ConfigRepository(private val dataDir: Path) {
 
-    data class Config(
+    data class Snapshot(
         val instances: List<Instance> = emptyList(),
         val accounts: List<Account> = emptyList(),
         val activeAccountId: String? = null,
@@ -24,55 +26,52 @@ class ConfigStore(private val dataDir: Path) {
 
     private val file: Path = dataDir.resolve("ui-state.json")
 
-    fun load(): Config {
-        if (!Files.isRegularFile(file)) return Config()
+    fun load(): Snapshot {
+        if (!Files.isRegularFile(file)) return Snapshot()
         return runCatching {
             val root = JSONObject(Files.readString(file))
             val instances = root.optJSONArray("instances")?.let { arr ->
                 (0 until arr.length()).mapNotNull { parseInstance(arr.optJSONObject(it)) }
-            } ?: emptyList()
+            }.orEmpty()
             val accounts = root.optJSONArray("accounts")?.let { arr ->
                 (0 until arr.length()).mapNotNull { parseAccount(arr.optJSONObject(it)) }
-            } ?: emptyList()
+            }.orEmpty()
             val settings = root.optJSONObject("settings")?.let { s ->
                 AppSettings(
-                    defaultMemoryMb = s.optInt("defaultMemoryMb", 4096),
-                    downloadConcurrency = s.optInt("downloadConcurrency", 12),
+                    defaultMemoryMb = s.optInt("defaultMemoryMb", 4096).coerceIn(512, 65536),
+                    downloadConcurrency = s.optInt("downloadConcurrency", 12).coerceIn(1, 32),
                     autoScrollConsole = s.optBoolean("autoScrollConsole", true),
                     showSnapshotsInWizard = s.optBoolean("showSnapshotsInWizard", false),
                     defaultJavaMajor = s.optInt("defaultJavaMajor", 0).takeIf { it > 0 },
                     fontScale = s.optDouble("fontScale", 1.0).toFloat().coerceIn(0.9f, 1.35f),
                 )
             } ?: AppSettings()
-            Config(
+            Snapshot(
                 instances = instances,
                 accounts = accounts,
                 activeAccountId = root.optString("activeAccountId").takeIf { it.isNotBlank() },
                 selectedId = root.optString("selectedId").takeIf { it.isNotBlank() },
                 settings = settings,
             )
-        }.getOrElse { Config() }
+        }.getOrElse { Snapshot() }
     }
 
     @Synchronized
-    fun save(config: Config) {
+    fun save(state: State) {
         val root = JSONObject()
         root.put("version", 1)
-        root.put("instances", JSONArray().apply { config.instances.forEach { put(instanceJson(it)) } })
-        root.put("accounts", JSONArray().apply { config.accounts.forEach { put(accountJson(it)) } })
-        root.put("activeAccountId", config.activeAccountId ?: "")
-        root.put("selectedId", config.selectedId ?: "")
-        root.put(
-            "settings",
-            JSONObject().apply {
-                put("defaultMemoryMb", config.settings.defaultMemoryMb)
-                put("downloadConcurrency", config.settings.downloadConcurrency)
-                put("autoScrollConsole", config.settings.autoScrollConsole)
-                put("showSnapshotsInWizard", config.settings.showSnapshotsInWizard)
-                put("defaultJavaMajor", config.settings.defaultJavaMajor ?: 0)
-                put("fontScale", config.settings.fontScale.toDouble())
-            },
-        )
+        root.put("instances", JSONArray().apply { state.instances.forEach { put(instanceJson(it)) } })
+        root.put("accounts", JSONArray().apply { state.accounts.forEach { put(accountJson(it)) } })
+        root.put("activeAccountId", state.activeAccountId ?: "")
+        root.put("selectedId", state.selectedId ?: "")
+        root.put("settings", JSONObject().apply {
+            put("defaultMemoryMb", state.settings.defaultMemoryMb)
+            put("downloadConcurrency", state.settings.downloadConcurrency)
+            put("autoScrollConsole", state.settings.autoScrollConsole)
+            put("showSnapshotsInWizard", state.settings.showSnapshotsInWizard)
+            put("defaultJavaMajor", state.settings.defaultJavaMajor ?: 0)
+            put("fontScale", state.settings.fontScale.toDouble())
+        })
         runCatching {
             Files.createDirectories(dataDir)
             val tmp = dataDir.resolve("ui-state.json.tmp")
@@ -101,12 +100,12 @@ class ConfigStore(private val dataDir: Path) {
 
     private fun parseInstance(o: JSONObject?): Instance? {
         o ?: return null
-        val name = o.optString("name")
-        val version = o.optString("versionId")
-        val dir = o.optString("dir")
+        val name = o.optString("name").trim()
+        val version = o.optString("versionId").trim()
+        val dir = o.optString("dir").trim()
         if (name.isBlank() || version.isBlank() || dir.isBlank()) return null
         return Instance(
-            id = o.optString("id").ifBlank { java.util.UUID.randomUUID().toString() },
+            id = o.optString("id").ifBlank { UUID.randomUUID().toString() },
             name = name,
             versionId = version,
             loader = runCatching { Loader.valueOf(o.optString("loader", "VANILLA")) }.getOrDefault(Loader.VANILLA),
@@ -134,16 +133,14 @@ class ConfigStore(private val dataDir: Path) {
 
     private fun parseAccount(o: JSONObject?): Account? {
         o ?: return null
-        val name = o.optString("name")
+        val name = o.optString("name").trim()
         if (name.isBlank()) return null
         return Account(
-            id = o.optString("id").ifBlank { java.util.UUID.randomUUID().toString() },
+            id = o.optString("id").ifBlank { UUID.randomUUID().toString() },
             name = name,
             type = runCatching { AccountType.valueOf(o.optString("type", "OFFLINE")) }.getOrDefault(AccountType.OFFLINE),
             avatar = o.optString("avatar", "steve"),
-            uuid = o.optString("uuid").ifBlank {
-                java.util.UUID.nameUUIDFromBytes("OfflinePlayer:$name".toByteArray()).toString()
-            },
+            uuid = o.optString("uuid").ifBlank { UUID.nameUUIDFromBytes("OfflinePlayer:$name".toByteArray()).toString() },
         )
     }
 }

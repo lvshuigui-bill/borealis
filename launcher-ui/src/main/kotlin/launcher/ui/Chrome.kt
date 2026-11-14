@@ -2,9 +2,7 @@ package launcher.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,8 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollbarAdapter
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
@@ -46,6 +42,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -53,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -71,13 +69,16 @@ import launcher.ui.design.MenuDivider
 import launcher.ui.design.MenuItem
 import launcher.ui.design.PopupMenu
 import launcher.ui.design.ProgressBar
+import launcher.ui.design.SearchField
 import launcher.ui.design.StatusDot
 import launcher.ui.design.T
 import launcher.ui.design.TextAction
 import launcher.ui.design.ToggleSwitch
 import launcher.ui.design.Tone
 import launcher.ui.design.fmtElapsed
+import launcher.ui.design.fmtElapsedLong
 import launcher.ui.design.fmtPlayTime
+import launcher.ui.model.*
 import launcher.ui.model.ConsoleTab
 import launcher.ui.model.LaunchState
 import launcher.ui.model.LogLevel
@@ -91,76 +92,86 @@ import launcher.ui.model.UiTask
 // ---------------------------------------------------------------------------
 
 @Composable
-fun LaunchBar(state: State, model: LauncherModel, compact: Boolean) {
+fun LaunchDock(state: State, model: LauncherModel, compact: Boolean) {
     Row(
         Modifier
             .fillMaxWidth()
-            .height(68.dp)
+            .height(D.dock)
             .background(C.surface)
             .border(width = 1.dp, color = C.line)
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        InstanceChip(state, model, compact)
+        DockInstance(state, model)
         if (!compact) {
-            Box(Modifier.width(1.dp).height(30.dp).background(C.line))
-            DockStatus(state, Modifier.weight(1f))
-        } else {
-            Spacer(Modifier.weight(1f))
+            Text(
+                dockStatus(state),
+                color = C.tx2,
+                fontSize = 12.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = 2.dp),
+            )
         }
-        if (state.tasks.isNotEmpty()) {
-            DownloadChip(state, model, compact)
-        }
-        ConsoleChip(state, model)
-        PlayArea(state, model, compact)
+        Spacer(Modifier.weight(1f))
+        if (state.tasks.isNotEmpty()) DownloadChip(state, model)
+        DockConsoleButton(state, model)
+        DockLaunchButton(state, model)
     }
 }
 
+private fun dockStatus(state: State): String = when (state.launchState) {
+    LaunchState.S6_RUNNING -> "运行中 · " + fmtElapsedLong(state.running?.startedAt) + " · 日志实时更新"
+    LaunchState.S2_DOWNLOADING -> (state.busy?.label ?: "正在下载") + (state.busy?.percent?.let { " · " + (it * 100).toInt() + "%" } ?: "")
+    LaunchState.S3_VERIFYING -> "正在校验文件 · 逐文件比对 SHA-1"
+    LaunchState.S4_MISSING_JAVA -> "缺少 Java 运行时 · 启动时自动下载 Temurin"
+    LaunchState.S7_CRASHED -> "上次异常退出 · 查看日志或重试"
+    LaunchState.S0_NO_ACCOUNT -> "尚未登录 · 添加离线账号即可开始"
+    LaunchState.S1_NO_INSTANCE -> "等待一个世界 · 创建实例后即可启动"
+    else -> "已就绪 · 点击右侧启动"
+}
+
 @Composable
-private fun InstanceChip(state: State, model: LauncherModel, compact: Boolean) {
+private fun DockInstance(state: State, model: LauncherModel) {
     val inst = state.selected
-    val interaction = remember { MutableInteractionSource() }
-    val hovered by interaction.collectIsHoveredAsState()
     Box {
         Row(
             Modifier
-                .height(46.dp)
-                .widthIn()
+                .height(44.dp)
                 .clip(RoundedCornerShape(D.r10))
-                .background(if (state.instanceMenuOpen) C.blue50 else if (hovered) C.surface3 else Color.Transparent)
-                .clickable(interactionSource = interaction, indication = null) {
-                    if (inst == null) model.openWizard() else model.toggleInstanceMenu()
+                .background(if (state.instanceMenuOpen) C.blue50 else Color.Transparent)
+                .pointerInput(inst?.id) {
+                    detectTapGestures { if (inst == null) model.openWizard() else model.toggleInstanceMenu() }
                 }
-                .padding(start = 6.dp, end = 9.dp),
+                .padding(start = 8.dp, end = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(9.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (inst != null) {
                 BlockIcon(inst.icon, 30.dp, radius = 8.dp)
                 Column {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text(inst.name, color = C.tx1, fontSize = T.s13, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                        if (state.running?.instanceId == inst.id) StatusDot(C.ok)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(inst.name, color = C.tx1, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        val running = state.running?.instanceId == inst.id
+                        if (running) Chip("运行中", Tone.OK, dot = true, height = 18.dp, fontSize = 10f)
+                        else if (state.launchState == LaunchState.S5_READY) Chip("当前", Tone.BLUE, height = 18.dp, fontSize = 10f)
                     }
                     Text(
-                        inst.versionId + " · " + inst.loaderLabel,
+                        inst.versionId + " · " + inst.loaderLabel + (state.javaInstall?.let { " · Java " + it.major } ?: ""),
                         color = C.tx3,
-                        fontSize = T.s11,
+                        fontSize = 11.5.sp,
                         maxLines = 1,
                     )
                 }
                 Icon(Icons.Outlined.ExpandMore, null, tint = C.tx4, modifier = Modifier.size(13.dp))
             } else {
-                Box(
-                    Modifier.size(30.dp).clip(RoundedCornerShape(D.r8)).background(C.blue50),
-                    contentAlignment = Alignment.Center,
-                ) {
+                Box(Modifier.size(30.dp).clip(RoundedCornerShape(D.r8)).background(C.blue50), contentAlignment = Alignment.Center) {
                     Icon(Icons.Outlined.Add, null, tint = C.blue, modifier = Modifier.size(16.dp))
                 }
                 Column {
-                    Text("创建或选择实例", color = C.tx1, fontSize = T.s12, fontWeight = FontWeight.Medium)
-                    Text("开始第一段旅程", color = C.tx3, fontSize = T.s10)
+                    Text("创建或选择实例", color = C.tx1, fontSize = 12.5.sp, fontWeight = FontWeight.Medium)
+                    Text("开始第一段旅程", color = C.tx3, fontSize = 10.5.sp)
                 }
                 Icon(Icons.Outlined.ExpandMore, null, tint = C.tx4, modifier = Modifier.size(13.dp))
             }
@@ -170,25 +181,25 @@ private fun InstanceChip(state: State, model: LauncherModel, compact: Boolean) {
             onDismiss = { model.closeInstanceMenu() },
             alignment = Alignment.BottomStart,
             offset = IntOffset(0, -8),
-            width = 320.dp,
+            width = 330.dp,
         ) {
             state.instances.forEach { i ->
                 val on = i.id == state.selectedId
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .height(48.dp)
+                        .height(46.dp)
                         .clip(RoundedCornerShape(D.r8))
                         .background(if (on) C.blue50 else Color.Transparent)
-                        .clickable { model.selectInstance(i.id); model.closeInstanceMenu() }
+                        .pointerInput(i.id) { detectTapGestures { model.selectInstance(i.id); model.closeInstanceMenu() } }
                         .padding(horizontal = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(9.dp),
                 ) {
                     BlockIcon(i.icon, 28.dp, radius = 7.dp)
                     Column(Modifier.weight(1f)) {
-                        Text(i.name, color = C.tx1, fontSize = T.s125, fontWeight = FontWeight.Medium, maxLines = 1)
-                        Text(i.versionId + " · " + i.loaderLabel, color = C.tx3, fontSize = T.s10, maxLines = 1)
+                        Text(i.name, color = C.tx1, fontSize = 12.5.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                        Text(i.versionId + " · " + i.loaderLabel, color = C.tx3, fontSize = 10.sp, maxLines = 1)
                     }
                     if (on) Icon(Icons.Filled.PlayArrow, null, tint = C.blue, modifier = Modifier.size(13.dp))
                 }
@@ -200,53 +211,30 @@ private fun InstanceChip(state: State, model: LauncherModel, compact: Boolean) {
     }
 }
 
-private fun Modifier.widthIn(): Modifier = this.width(280.dp)
-
 @Composable
-private fun DockStatus(state: State, modifier: Modifier = Modifier) {
-    val (title, sub, color) = when (state.launchState) {
-        LaunchState.S6_RUNNING -> Triple("游戏运行中", "日志与控制台实时更新", C.ok)
-        LaunchState.S2_DOWNLOADING -> Triple("正在准备文件", state.busy?.label ?: "连接资源站", C.blue)
-        LaunchState.S3_VERIFYING -> Triple("正在校验文件", "逐文件比对 SHA-1", C.blue)
-        LaunchState.S4_MISSING_JAVA -> Triple("缺少 Java 运行时", "启动时自动下载 Temurin", C.warn)
-        LaunchState.S7_CRASHED -> Triple("上次异常退出", "查看日志或重试启动", C.err)
-        LaunchState.S0_NO_ACCOUNT -> Triple("尚未登录", "添加离线账号即可开始", C.warn)
-        LaunchState.S1_NO_INSTANCE -> Triple("等待一个世界", "创建实例后即可启动", C.tx3)
-        else -> Triple("准备就绪", "点击右侧启动", C.ok)
-    }
-    Row(modifier.padding(start = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        StatusDot(color)
-        Column {
-            Text(title, color = C.tx1, fontSize = T.s12, fontWeight = FontWeight.Medium, maxLines = 1)
-            Text(sub, color = C.tx3, fontSize = T.s10, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-    }
-}
-
-@Composable
-private fun ConsoleChip(state: State, model: LauncherModel) {
-    val interaction = remember { MutableInteractionSource() }
-    val hovered by interaction.collectIsHoveredAsState()
+private fun DockConsoleButton(state: State, model: LauncherModel) {
     Row(
         Modifier
             .height(32.dp)
             .clip(RoundedCornerShape(D.r8))
-            .background(if (hovered) C.surface3 else Color.Transparent)
-            .clickable(interactionSource = interaction, indication = null) {
-                if (state.consoleExpanded) model.setConsoleExpanded(false) else model.setConsoleExpanded(true)
-            }
+            .background(if (state.consoleExpanded) C.surface3 else Color.Transparent)
+            .pointerInput(Unit) { detectTapGestures { model.toggleConsole() } }
             .padding(horizontal = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Icon(Icons.Outlined.Terminal, null, tint = C.tx3, modifier = Modifier.size(14.dp))
-        Text("日志", color = C.tx2, fontSize = T.s12)
-        if (state.lines.isNotEmpty()) Chip(state.lines.size.toString(), Tone.GRAY)
+        Text("日志", color = C.tx2, fontSize = 12.sp)
+        if (state.running != null) {
+            Chip("实时", Tone.BLUE, height = 18.dp, fontSize = 10f)
+        } else if (state.lines.isNotEmpty()) {
+            Chip(state.lines.size.toString(), Tone.GRAY, height = 18.dp, fontSize = 10f)
+        }
     }
 }
 
 @Composable
-private fun DownloadChip(state: State, model: LauncherModel, compact: Boolean) {
+private fun DownloadChip(state: State, model: LauncherModel) {
     val running = state.tasks.count { it.status == TaskStatus.RUNNING || it.status == TaskStatus.VERIFYING }
     val p = state.tasks.mapNotNull { it.progress }.average().takeIf { !it.isNaN() }?.toFloat() ?: 0f
     Row(
@@ -254,27 +242,28 @@ private fun DownloadChip(state: State, model: LauncherModel, compact: Boolean) {
             .height(32.dp)
             .clip(RoundedCornerShape(D.r8))
             .background(C.surface3)
-            .clickable { model.setTrayOpen(true) }
+            .pointerInput(Unit) { detectTapGestures { model.setTrayOpen(true) } }
             .padding(horizontal = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(7.dp),
     ) {
         Icon(Icons.Outlined.Download, null, tint = C.blue, modifier = Modifier.size(13.dp))
-        Text(running.toString() + " 项", color = C.tx2, fontSize = T.s11)
+        Text(running.toString() + " 项", color = C.tx2, fontSize = 11.sp)
         ProgressBar(p, Modifier.width(46.dp), height = 3.dp)
     }
 }
 
 @Composable
-private fun PlayArea(state: State, model: LauncherModel, compact: Boolean) {
+private fun DockLaunchButton(state: State, model: LauncherModel) {
     Box {
         when (state.launchState) {
-            LaunchState.S6_RUNNING -> RunningButton(state, model)
+            LaunchState.S6_RUNNING -> RunningLaunchButton(state, model)
             LaunchState.S2_DOWNLOADING, LaunchState.S3_VERIFYING -> Btn(
-                "准备中 " + ((state.busy?.percent ?: 0f) * 100).toInt().toString() + "%",
+                "下载中 " + ((state.busy?.percent ?: 0f) * 100).toInt().toString() + "%",
                 { model.setTrayOpen(true) },
-                kind = BtnKind.PRIMARY,
+                kind = BtnKind.PROGRESS,
                 height = 44.dp,
+                fontSize = 13.5f,
                 icon = Icons.Outlined.Download,
                 progress = state.busy?.percent,
             )
@@ -283,55 +272,66 @@ private fun PlayArea(state: State, model: LauncherModel, compact: Boolean) {
                 { model.launch() },
                 kind = BtnKind.PRIMARY,
                 height = 44.dp,
+                fontSize = 13.5f,
                 icon = Icons.Outlined.Memory,
             )
-            LaunchState.S7_CRASHED -> Btn("重新启动", { model.retryLaunch() }, kind = BtnKind.DANGER, height = 44.dp, icon = Icons.Outlined.Refresh)
-            LaunchState.S0_NO_ACCOUNT -> Btn("登录并游玩", { model.openAddAccount() }, kind = BtnKind.PRIMARY, height = 44.dp, icon = Icons.Outlined.Person)
-            LaunchState.S1_NO_INSTANCE -> Btn("创建实例", { model.openWizard() }, kind = BtnKind.PRIMARY, height = 44.dp, icon = Icons.Outlined.Add)
-            else -> ReadyPlayButton(model)
+            LaunchState.S7_CRASHED -> Btn(
+                "重新启动",
+                { model.retryLaunch() },
+                kind = BtnKind.DANGER_SOFT,
+                height = 44.dp,
+                fontSize = 13.5f,
+                icon = Icons.Outlined.Refresh,
+            )
+            LaunchState.S0_NO_ACCOUNT -> Btn(
+                "登录并游玩",
+                { model.openAddAccount() },
+                kind = BtnKind.PRIMARY,
+                height = 44.dp,
+                fontSize = 13.5f,
+                icon = Icons.Outlined.Person,
+            )
+            LaunchState.S1_NO_INSTANCE -> Btn(
+                "创建实例",
+                { model.openWizard() },
+                kind = BtnKind.PRIMARY,
+                height = 44.dp,
+                fontSize = 13.5f,
+                icon = Icons.Outlined.Add,
+            )
+            else -> ReadyLaunchButton(model)
         }
-        PopupMenu(
-            expanded = state.playMenuOpen,
-            onDismiss = { model.closePlayMenu() },
-            alignment = Alignment.TopEnd,
-            offset = IntOffset(0, -244),
-            width = 236.dp,
-        ) {
-            MenuItem("离线启动", { model.closePlayMenu(); model.launchOffline() }, icon = Icons.Outlined.PlayCircle)
-            MenuItem("打开游戏目录", { model.closePlayMenu(); model.openGameFolder() }, icon = Icons.Outlined.Folder)
-            MenuItem("复制启动命令", { model.closePlayMenu(); model.copyLaunchCommand() }, icon = Icons.Outlined.ContentCopy)
-            MenuDivider()
-            MenuItem("重新校验文件", { model.closePlayMenu(); model.reverify() }, icon = Icons.Outlined.Refresh)
-        }
+        PlayMenu(state, model)
     }
 }
 
 @Composable
-private fun ReadyPlayButton(model: LauncherModel) {
-    val shape = RoundedCornerShape(D.r10)
+private fun ReadyLaunchButton(model: LauncherModel) {
+    val shape = RoundedCornerShape(D.r11)
     Row(
         Modifier
             .width(176.dp)
             .height(44.dp)
             .clip(shape)
-            .background(C.blue),
+            .background(C.blue)
+            .shadow(6.dp, shape, ambientColor = Color(0x382F6BFF), spotColor = Color(0x382F6BFF)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
             Modifier
                 .weight(1f)
                 .fillMaxHeight()
-                .clickable { model.launch() },
+                .pointerInput(Unit) { detectTapGestures { model.launch() } },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
         ) {
             Icon(Icons.Filled.PlayArrow, null, tint = Color.White, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(7.dp))
-            Text("启动游戏", color = Color.White, fontSize = T.s135, fontWeight = FontWeight.SemiBold)
+            Text("启动游戏", color = Color.White, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold)
         }
-        Box(Modifier.width(1.dp).height(22.dp).background(Color.White.copy(alpha = .3f)))
+        Box(Modifier.width(1.dp).height(24.dp).background(Color.White.copy(alpha = .3f)))
         Box(
-            Modifier.width(30.dp).fillMaxHeight().clickable { model.togglePlayMenu() },
+            Modifier.width(30.dp).fillMaxHeight().pointerInput(Unit) { detectTapGestures { model.togglePlayMenu() } },
             contentAlignment = Alignment.Center,
         ) {
             Icon(Icons.Outlined.ExpandMore, null, tint = Color.White, modifier = Modifier.size(14.dp))
@@ -340,7 +340,7 @@ private fun ReadyPlayButton(model: LauncherModel) {
 }
 
 @Composable
-private fun RunningButton(state: State, model: LauncherModel) {
+private fun RunningLaunchButton(state: State, model: LauncherModel) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(state.running?.startedAt) {
         while (true) {
@@ -349,13 +349,55 @@ private fun RunningButton(state: State, model: LauncherModel) {
         }
     }
     val elapsed = ((now - (state.running?.startedAt ?: now)) / 1000).coerceAtLeast(0)
-    Btn(
-        "停止游戏  " + "%02d:%02d".format(elapsed / 60, elapsed % 60),
-        { model.stopGame() },
-        kind = BtnKind.SECONDARY,
-        height = 44.dp,
-        icon = Icons.Filled.Stop,
-    )
+    val shape = RoundedCornerShape(D.r11)
+    Row(
+        Modifier
+            .width(190.dp)
+            .height(44.dp)
+            .clip(shape)
+            .background(C.dark)
+            .shadow(4.dp, shape, ambientColor = C.shadowPop, spotColor = C.shadowPop),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(
+            Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .pointerInput(Unit) { detectTapGestures { model.stopGame() } },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            Icon(Icons.Filled.Stop, null, tint = Color.White, modifier = Modifier.size(13.dp))
+            Spacer(Modifier.width(7.dp))
+            Text("停止游戏", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.width(7.dp))
+            Text("%02d:%02d".format(elapsed / 60, elapsed % 60), color = Color.White.copy(alpha = .55f), fontSize = 11.sp)
+        }
+        Box(Modifier.width(1.dp).height(24.dp).background(Color.White.copy(alpha = .16f)))
+        Box(
+            Modifier.width(30.dp).fillMaxHeight().pointerInput(Unit) { detectTapGestures { model.togglePlayMenu() } },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Outlined.ExpandMore, null, tint = Color.White, modifier = Modifier.size(14.dp))
+        }
+    }
+}
+
+@Composable
+private fun PlayMenu(state: State, model: LauncherModel) {
+    PopupMenu(
+        expanded = state.playMenuOpen,
+        onDismiss = { model.closePlayMenu() },
+        alignment = Alignment.BottomEnd,
+        offset = IntOffset(0, -8),
+        width = 230.dp,
+    ) {
+        MenuItem("离线启动", { model.closePlayMenu(); model.launchOffline() }, icon = Icons.Outlined.PlayCircle)
+        MenuItem("打开游戏目录", { model.closePlayMenu(); model.openGameFolder() }, icon = Icons.Outlined.Folder)
+        MenuItem("复制启动命令", { model.closePlayMenu(); model.copyLaunchCommand() }, icon = Icons.Outlined.ContentCopy)
+        MenuDivider()
+        MenuItem("重新校验文件", { model.closePlayMenu(); model.reverify() }, icon = Icons.Outlined.Refresh)
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -367,14 +409,14 @@ fun DownloadTray(state: State, model: LauncherModel, modifier: Modifier = Modifi
     Column(
         modifier
             .width(380.dp)
-            .shadowCard()
+            .shadow(20.dp, RoundedCornerShape(D.r14), ambientColor = C.shadowPop, spotColor = C.shadowPop)
             .clip(RoundedCornerShape(D.r14))
             .background(C.surface)
             .border(1.dp, C.line, RoundedCornerShape(D.r14))
             .padding(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("下载任务", color = C.tx1, fontSize = T.s13, fontWeight = FontWeight.SemiBold)
+            Text("下载任务", color = C.tx1, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             Chip(state.tasks.size.toString(), Tone.GRAY)
             Spacer(Modifier.weight(1f))
             IconBtn(Icons.Outlined.ExpandMore, "收起", { model.setTrayOpen(false) }, size = 24.dp, iconSize = 13.dp)
@@ -394,7 +436,11 @@ fun DownloadTray(state: State, model: LauncherModel, modifier: Modifier = Modifi
 
 @Composable
 private fun TaskRow(task: UiTask) {
-    Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+    Row(
+        Modifier.fillMaxWidth().height(46.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(9.dp),
+    ) {
         Box(Modifier.size(28.dp).clip(RoundedCornerShape(D.r8)).background(C.surface3), contentAlignment = Alignment.Center) {
             when (task.status) {
                 TaskStatus.DONE -> Icon(Icons.Outlined.Check, null, tint = C.ok, modifier = Modifier.size(14.dp))
@@ -404,180 +450,166 @@ private fun TaskRow(task: UiTask) {
             }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(task.title, color = C.tx1, fontSize = T.s12, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(task.title, color = C.tx1, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (task.progress != null && (task.status == TaskStatus.RUNNING || task.status == TaskStatus.VERIFYING)) {
                 ProgressBar(task.progress, height = 3.dp)
             } else {
-                Text(task.subtitle, color = C.tx3, fontSize = T.s10, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(task.subtitle, color = C.tx3, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         Text(
             if (task.progress != null) (task.progress * 100).toInt().toString() + "%" else task.status.name,
             color = C.tx3,
-            fontSize = T.s10,
+            fontSize = 10.sp,
         )
     }
 }
 
 // ---------------------------------------------------------------------------
-// 控制台抽屉
+// 控制台面板
 // ---------------------------------------------------------------------------
 
 @Composable
-fun ConsoleDrawer(state: State, model: LauncherModel) {
-    if (!state.consoleExpanded) {
-        val last = state.lines.lastOrNull()
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .height(34.dp)
-                .background(C.surface2)
-                .border(width = 1.dp, color = C.line)
-                .clickable { model.setConsoleExpanded(true) }
-                .padding(horizontal = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Icon(Icons.Outlined.Terminal, null, tint = C.tx3, modifier = Modifier.size(13.dp))
-            Text("控制台", color = C.tx2, fontSize = T.s11, fontWeight = FontWeight.Medium)
-            Text(
-                last?.text ?: "启动游戏后，stdout / stderr 会实时显示在这里",
-                color = if (last?.level == "ERROR") C.err else C.tx4,
-                fontSize = T.s105,
-                fontFamily = FontFamily.Monospace,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            Text(state.lines.size.toString() + " 行", color = C.tx4, fontSize = T.s10)
-            IconBtn(Icons.Outlined.ContentCopy, "复制", { model.copyConsole() }, size = 22.dp, iconSize = 12.dp)
-            IconBtn(Icons.Outlined.ExpandLess, "展开", { model.setConsoleExpanded(true) }, size = 22.dp, iconSize = 13.dp)
-        }
-    } else {
-        ConsoleExpanded(state, model)
-    }
-}
-
-@Composable
-private fun ConsoleExpanded(state: State, model: LauncherModel) {
+fun ConsolePanel(state: State, model: LauncherModel, modifier: Modifier = Modifier) {
+    var query by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
     val tabLines = state.lines.filter { it.stream == state.consoleTab }
-    val filtered = tabLines.filter { state.consoleLevel.matches(it) }
-    LaunchedEffect(filtered.size, state.consoleAutoScroll, state.consoleTab, state.consoleLevel) {
+    val filtered = tabLines
+        .filter { state.consoleLevel.matches(it) }
+        .filter { query.isBlank() || it.text.contains(query, true) }
+    LaunchedEffect(filtered.size, state.consoleAutoScroll, state.consoleTab, state.consoleLevel, query) {
         if (state.consoleAutoScroll && filtered.isNotEmpty()) listState.scrollToItem(filtered.lastIndex)
     }
     Column(
-        Modifier
+        modifier
             .fillMaxWidth()
-            .height(224.dp)
+            .height(248.dp)
+            .shadow(18.dp, RoundedCornerShape(topStart = D.r14, topEnd = D.r14), ambientColor = C.shadowPop, spotColor = C.shadowPop)
             .background(C.surface2)
             .border(width = 1.dp, color = C.line),
     ) {
         Row(
-            Modifier.fillMaxWidth().height(40.dp).background(C.surface).padding(horizontal = 14.dp),
+            Modifier.fillMaxWidth().height(44.dp).background(C.surface).padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Icon(Icons.Outlined.Terminal, null, tint = C.blue, modifier = Modifier.size(14.dp))
-            Text("控制台", color = C.tx1, fontSize = T.s12, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.width(4.dp))
-            ConsoleTab("stdout", tabLines.count { it.stream == ConsoleTab.STDOUT }, state.consoleTab == ConsoleTab.STDOUT) {
-                model.setConsoleTab(ConsoleTab.STDOUT)
-            }
-            ConsoleTab("stderr", tabLines.count { it.stream == ConsoleTab.STDERR }, state.consoleTab == ConsoleTab.STDERR) {
-                model.setConsoleTab(ConsoleTab.STDERR)
-            }
+            Icon(Icons.Outlined.Terminal, null, tint = C.tx3, modifier = Modifier.size(15.dp))
+            Text("控制台", color = C.tx1, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+            Text(state.selected?.name ?: "—", color = C.tx3, fontSize = 11.sp, maxLines = 1)
+            if (state.running != null) Chip("运行中", Tone.OK, dot = true, height = 18.dp, fontSize = 9.5f)
+            else Chip("已停止", Tone.GRAY, height = 18.dp, fontSize = 9.5f)
             Spacer(Modifier.weight(1f))
-            LogLevel.entries.forEach { level ->
-                val on = state.consoleLevel == level
-                Text(
-                    level.label,
-                    color = if (on) C.blue700 else C.tx4,
-                    fontSize = T.s10,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(5.dp))
-                        .background(if (on) C.blue50 else Color.Transparent)
-                        .clickable { model.setConsoleLevel(level) }
-                        .padding(horizontal = 6.dp, vertical = 3.dp),
-                )
+            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                ConsoleTabChip("stdout", state.consoleTab == ConsoleTab.STDOUT) { model.setConsoleTab(ConsoleTab.STDOUT) }
+                ConsoleTabChip("stderr", state.consoleTab == ConsoleTab.STDERR) { model.setConsoleTab(ConsoleTab.STDERR) }
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text("跟随", color = C.tx4, fontSize = T.s10)
-                ToggleSwitch(state.consoleAutoScroll, { model.setConsoleAutoScroll(it) })
+            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                LogLevel.entries.forEach { level ->
+                    val on = state.consoleLevel == level
+                    Text(
+                        level.label,
+                        color = if (on) C.blue700 else C.tx4,
+                        fontSize = 10.sp,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(5.dp))
+                            .background(if (on) C.blue50 else Color.Transparent)
+                            .pointerInput(level) { detectTapGestures { model.setConsoleLevel(level) } }
+                            .padding(horizontal = 6.dp, vertical = 3.dp),
+                    )
+                }
             }
-            TextAction("复制", { model.copyConsole() }, icon = Icons.Outlined.ContentCopy)
-            TextAction("导出", { model.exportConsole() }, icon = Icons.Outlined.ArrowDownward)
-            TextAction("清空", { model.clearConsole() }, icon = Icons.Outlined.Close)
-            TextAction("收起", { model.setConsoleExpanded(false) }, icon = Icons.Outlined.ExpandMore)
+            Box(Modifier.width(150.dp)) {
+                SearchField(query, { query = it }, "过滤日志", height = 26.dp, fontSize = 11f)
+            }
+            IconBtn(Icons.Outlined.ContentCopy, "复制", { model.copyConsole() }, size = 26.dp, iconSize = 13.dp)
+            IconBtn(Icons.Outlined.ArrowDownward, "导出", { model.exportConsole() }, size = 26.dp, iconSize = 13.dp)
+            IconBtn(Icons.Outlined.ExpandMore, "收起", { model.setConsoleExpanded(false) }, size = 26.dp, iconSize = 13.dp)
         }
-        Box(Modifier.fillMaxSize()) {
+        Box(Modifier.weight(1f).fillMaxWidth()) {
             if (filtered.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
                         if (state.lines.isEmpty()) "启动游戏后，stdout / stderr 会实时显示在这里" else "当前筛选条件下没有日志",
                         color = C.tx4,
-                        fontSize = T.s11,
+                        fontSize = 11.sp,
                     )
                 }
             } else {
-                LazyColumn(Modifier.fillMaxSize().padding(start = 14.dp, end = 8.dp, top = 6.dp, bottom = 6.dp), state = listState) {
+                LazyColumn(
+                    Modifier.fillMaxSize().padding(start = 14.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+                    state = listState,
+                ) {
                     itemsIndexed(filtered) { _, line ->
-                        Row(Modifier.fillMaxWidth().padding(vertical = 1.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(line.time, color = C.tx4, fontSize = 10.5.sp, fontFamily = FontFamily.Monospace)
+                        Row(Modifier.fillMaxWidth().padding(vertical = 1.dp), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                            Text(
+                                line.time,
+                                color = C.tx4,
+                                fontSize = 10.5.sp,
+                                fontFamily = FontFamily.Monospace,
+                                modifier = Modifier.width(48.dp),
+                            )
                             Text(
                                 line.level,
                                 color = when (line.level) {
                                     "ERROR" -> C.err
                                     "WARN" -> C.warn
+                                    "INFO" -> C.blue700
                                     else -> C.tx4
                                 },
-                                fontSize = 10.sp,
+                                fontSize = 9.5.sp,
+                                fontWeight = FontWeight.Bold,
                                 fontFamily = FontFamily.Monospace,
-                                modifier = Modifier.width(34.dp),
+                                modifier = Modifier.width(40.dp),
                             )
-                            Text(line.text, color = if (line.level == "ERROR") C.err else C.tx2, fontSize = 10.5.sp, fontFamily = FontFamily.Monospace, lineHeight = 15.sp)
+                            Text(
+                                line.text,
+                                color = if (line.level == "ERROR") C.err else C.tx2,
+                                fontSize = 10.5.sp,
+                                fontFamily = FontFamily.Monospace,
+                                lineHeight = 16.sp,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
                     }
                 }
-                androidx.compose.foundation.VerticalScrollbar(
-                    adapter = rememberScrollbarAdapter(listState),
-                    modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(6.dp),
-                    style = androidx.compose.foundation.ScrollbarStyle(
-                        minimalHeight = 24.dp,
-                        thickness = 5.dp,
-                        shape = RoundedCornerShape(3.dp),
-                        hoverDurationMillis = 250,
-                        unhoverColor = C.line3,
-                        hoverColor = C.blue.copy(alpha = .55f),
-                    ),
-                )
             }
+        }
+        Row(
+            Modifier.fillMaxWidth().height(34.dp).background(C.surface).padding(horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Text(
+                if (state.running != null) "运行中 · " + fmtElapsedLong(state.running?.startedAt) else "已停止",
+                color = C.tx3,
+                fontSize = 10.5.sp,
+            )
+            state.running?.pid?.let { Text("PID " + it, color = C.tx3, fontSize = 10.5.sp) }
+            Text(filtered.size.toString() + " 行", color = C.tx3, fontSize = 10.5.sp)
+            Spacer(Modifier.weight(1f))
+            Text("自动滚动", color = C.tx3, fontSize = 10.5.sp)
+            ToggleSwitch(state.consoleAutoScroll, { model.setConsoleAutoScroll(it) })
+            StatusDot(if (state.running != null) C.ok else C.tx4, size = 5.dp)
+            Text(if (state.running != null) "实时" else "静态", color = if (state.running != null) C.ok else C.tx3, fontSize = 10.5.sp)
         }
     }
 }
 
 @Composable
-private fun ConsoleTab(label: String, count: Int, selected: Boolean, onClick: () -> Unit) {
-    Row(
-        Modifier
+private fun ConsoleTabChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    Text(
+        label,
+        color = if (selected) C.blue700 else C.tx3,
+        fontSize = 10.sp,
+        fontFamily = FontFamily.Monospace,
+        modifier = Modifier
             .clip(RoundedCornerShape(5.dp))
             .background(if (selected) C.blue50 else Color.Transparent)
-            .clickable(onClick = onClick)
+            .pointerInput(label) { detectTapGestures { onClick() } }
             .padding(horizontal = 6.dp, vertical = 3.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Text(label, color = if (selected) C.blue700 else C.tx3, fontSize = T.s10, fontFamily = FontFamily.Monospace)
-        Text(count.toString(), color = C.tx4, fontSize = 9.5.sp, fontFamily = FontFamily.Monospace)
-    }
+    )
 }
-
-private fun Modifier.shadowCard(): Modifier = this.shadow(
-    12.dp,
-    RoundedCornerShape(D.r14),
-    ambientColor = Color(0x1A161A22),
-    spotColor = Color(0x1A161A22),
-)
 
 fun playTimeLabel(seconds: Long): String = fmtPlayTime(seconds)
 

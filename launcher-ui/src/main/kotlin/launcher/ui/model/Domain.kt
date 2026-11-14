@@ -1,11 +1,12 @@
 package launcher.ui.model
 
+import launcher.core.ManifestVersion
 import launcher.jre.JavaInstall
 import java.nio.file.Path
 import java.util.UUID
 
 // ---------------------------------------------------------------------------
-// 实例
+// 实例 / 账号 / 设置
 // ---------------------------------------------------------------------------
 
 enum class Loader(val label: String, val supported: Boolean) {
@@ -24,7 +25,6 @@ data class Instance(
     val loaderVersion: String? = null,
     val icon: String = "grass",
     val memoryMb: Int = 4096,
-    /** null = 跟随版本清单的 javaVersion */
     val javaMajor: Int? = null,
     val jvmArgs: String = "",
     val dir: String,
@@ -32,16 +32,11 @@ data class Instance(
     val lastPlayed: Long? = null,
     val playSeconds: Long = 0,
     val notes: String = "",
-    /** Fabric 实例安装时附带 Fabric API（官方推荐） */
     val fabricApi: Boolean = true,
 ) {
     val loaderLabel: String get() = if (loader == Loader.VANILLA) "原版" else loader.label
     val gameDir: Path get() = Path.of(dir)
 }
-
-// ---------------------------------------------------------------------------
-// 账号
-// ---------------------------------------------------------------------------
 
 enum class AccountType { OFFLINE, MICROSOFT }
 
@@ -55,22 +50,17 @@ data class Account(
     val typeLabel: String get() = if (type == AccountType.MICROSOFT) "微软" else "离线"
 }
 
-// ---------------------------------------------------------------------------
-// 设置
-// ---------------------------------------------------------------------------
-
 data class AppSettings(
     val defaultMemoryMb: Int = 4096,
     val downloadConcurrency: Int = 12,
     val autoScrollConsole: Boolean = true,
     val showSnapshotsInWizard: Boolean = false,
     val defaultJavaMajor: Int? = null,
-    /** 全局文字缩放：只影响 sp 字号，不改变窗口与控件尺寸。 */
     val fontScale: Float = 1.0f,
 )
 
 // ---------------------------------------------------------------------------
-// 页面
+// 页面 / 详情页签
 // ---------------------------------------------------------------------------
 
 enum class Page { HOME, INSTANCES, STORE, SETTINGS, DETAIL, WIZARD }
@@ -84,7 +74,7 @@ enum class DetailTab(val label: String) {
     NOTES("备注"),
 }
 
-enum class VersionFilter(val label: String, val type: String) {
+enum class VersionFilter(val label: String, val manifestType: String) {
     RELEASE("正式版", "release"),
     SNAPSHOT("快照版", "snapshot"),
     OLD_BETA("旧版 Beta", "old_beta"),
@@ -107,7 +97,6 @@ data class ModEntry(
     val missingDependencies: List<String> = emptyList(),
     val provides: List<String> = emptyList(),
     val projectId: String? = null,
-    val updateVersion: String? = null,
     val iconUrl: String? = null,
 )
 
@@ -117,16 +106,16 @@ data class ModEntry(
 
 enum class ContentTab(val label: String, val projectType: String?) {
     MODS("模组", "mod"),
-    SHADERS("光影", "shader"),
-    RESOURCEPACKS("资源包", "resourcepack"),
-    WORLDS("世界", null),
     MODPACKS("整合包", "modpack"),
+    RESOURCEPACKS("资源包", "resourcepack"),
+    SHADERS("光影", "shader"),
+    WORLDS("世界", null),
     GAME_VERSIONS("游戏版本", null),
 }
 
 enum class StoreSource(val label: String) { DUAL("双源"), MODRINTH("Modrinth"), CURSEFORGE("CurseForge") }
 
-enum class StoreSort(val label: String, val index: String) {
+enum class StoreSort(val label: String, val apiIndex: String) {
     DOWNLOADS("下载量", "downloads"),
     UPDATED("最近更新", "updated"),
     NEWEST("最新发布", "newest"),
@@ -144,6 +133,7 @@ data class StoreItem(
     val updated: String,
     val categories: List<String>,
     val gameVersions: List<String>,
+    val loaders: List<String> = emptyList(),
     val projectType: String,
     val source: String,
     val installedVersion: String? = null,
@@ -158,7 +148,7 @@ data class StoreState(
     val category: String = "全部",
     val source: StoreSource = StoreSource.DUAL,
     val showIncompatible: Boolean = false,
-    val sort: StoreSort = StoreSort.DOWNLOADS,
+    val sort: StoreSort = StoreSort.RELEVANCE,
     val loading: Boolean = false,
     val loadingMore: Boolean = false,
     val items: List<StoreItem> = emptyList(),
@@ -178,7 +168,7 @@ data class VersionMeta(
 )
 
 // ---------------------------------------------------------------------------
-// 创建向导
+// 新建实例向导
 // ---------------------------------------------------------------------------
 
 enum class WizardSource(val label: String) { GAME_VERSION("游戏版本"), MODPACK("整合包"), IMPORT("导入文件") }
@@ -271,7 +261,7 @@ enum class LaunchState { S0_NO_ACCOUNT, S1_NO_INSTANCE, S2_DOWNLOADING, S3_VERIF
 // ---------------------------------------------------------------------------
 
 data class State(
-    val manifest: List<launcher.core.ManifestVersion> = emptyList(),
+    val manifest: List<ManifestVersion> = emptyList(),
     val manifestLoading: Boolean = true,
     val instances: List<Instance> = emptyList(),
     val selectedId: String? = null,
@@ -280,7 +270,6 @@ data class State(
     val settings: AppSettings = AppSettings(),
     val page: Page = Page.HOME,
     val detailTab: DetailTab = DetailTab.MODS,
-    val info: launcher.core.VersionInfo? = null,
     val requiredJava: Int? = null,
     val javaInstall: JavaInstall? = null,
     val javaList: List<JavaInstall> = emptyList(),
@@ -289,7 +278,6 @@ data class State(
     val mods: List<ModEntry> = emptyList(),
     val modsLoading: Boolean = false,
     val busy: Busy? = null,
-    val progress: launcher.download.DownloadManager.Progress? = null,
     val tasks: List<UiTask> = emptyList(),
     val trayOpen: Boolean = false,
     val consoleExpanded: Boolean = false,
@@ -299,8 +287,6 @@ data class State(
     val lines: List<ConsoleLine> = emptyList(),
     val running: RunningInfo? = null,
     val crash: CrashInfo? = null,
-    val status: String? = null,
-    val exitCode: Int? = null,
     val error: String? = null,
     val toast: String? = null,
     val versionMeta: Map<String, VersionMeta> = emptyMap(),
@@ -313,7 +299,6 @@ data class State(
     val instanceSizes: Map<String, Long> = emptyMap(),
     val installedVersions: Set<String> = emptySet(),
     val worldCounts: Map<String, Int> = emptyMap(),
-    val modUpdatesChecking: Boolean = false,
     val accountMenuOpen: Boolean = false,
     val instanceMenuOpen: Boolean = false,
     val playMenuOpen: Boolean = false,
@@ -327,6 +312,7 @@ data class State(
 ) {
     val selected: Instance? get() = instances.firstOrNull { it.id == selectedId }
     val activeAccount: Account? get() = accounts.firstOrNull { it.id == activeAccountId }
+    val installedMods: List<ModEntry> get() = mods.filter { it.enabled }
 
     val launchState: LaunchState
         get() = when {
@@ -340,6 +326,4 @@ data class State(
             javaInstall == null && requiredJava != null -> LaunchState.S4_MISSING_JAVA
             else -> LaunchState.S5_READY
         }
-
-    val installedMods: List<ModEntry> get() = mods.filter { it.enabled }
 }

@@ -1,10 +1,11 @@
 package launcher.ui
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -21,12 +22,19 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.window.WindowDraggableArea
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.CropSquare
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Folder
@@ -36,6 +44,7 @@ import androidx.compose.material.icons.outlined.Keyboard
 import androidx.compose.material.icons.outlined.Logout
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.PersonAdd
+import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.StopCircle
@@ -57,11 +66,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
@@ -70,27 +80,36 @@ import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.WindowScope
 import launcher.ui.design.Avatar
+import launcher.ui.design.BlockIcon
 import launcher.ui.design.C
-import launcher.ui.design.Divider
+import launcher.ui.design.CubeMark
 import launcher.ui.design.D
+import launcher.ui.design.Divider
 import launcher.ui.design.IconBtn
 import launcher.ui.design.KeyCap
 import launcher.ui.design.MenuDivider
 import launcher.ui.design.MenuItem
 import launcher.ui.design.PopupMenu
+import launcher.ui.design.SearchField
 import launcher.ui.design.StatusDot
 import launcher.ui.design.T
 import launcher.ui.design.TextAction
 import launcher.ui.design.ToggleSwitch
 import launcher.ui.design.Tone
+import launcher.ui.design.Chip
+import launcher.ui.design.fmtBytes
+import launcher.ui.model.*
 import launcher.ui.model.AccountType
 import launcher.ui.model.Page
 import launcher.ui.model.State
@@ -100,6 +119,7 @@ import launcher.ui.screens.InstancesScreen
 import launcher.ui.screens.SettingsScreen
 import launcher.ui.screens.StoreScreen
 import launcher.ui.screens.WizardScreen
+import java.awt.Frame
 import java.time.LocalDate
 
 private val TightTypography = Typography().copy(
@@ -117,15 +137,15 @@ private val AppScheme = lightColorScheme(
 )
 
 @Composable
-fun LauncherApp(model: LauncherModel) {
+fun WindowScope.LauncherApp(model: LauncherModel, onClose: () -> Unit) {
     val state by model.state.collectAsState()
-    val base = LocalDensity.current
-    val density = Density(base.density, base.fontScale * state.settings.fontScale.coerceIn(0.9f, 1.35f))
     var commandOpen by remember { mutableStateOf(false) }
     val rootFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { rootFocus.requestFocus() } }
     LaunchedEffect(commandOpen) { if (!commandOpen) runCatching { rootFocus.requestFocus() } }
 
+    val baseDensity = LocalDensity.current
+    val density = Density(baseDensity.density, baseDensity.fontScale * state.settings.fontScale.coerceIn(0.9f, 1.35f))
     CompositionLocalProvider(LocalDensity provides density) {
         MaterialTheme(colorScheme = AppScheme, typography = TightTypography) {
             BoxWithConstraints(
@@ -135,38 +155,44 @@ fun LauncherApp(model: LauncherModel) {
                     .focusRequester(rootFocus)
                     .focusable()
                     .onPreviewKeyEvent { e ->
-                        if (e.type == KeyEventType.KeyDown && e.isCtrlPressed && e.key == Key.K) {
-                            commandOpen = !commandOpen; true
-                        } else if (e.type == KeyEventType.KeyDown && e.key == Key.Escape && commandOpen) {
-                            commandOpen = false; true
-                        } else false
+                        if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                        when {
+                            e.isCtrlPressed && e.key == Key.K -> { commandOpen = !commandOpen; true }
+                            e.isCtrlPressed && e.key == Key.N -> { model.openWizard(); true }
+                            e.key == Key.Escape -> {
+                                if (commandOpen) commandOpen = false
+                                model.closeMenus()
+                                true
+                            }
+                            else -> false
+                        }
                     },
             ) {
-                val compact = maxWidth < 1150.dp
+                val compact = maxWidth < 1120.dp
                 Row(Modifier.fillMaxSize()) {
-                    NavRail(state, model, compact, onCommand = { commandOpen = true })
-                    Column(Modifier.weight(1f).fillMaxHeight().background(C.canvas)) {
+                    Sidebar(state, model, compact, onCommand = { commandOpen = true })
+                    Column(Modifier.weight(1f).fillMaxHeight()) {
+                        WindowTitleBar(onClose)
                         TopBar(state, model, compact, onCommand = { commandOpen = true })
                         Box(Modifier.weight(1f).fillMaxWidth()) {
                             PageHost(state, model)
-                            val active = state.tasks.any {
-                                it.status == launcher.ui.model.TaskStatus.RUNNING || it.status == launcher.ui.model.TaskStatus.VERIFYING
+                            if (state.trayOpen) {
+                                DownloadTray(state, model, Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 12.dp))
                             }
-                            if (active || state.trayOpen) {
-                                if (state.trayOpen) DownloadTray(state, model, Modifier.align(Alignment.BottomEnd).padding(14.dp))
-                                else Box(Modifier)
+                            if (state.consoleExpanded) {
+                                ConsolePanel(state, model, Modifier.align(Alignment.BottomCenter))
                             }
                         }
-                        ConsoleDrawer(state, model)
-                        LaunchBar(state, model, compact)
+                        LaunchDock(state, model, compact)
                     }
                 }
-                if (state.toast != null) Toast(state.toast ?: "", Modifier.align(Alignment.BottomCenter).padding(bottom = 110.dp))
+                if (state.toast != null) Toast(state.toast ?: "", Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp))
                 if (state.error != null && state.crash == null) {
-                    ErrorBar(state.error ?: "", { model.dismissError() }, Modifier.align(Alignment.TopCenter).padding(top = 70.dp))
+                    ErrorBar(state.error ?: "", { model.dismissError() }, Modifier.align(Alignment.TopCenter).padding(top = 92.dp))
                 }
                 GlobalDialogs(state, model)
                 if (commandOpen) CommandPalette(state, model, onClose = { commandOpen = false })
+                ResizeHandles()
             }
         }
     }
@@ -185,6 +211,121 @@ private fun PageHost(state: State, model: LauncherModel) {
 }
 
 // ---------------------------------------------------------------------------
+// 自绘窗口标题栏（28dp，窗口按钮独占右上角）
+// ---------------------------------------------------------------------------
+
+@Composable
+private fun WindowScope.WindowTitleBar(onClose: () -> Unit) {
+    val win = window
+    val frame = win as? javax.swing.JFrame
+    var maximized by remember { mutableStateOf((frame?.extendedState ?: 0) and Frame.MAXIMIZED_BOTH != 0) }
+    fun toggleMaximize() {
+        val f = frame ?: return
+        f.extendedState = if (f.extendedState and Frame.MAXIMIZED_BOTH != 0) Frame.NORMAL else Frame.MAXIMIZED_BOTH
+        maximized = f.extendedState and Frame.MAXIMIZED_BOTH != 0
+    }
+    WindowDraggableArea(
+        Modifier
+            .fillMaxWidth()
+            .height(D.titlebar)
+            .pointerInput(Unit) {
+                detectTapGestures(onDoubleTap = { toggleMaximize() })
+            },
+    ) {
+        Row(
+            Modifier.fillMaxSize().padding(end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.End,
+        ) {
+            TitleBarButton(Icons.Outlined.Remove, "最小化") { frame?.extendedState = Frame.ICONIFIED }
+            TitleBarButton(if (maximized) Icons.Outlined.CropSquare else Icons.Outlined.CropSquare, "最大化") { toggleMaximize() }
+            TitleBarButton(Icons.Outlined.Close, "关闭", danger = true, onClick = onClose)
+        }
+    }
+}
+
+@Composable
+private fun TitleBarButton(icon: ImageVector, description: String, danger: Boolean = false, onClick: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    val hovered by interaction.collectIsHoveredAsState()
+    Box(
+        Modifier
+            .size(width = 32.dp, height = 24.dp)
+            .clip(RoundedCornerShape(6.dp))
+            .background(if (hovered) (if (danger) C.errBg else C.surface3) else Color.Transparent)
+            .pointerInput(Unit) { detectTapGestures { onClick() } },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            icon,
+            description,
+            tint = if (danger && hovered) C.err else C.tx3,
+            modifier = Modifier.size(13.dp),
+        )
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 窗口边缘缩放
+// ---------------------------------------------------------------------------
+
+private enum class ResizeEdge { TOP, BOTTOM, LEFT, RIGHT, TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT }
+
+@Composable
+private fun WindowScope.ResizeHandles() {
+    val win = window
+    Box(Modifier.fillMaxSize()) {
+        ResizeHandle(Modifier.align(Alignment.TopCenter).fillMaxWidth().height(4.dp), win, ResizeEdge.TOP)
+        ResizeHandle(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(4.dp), win, ResizeEdge.BOTTOM)
+        ResizeHandle(Modifier.align(Alignment.CenterStart).fillMaxHeight().width(4.dp), win, ResizeEdge.LEFT)
+        ResizeHandle(Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(4.dp), win, ResizeEdge.RIGHT)
+        ResizeHandle(Modifier.align(Alignment.TopStart).size(10.dp), win, ResizeEdge.TOP_LEFT)
+        ResizeHandle(Modifier.align(Alignment.TopEnd).size(10.dp), win, ResizeEdge.TOP_RIGHT)
+        ResizeHandle(Modifier.align(Alignment.BottomStart).size(10.dp), win, ResizeEdge.BOTTOM_LEFT)
+        ResizeHandle(Modifier.align(Alignment.BottomEnd).size(10.dp), win, ResizeEdge.BOTTOM_RIGHT)
+    }
+}
+
+@Composable
+private fun ResizeHandle(modifier: Modifier, win: java.awt.Window, edge: ResizeEdge) {
+    Box(
+        modifier.pointerInput(edge) {
+            detectDragGestures { change, drag ->
+                change.consume()
+                val minW = 1080
+                val minH = 700
+                val b = win.bounds
+                var x = b.x
+                var y = b.y
+                var w = b.width
+                var h = b.height
+                val dx = drag.x.toInt()
+                val dy = drag.y.toInt()
+                when (edge) {
+                    ResizeEdge.LEFT, ResizeEdge.TOP_LEFT, ResizeEdge.BOTTOM_LEFT -> {
+                        val nw = (w - dx).coerceAtLeast(minW)
+                        x = x + (w - nw)
+                        w = nw
+                    }
+                    ResizeEdge.RIGHT, ResizeEdge.TOP_RIGHT, ResizeEdge.BOTTOM_RIGHT -> w = (w + dx).coerceAtLeast(minW)
+                    else -> {}
+                }
+                when (edge) {
+                    ResizeEdge.TOP, ResizeEdge.TOP_LEFT, ResizeEdge.TOP_RIGHT -> {
+                        val nh = (h - dy).coerceAtLeast(minH)
+                        y = y + (h - nh)
+                        h = nh
+                    }
+                    ResizeEdge.BOTTOM, ResizeEdge.BOTTOM_LEFT, ResizeEdge.BOTTOM_RIGHT -> h = (h + dy).coerceAtLeast(minH)
+                    else -> {}
+                }
+                win.setBounds(x, y, w, h)
+            }
+        },
+    )
+}
+
+// ---------------------------------------------------------------------------
 // 侧栏
 // ---------------------------------------------------------------------------
 
@@ -194,60 +335,74 @@ private val navGroups = listOf(
     "浏览" to listOf(
         NavEntry(Page.HOME, "工作台", Icons.Outlined.Home),
         NavEntry(Page.INSTANCES, "实例库", Icons.Outlined.GridView),
-    ),
-    "内容" to listOf(
         NavEntry(Page.STORE, "内容工坊", Icons.Outlined.Download),
-    ),
-    "系统" to listOf(
-        NavEntry(Page.SETTINGS, "偏好设置", Icons.Outlined.Settings),
     ),
 )
 
 @Composable
-private fun NavRail(state: State, model: LauncherModel, compact: Boolean, onCommand: () -> Unit) {
+private fun Sidebar(state: State, model: LauncherModel, compact: Boolean, onCommand: () -> Unit) {
     Column(
         Modifier
-            .width(if (compact) 72.dp else 212.dp)
+            .width(if (compact) 72.dp else D.sidebar)
             .fillMaxHeight()
             .background(C.surface)
-            .border(width = 1.dp, color = C.line)
-            .padding(horizontal = if (compact) 10.dp else 12.dp, vertical = 14.dp),
+            .drawBehind {
+                drawLine(C.line, Offset(size.width - 0.5f.dp.toPx(), 0f), Offset(size.width - 0.5f.dp.toPx(), size.height), 1.dp.toPx())
+            }
+            .padding(horizontal = if (compact) 10.dp else 12.dp, vertical = 16.dp),
     ) {
         Row(
-            Modifier.fillMaxWidth().height(34.dp).padding(horizontal = if (compact) 0.dp else 4.dp),
+            Modifier.fillMaxWidth().height(34.dp).padding(horizontal = if (compact) 0.dp else 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = if (compact) Arrangement.Center else Arrangement.spacedBy(9.dp),
         ) {
-            CubeMark(28)
+            Box(
+                Modifier
+                    .size(28.dp)
+                    .clip(RoundedCornerShape(9.dp))
+                    .background(C.blue)
+                    .shadow(4.dp, RoundedCornerShape(9.dp), ambientColor = Color(0x472F6BFF), spotColor = Color(0x472F6BFF)),
+                contentAlignment = Alignment.Center,
+            ) {
+                CubeMark(16.dp)
+            }
             if (!compact) {
                 Text("Minecraft", color = C.tx1, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.weight(1f))
                 Text("v4", color = C.tx3, fontSize = 10.5.sp)
             }
         }
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(20.dp))
         navGroups.forEach { (group, entries) ->
-            if (!compact) {
-                Text(
-                    group,
-                    color = C.tx4,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Medium,
-                    letterSpacing = 1.6.sp,
-                    modifier = Modifier.padding(start = 10.dp, top = 12.dp, bottom = 5.dp),
-                )
-            } else {
-                Spacer(Modifier.height(8.dp))
-            }
+            if (!compact) NavGroupLabel(group)
             entries.forEach { entry ->
-                val on = state.page == entry.page ||
+                val active = state.page == entry.page ||
                     (entry.page == Page.INSTANCES && (state.page == Page.DETAIL || state.page == Page.WIZARD))
-                NavItem(entry, on, compact) { model.openPage(entry.page) }
-            }
-            if (group == "系统" && !compact) {
-                NavAction("控制台", Icons.Outlined.Terminal) { model.toggleConsole() }
+                NavItem(
+                    icon = entry.icon,
+                    label = entry.label,
+                    active = active,
+                    compact = compact,
+                    badge = if (entry.page == Page.INSTANCES && state.instances.isNotEmpty()) state.instances.size.toString() else null,
+                    onClick = { model.openPage(entry.page) },
+                )
             }
         }
+        if (!compact) NavGroupLabel("系统") else Spacer(Modifier.height(14.dp))
+        NavItem(
+            icon = Icons.Outlined.Terminal,
+            label = "控制台",
+            active = state.consoleExpanded,
+            compact = compact,
+            onClick = { model.toggleConsole() },
+        )
+        NavItem(
+            icon = Icons.Outlined.Settings,
+            label = "偏好设置",
+            active = state.page == Page.SETTINGS,
+            compact = compact,
+            onClick = { model.openPage(Page.SETTINGS) },
+        )
         Spacer(Modifier.weight(1f))
         if (!compact) {
             Row(
@@ -255,31 +410,51 @@ private fun NavRail(state: State, model: LauncherModel, compact: Boolean, onComm
                     .fillMaxWidth()
                     .height(30.dp)
                     .clip(RoundedCornerShape(D.r8))
-                    .background(C.surface3)
-                    .clickable(onClick = onCommand)
+                    .background(C.surface2)
+                    .border(1.dp, C.line, RoundedCornerShape(D.r8))
+                    .pointerInput(Unit) { detectTapGestures { onCommand() } }
                     .padding(horizontal = 9.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(7.dp),
             ) {
-                Icon(Icons.Outlined.Keyboard, null, tint = C.tx3, modifier = Modifier.size(13.dp))
-                Text("命令面板", color = C.tx3, fontSize = T.s10, modifier = Modifier.weight(1f))
+                Icon(Icons.Outlined.Bolt, null, tint = C.tx3, modifier = Modifier.size(13.dp))
+                Text("命令面板", color = C.tx3, fontSize = 11.sp, modifier = Modifier.weight(1f))
                 KeyCap("Ctrl K")
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(8.dp))
         }
         Row(
             Modifier.fillMaxWidth().padding(horizontal = if (compact) 0.dp else 10.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = if (compact) Arrangement.Center else Arrangement.spacedBy(6.dp),
         ) {
-            StatusDot(C.ok)
+            StatusDot(C.ok, size = 5.dp)
             if (!compact) Text("运行正常 · v0.4.0", color = C.tx4, fontSize = 10.5.sp)
         }
     }
 }
 
 @Composable
-private fun NavItem(entry: NavEntry, on: Boolean, compact: Boolean, onClick: () -> Unit) {
+private fun NavGroupLabel(text: String) {
+    Text(
+        text,
+        color = C.tx4,
+        fontSize = 10.5.sp,
+        fontWeight = FontWeight.SemiBold,
+        letterSpacing = 1.5.sp,
+        modifier = Modifier.padding(start = 10.dp, top = 16.dp, bottom = 6.dp),
+    )
+}
+
+@Composable
+private fun NavItem(
+    icon: ImageVector,
+    label: String,
+    active: Boolean,
+    compact: Boolean,
+    badge: String? = null,
+    onClick: () -> Unit,
+) {
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     Row(
@@ -289,66 +464,44 @@ private fun NavItem(entry: NavEntry, on: Boolean, compact: Boolean, onClick: () 
             .clip(RoundedCornerShape(D.r8))
             .background(
                 when {
-                    on -> C.blue50
+                    active -> C.blue50
                     hovered -> C.surface3
                     else -> Color.Transparent
                 },
             )
-            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .clickableNoIndication(interaction, onClick)
             .padding(horizontal = if (compact) 0.dp else 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = if (compact) Arrangement.Center else Arrangement.spacedBy(10.dp),
     ) {
-        Icon(entry.icon, entry.label, tint = if (on) C.blue else C.tx3, modifier = Modifier.size(16.dp))
+        Icon(icon, label, tint = if (active) C.blue else C.tx3, modifier = Modifier.size(16.dp))
         if (!compact) {
             Text(
-                entry.label,
-                color = if (on) C.blue700 else C.tx2,
-                fontSize = T.s125,
-                fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
+                label,
+                color = if (active) C.blue700 else C.tx2,
+                fontSize = 13.sp,
+                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
             )
+            if (badge != null) {
+                Spacer(Modifier.weight(1f))
+                Box(
+                    Modifier
+                        .height(18.dp)
+                        .widthIn(min = 18.dp)
+                        .clip(RoundedCornerShape(9.dp))
+                        .background(if (active) C.blue else C.surface3)
+                        .padding(horizontal = 5.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(badge, color = if (active) Color.White else C.tx3, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
         }
     }
 }
 
-@Composable
-private fun NavAction(label: String, icon: ImageVector, onClick: () -> Unit) {
-    val interaction = remember { MutableInteractionSource() }
-    val hovered by interaction.collectIsHoveredAsState()
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .height(34.dp)
-            .clip(RoundedCornerShape(D.r8))
-            .background(if (hovered) C.surface3 else Color.Transparent)
-            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
-            .padding(horizontal = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Icon(icon, label, tint = C.tx3, modifier = Modifier.size(16.dp))
-        Text(label, color = C.tx2, fontSize = T.s125)
-    }
-}
-
-@Composable
-private fun CubeMark(size: Int) {
-    Box(
-        Modifier.size(size.dp).clip(RoundedCornerShape((size * .32f).dp)).background(C.blue),
-        contentAlignment = Alignment.Center,
-    ) {
-        Canvas(Modifier.size((size * .58f).dp)) {
-            val w = this.size.width
-            val h = this.size.height
-            val top = Path().apply { moveTo(w / 2f, 0f); lineTo(w, h * .25f); lineTo(w / 2f, h * .5f); lineTo(0f, h * .25f); close() }
-            val left = Path().apply { moveTo(0f, h * .25f); lineTo(w / 2f, h * .5f); lineTo(w / 2f, h); lineTo(0f, h * .75f); close() }
-            val right = Path().apply { moveTo(w, h * .25f); lineTo(w / 2f, h * .5f); lineTo(w / 2f, h); lineTo(w, h * .75f); close() }
-            drawPath(top, Color.White)
-            drawPath(left, Color.White.copy(alpha = .78f))
-            drawPath(right, Color.White.copy(alpha = .55f))
-        }
-    }
-}
+private fun Modifier.clickableNoIndication(interaction: MutableInteractionSource, onClick: () -> Unit): Modifier =
+    this.clickable(interactionSource = interaction, indication = null, onClick = onClick)
 
 // ---------------------------------------------------------------------------
 // 顶栏
@@ -371,50 +524,77 @@ private fun todayLabel(): String {
 
 @Composable
 private fun TopBar(state: State, model: LauncherModel, compact: Boolean, onCommand: () -> Unit) {
+    val target = state.instances.firstOrNull { it.id == (state.store.targetId ?: state.selectedId) }
+    val subtitle = when (state.page) {
+        Page.HOME -> todayLabel()
+        Page.INSTANCES -> state.instances.size.toString() + " 个实例 · 共占用 " + fmtBytes(state.instanceSizes.values.sum())
+        Page.STORE -> "来源 " + state.store.source.label + " · 目标实例：" + (target?.name ?: "未选择")
+        Page.SETTINGS -> "仅影响本机，立即生效"
+        else -> null
+    }
     Row(
-        Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 24.dp),
+        Modifier.fillMaxWidth().height(D.topbar).padding(horizontal = 24.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(pageTitle(state.page), color = C.tx1, fontSize = T.s15, fontWeight = FontWeight.SemiBold)
-        if (state.page == Page.HOME) Text(todayLabel(), color = C.tx3, fontSize = T.s12, maxLines = 1)
-        Spacer(Modifier.weight(1f))
-        CommandTrigger(compact, onCommand)
-        AccountChip(state, model)
-        if (!compact) {
-            IconBtn(
-                Icons.Outlined.Settings,
-                "设置",
-                { model.openPage(Page.SETTINGS) },
-                bordered = true,
-                tint = if (state.page == Page.SETTINGS) C.blue else C.tx3,
-                size = 32.dp,
-            )
+        when (state.page) {
+            Page.DETAIL -> {
+                IconBtn(Icons.Outlined.ArrowBack, "返回实例库", { model.backToInstances() }, bordered = true, size = 32.dp, tint = C.tx2, iconSize = 14.dp)
+                Breadcrumb("实例库", state.selected?.name ?: "实例") { model.backToInstances() }
+            }
+            Page.WIZARD -> {
+                IconBtn(Icons.Outlined.ArrowBack, "返回实例库", { model.closeWizard() }, bordered = true, size = 32.dp, tint = C.tx2, iconSize = 14.dp)
+                Breadcrumb("实例库", "新建实例") { model.closeWizard() }
+            }
+            else -> {
+                Text(pageTitle(state.page), color = C.tx1, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                if (subtitle != null) {
+                    Text(subtitle, color = C.tx3, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
         }
+        Spacer(Modifier.weight(1f))
+        if (!compact && (state.page == Page.HOME || state.page == Page.INSTANCES || state.page == Page.SETTINGS)) {
+            SearchTrigger(onCommand)
+        }
+        AccountChip(state, model)
     }
 }
 
 @Composable
-private fun CommandTrigger(compact: Boolean, onCommand: () -> Unit) {
+private fun Breadcrumb(root: String, current: String, onRoot: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            root,
+            color = C.tx3,
+            fontSize = 13.sp,
+            modifier = Modifier.pointerInput(Unit) { detectTapGestures { onRoot() } },
+        )
+        Text("/", color = C.tx4, fontSize = 13.sp)
+        Text(current, color = C.tx1, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun SearchTrigger(onCommand: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     Row(
         Modifier
-            .width(if (compact) 36.dp else 210.dp)
+            .width(232.dp)
             .height(32.dp)
             .clip(RoundedCornerShape(D.r8))
             .background(C.surface)
             .border(1.dp, if (hovered) C.line3 else C.line, RoundedCornerShape(D.r8))
-            .clickable(interactionSource = interaction, indication = null, onClick = onCommand)
-            .padding(horizontal = if (compact) 0.dp else 10.dp),
+            .shadow(1.dp, RoundedCornerShape(D.r8), ambientColor = C.shadow, spotColor = C.shadow)
+            .clickableNoIndication(interaction, onCommand)
+            .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = if (compact) Arrangement.Center else Arrangement.spacedBy(7.dp),
+        horizontalArrangement = Arrangement.spacedBy(7.dp),
     ) {
         Icon(Icons.Outlined.Search, null, tint = C.tx3, modifier = Modifier.size(14.dp))
-        if (!compact) {
-            Text("搜索实例、页面或命令", color = C.tx3, fontSize = T.s11, modifier = Modifier.weight(1f), maxLines = 1)
-            KeyCap("Ctrl K")
-        }
+        Text("搜索实例、模组、设置", color = C.tx3, fontSize = 12.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        KeyCap("Ctrl K")
     }
 }
 
@@ -428,24 +608,25 @@ private fun AccountChip(state: State, model: LauncherModel) {
             Modifier
                 .height(32.dp)
                 .clip(RoundedCornerShape(18.dp))
-                .background(if (state.accountMenuOpen) C.blue50 else C.surface)
-                .border(1.dp, if (state.accountMenuOpen) C.blueLine else C.line, RoundedCornerShape(18.dp))
-                .clickable(interactionSource = interaction, indication = null) { model.toggleAccountMenu() }
+                .background(C.surface)
+                .border(1.dp, if (state.accountMenuOpen || hovered) C.line3 else C.line, RoundedCornerShape(18.dp))
+                .shadow(1.dp, RoundedCornerShape(18.dp), ambientColor = C.shadow, spotColor = C.shadow)
+                .clickableNoIndication(interaction) { model.toggleAccountMenu() }
                 .padding(start = 4.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             if (acc != null) {
                 Avatar(acc, 24.dp)
-                Text(acc.name, color = C.tx1, fontSize = T.s12, fontWeight = FontWeight.Medium, maxLines = 1)
-                Text(acc.typeLabel, color = C.tx3, fontSize = T.s10)
+                Text(acc.name, color = C.tx1, fontSize = 12.5.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                Text(acc.typeLabel, color = C.tx3, fontSize = 11.sp)
             } else {
                 Box(Modifier.size(24.dp).clip(CircleShape).background(C.surface3), contentAlignment = Alignment.Center) {
                     Icon(Icons.Outlined.Person, null, tint = C.tx3, modifier = Modifier.size(14.dp))
                 }
-                Text("登录", color = C.tx2, fontSize = T.s12)
+                Text("登录", color = C.tx2, fontSize = 12.5.sp)
             }
-            Icon(Icons.Outlined.ExpandMore, null, tint = C.tx3, modifier = Modifier.size(13.dp))
+            Icon(Icons.Outlined.ExpandMore, null, tint = C.tx3, modifier = Modifier.size(12.dp))
         }
         PopupMenu(
             expanded = state.accountMenuOpen,
@@ -458,25 +639,25 @@ private fun AccountChip(state: State, model: LauncherModel) {
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .height(46.dp)
+                        .height(44.dp)
                         .clip(RoundedCornerShape(D.r8))
                         .background(if (active) C.blue50 else Color.Transparent)
-                        .clickable { model.switchAccount(a.id) }
+                        .pointerInput(a.id) { detectTapGestures { model.switchAccount(a.id) } }
                         .padding(horizontal = 9.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(9.dp),
                 ) {
                     Avatar(a, 28.dp)
                     Column(Modifier.weight(1f)) {
-                        Text(a.name, color = C.tx1, fontSize = T.s125, fontWeight = FontWeight.Medium, maxLines = 1)
-                        Text(a.typeLabel + "账号", color = C.tx3, fontSize = T.s10, maxLines = 1)
+                        Text(a.name, color = C.tx1, fontSize = 12.5.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                        Text(a.typeLabel + "账号", color = C.tx3, fontSize = 10.sp, maxLines = 1)
                     }
                     if (active) Icon(Icons.Filled.Check, null, tint = C.blue, modifier = Modifier.size(14.dp))
                     IconBtn(Icons.Outlined.Logout, "移除账号", { model.removeAccount(a.id) }, size = 22.dp, iconSize = 12.dp)
                 }
             }
             if (state.accounts.isEmpty()) {
-                Text("还没有账号", color = C.tx3, fontSize = T.s12, modifier = Modifier.padding(horizontal = 9.dp, vertical = 8.dp))
+                Text("还没有账号", color = C.tx3, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 9.dp, vertical = 8.dp))
             }
             MenuDivider()
             MenuItem("添加离线账号", { model.closeAccountMenu(); model.openAddAccount() }, icon = Icons.Outlined.PersonAdd)
@@ -529,7 +710,9 @@ fun CommandPalette(state: State, model: LauncherModel, onClose: () -> Unit) {
     }
     val filtered = remember(query, commands) {
         val q = query.trim()
-        if (q.isBlank()) commands else commands.filter { it.title.contains(q, true) || it.subtitle.contains(q, true) || it.group.contains(q, true) }
+        if (q.isBlank()) commands else commands.filter {
+            it.title.contains(q, true) || it.subtitle.contains(q, true) || it.group.contains(q, true)
+        }
     }.take(20)
     LaunchedEffect(query) { index = 0 }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
@@ -537,19 +720,19 @@ fun CommandPalette(state: State, model: LauncherModel, onClose: () -> Unit) {
     Box(
         Modifier
             .fillMaxSize()
-            .background(Color(0x5C000000))
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose),
+            .background(Color(0x3D161A22))
+            .pointerInput(Unit) { detectTapGestures { onClose() } },
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(
             Modifier
-                .padding(top = 80.dp)
+                .padding(top = 84.dp)
                 .width(600.dp)
-                .shadow(24.dp, RoundedCornerShape(D.r14), ambientColor = Color(0x1A161A22), spotColor = Color(0x1A161A22))
+                .shadow(32.dp, RoundedCornerShape(D.r14), ambientColor = C.shadowPop, spotColor = C.shadowPop)
                 .clip(RoundedCornerShape(D.r14))
                 .background(C.surface)
                 .border(1.dp, C.line, RoundedCornerShape(D.r14))
-                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
+                .pointerInput(Unit) { detectTapGestures { } },
         ) {
             Row(
                 Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 16.dp),
@@ -557,7 +740,7 @@ fun CommandPalette(state: State, model: LauncherModel, onClose: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Icon(Icons.Outlined.Search, null, tint = C.tx3, modifier = Modifier.size(17.dp))
-                androidx.compose.foundation.text.BasicTextField(
+                BasicTextField(
                     value = query,
                     onValueChange = { query = it },
                     singleLine = true,
@@ -588,7 +771,7 @@ fun CommandPalette(state: State, model: LauncherModel, onClose: () -> Unit) {
             Divider()
             if (filtered.isEmpty()) {
                 Box(Modifier.fillMaxWidth().height(120.dp), contentAlignment = Alignment.Center) {
-                    Text("没有找到匹配的命令", color = C.tx3, fontSize = T.s12)
+                    Text("没有找到匹配的命令", color = C.tx3, fontSize = 12.sp)
                 }
             } else {
                 Column(Modifier.fillMaxWidth().heightIn(max = 420.dp).padding(5.dp)) {
@@ -596,7 +779,13 @@ fun CommandPalette(state: State, model: LauncherModel, onClose: () -> Unit) {
                     filtered.forEachIndexed { i, item ->
                         if (item.group != lastGroup) {
                             lastGroup = item.group
-                            Text(item.group, color = C.tx4, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 9.dp, top = 7.dp, bottom = 3.dp))
+                            Text(
+                                item.group,
+                                color = C.tx4,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.padding(start = 9.dp, top = 7.dp, bottom = 3.dp),
+                            )
                         }
                         val on = i == index
                         Row(
@@ -605,16 +794,25 @@ fun CommandPalette(state: State, model: LauncherModel, onClose: () -> Unit) {
                                 .height(44.dp)
                                 .clip(RoundedCornerShape(D.r8))
                                 .background(if (on) C.blue50 else Color.Transparent)
-                                .clickable { item.action(); onClose() }
+                                .pointerInput(item.title) { detectTapGestures { item.action(); onClose() } }
                                 .padding(horizontal = 9.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(9.dp),
                         ) {
-                            Box(Modifier.size(28.dp).clip(RoundedCornerShape(D.r8)).background(if (on) C.surface else C.surface3), contentAlignment = Alignment.Center) {
+                            Box(
+                                Modifier.size(28.dp).clip(RoundedCornerShape(D.r8)).background(if (on) C.surface else C.surface3),
+                                contentAlignment = Alignment.Center,
+                            ) {
                                 Icon(item.icon, null, tint = if (on) C.blue else C.tx3, modifier = Modifier.size(14.dp))
                             }
                             Column(Modifier.weight(1f)) {
-                                Text(item.title, color = if (on) C.blue700 else C.tx1, fontSize = T.s125, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium, maxLines = 1)
+                                Text(
+                                    item.title,
+                                    color = if (on) C.blue700 else C.tx1,
+                                    fontSize = 12.5.sp,
+                                    fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium,
+                                    maxLines = 1,
+                                )
                                 Text(item.subtitle, color = C.tx3, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             if (on) Text("↵", color = C.blue, fontSize = 12.sp)
@@ -636,4 +834,3 @@ fun CommandPalette(state: State, model: LauncherModel, onClose: () -> Unit) {
         }
     }
 }
-

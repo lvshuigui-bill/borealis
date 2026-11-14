@@ -176,15 +176,6 @@ private fun HeroCard(inst: Instance, state: State, model: LauncherModel, modifie
                     ),
                 ),
         )
-        Text(
-            inst.versionId,
-            color = Color.White.copy(alpha = .045f),
-            fontSize = if (compact) 104.sp else 128.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = (-8).sp,
-            maxLines = 1,
-            modifier = Modifier.align(Alignment.BottomEnd).offset(x = 18.dp, y = 30.dp),
-        )
         OrbitVisual(
             java = state.javaInstall?.major ?: state.requiredJava,
             loader = inst.loaderLabel,

@@ -154,7 +154,7 @@ fun InstancesScreen(state: State, model: LauncherModel) {
                 )
                 Spacer(Modifier.weight(1f))
                 Text(
-                    if (query.isBlank()) "${filtered.size} 个世界" else "找到 ${filtered.size} 个",
+                    if (query.isBlank()) "${filtered.size} 个实例" else "找到 ${filtered.size} 个",
                     color = C.tx4,
                     fontSize = T.s10,
                     fontFamily = FontFamily.Monospace,

@@ -62,7 +62,7 @@ import kotlin.math.roundToInt
 fun SettingsScreen(state: State, model: LauncherModel) {
     VScrollColumn(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("偏好设置", color = C.tx1, fontSize = 27.sp, fontWeight = FontWeight.Bold, letterSpacing = (-.6).sp)
+            Text("启动器设置", color = C.tx1, fontSize = 27.sp, fontWeight = FontWeight.Bold, letterSpacing = (-.6).sp)
             Chip("v0.1", Tone.DIM)
         }
         Spacer(Modifier.height(2.dp))

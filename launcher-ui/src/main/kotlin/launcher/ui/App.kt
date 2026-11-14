@@ -387,7 +387,7 @@ private fun pageMeta(page: Page): Pair<String, String> = when (page) {
     Page.HOME -> "工作台" to "OVERVIEW"
     Page.INSTANCES -> "实例库" to "LIBRARY"
     Page.STORE -> "内容工坊" to "CONTENT"
-    Page.SETTINGS -> "系统" to "PREFERENCES"
+    Page.SETTINGS -> "偏好设置" to "PREFERENCES"
     Page.DETAIL -> "实例详情" to "INSTANCE"
     Page.WIZARD -> "新世界" to "NEW WORLD"
 }

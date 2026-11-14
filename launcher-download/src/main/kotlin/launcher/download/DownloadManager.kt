@@ -140,7 +140,8 @@ class DownloadManager(
     }
 
     private fun setState(task: Task, state: TaskState) {
-        _states.update { m -> m.toMutableMap().apply { task.label to state } }
+        // 注意：map + (key to value) 才是"写入"；apply { k to v } 只会构造 Pair 而不落库（历史 bug）
+        _states.update { m -> m + (task.label to state) }
     }
 
     private fun advanceProgress(task: Task, skipped: Boolean) {

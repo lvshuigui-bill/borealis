@@ -1,7 +1,13 @@
 package launcher.ui
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,6 +49,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -199,18 +207,39 @@ private fun DockInstance(state: State, model: LauncherModel) {
 
 @Composable
 private fun DockConsoleButton(state: State, model: LauncherModel) {
+    val interaction = remember { MutableInteractionSource() }
+    val hovered by interaction.collectIsHoveredAsState()
+    val pressed by interaction.collectIsPressedAsState()
+    val active = state.consoleExpanded
+    val background by animateColorAsState(
+        targetValue = when {
+            pressed -> C.surface3
+            active -> C.blue50
+            hovered -> C.surface3
+            // 透明白避免淡入淡出时经过灰色
+            else -> Color(0x00FFFFFF)
+        },
+        animationSpec = tween(120),
+        label = "dock-console",
+    )
     Row(
         Modifier
             .height(32.dp)
             .clip(RoundedCornerShape(D.r8))
-            .background(if (state.consoleExpanded) C.surface3 else Color.Transparent)
-            .pointerInput(Unit) { detectTapGestures { model.toggleConsole() } }
+            .background(background)
+            .clickable(interactionSource = interaction, indication = null) { model.toggleConsole() }
+            .pointerHoverIcon(PointerIcon.Hand)
             .padding(horizontal = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Icon(Icons.Outlined.Terminal, null, tint = C.tx3, modifier = Modifier.size(14.dp))
-        Text("控制台", color = C.tx2, fontSize = 12.sp)
+        Icon(Icons.Outlined.Terminal, null, tint = if (active) C.blue else C.tx3, modifier = Modifier.size(14.dp))
+        Text(
+            "控制台",
+            color = if (active) C.blue700 else C.tx2,
+            fontSize = 12.sp,
+            fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
+        )
         if (state.running != null) {
             Chip("实时", Tone.BLUE, height = 18.dp, fontSize = 10f)
         } else if (state.lines.isNotEmpty()) {

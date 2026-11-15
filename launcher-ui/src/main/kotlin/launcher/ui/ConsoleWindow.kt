@@ -1,7 +1,5 @@
 package launcher.ui
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -41,7 +39,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -71,16 +68,8 @@ import java.awt.Frame
 fun WindowScope.ConsoleWindow(model: LauncherModel) {
     val state by model.state.collectAsState()
     val frame = window as? Frame
-    var shown by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { shown = true }
-    val alpha by animateFloatAsState(if (shown) 1f else 0f, tween(180), label = "console-fade")
     LauncherTheme(state) {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .background(C.canvas)
-                .graphicsLayer { this.alpha = alpha },
-        ) {
+        Column(Modifier.fillMaxSize().background(C.canvas)) {
             WindowDraggableArea(Modifier.fillMaxWidth().height(42.dp)) {
                 Row(
                     Modifier.fillMaxSize().background(C.surface).padding(start = 12.dp, end = 6.dp),

@@ -46,19 +46,19 @@ fun main() = application {
             exitApplication()
         }
     }
-    if (state.consoleExpanded) {
-        Window(
-            onCloseRequest = { model.setConsoleExpanded(false) },
-            state = consoleWindow,
-            title = "控制台 · Aurora",
-            icon = painterResource("aurora-icon.png"),
-            undecorated = true,
-            resizable = true,
-        ) {
-            LaunchedEffect(Unit) {
-                window.minimumSize = Dimension(760, 420)
-            }
-            ConsoleWindow(model)
+    // 常驻创建、按需显示：避免每次打开都重新建窗口，控制台可以秒开
+    Window(
+        onCloseRequest = { model.setConsoleExpanded(false) },
+        state = consoleWindow,
+        visible = state.consoleExpanded,
+        title = "控制台 · Aurora",
+        icon = painterResource("aurora-icon.png"),
+        undecorated = true,
+        resizable = true,
+    ) {
+        LaunchedEffect(Unit) {
+            window.minimumSize = Dimension(760, 420)
         }
+        ConsoleWindow(model)
     }
 }

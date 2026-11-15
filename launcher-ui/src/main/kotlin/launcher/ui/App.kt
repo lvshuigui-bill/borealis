@@ -312,7 +312,8 @@ private fun HeaderTab(label: String, icon: ImageVector, active: Boolean, badge: 
         targetValue = when {
             active -> C.blue50
             hovered -> C.surface3
-            else -> Color.Transparent
+            // 透明黑会让淡入淡出经过一层灰色，看起来像闪一下；用透明白保持亮度
+            else -> Color(0x00FFFFFF)
         },
         animationSpec = tween(140),
         label = "tab-bg",

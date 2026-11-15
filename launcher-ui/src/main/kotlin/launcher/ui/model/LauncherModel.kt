@@ -555,8 +555,10 @@ class LauncherModel(
             toast("控制台还没有内容")
             return
         }
-        val path = FileDialogs.saveText("导出控制台日志", "aurora-console.log", text)
-        if (path != null) toast("已导出到 " + path)
+        scope.launch {
+            val path = FileDialogs.saveText("导出控制台日志", "aurora-console.log", text)
+            if (path != null) toast("已导出到 " + path)
+        }
     }
 
     fun setTrayOpen(open: Boolean) = _state.update { it.copy(trayOpen = open) }

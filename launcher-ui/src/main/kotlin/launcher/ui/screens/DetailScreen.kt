@@ -41,6 +41,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -80,6 +81,7 @@ import launcher.ui.design.T
 import launcher.ui.design.TextAction
 import launcher.ui.design.Tone
 import launcher.ui.design.VScrollColumn
+import kotlinx.coroutines.launch
 import launcher.ui.design.fmtBytes
 import launcher.ui.design.fmtDate
 import launcher.ui.design.relativeFromIso
@@ -249,6 +251,7 @@ private fun ModsPanel(
     onFilter: (ModFilter) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val scope = rememberCoroutineScope()
     SurfaceCard(modifier, padding = 0.dp) {
         Row(
             Modifier.fillMaxWidth().height(54.dp).padding(horizontal = 16.dp),
@@ -270,8 +273,10 @@ private fun ModsPanel(
             )
             Spacer(Modifier.weight(1f))
             Btn("导入模组", {
-                val files = FileDialogs.pickJars()
-                if (files.isNotEmpty()) model.importMods(files)
+                scope.launch {
+                    val files = FileDialogs.pickJars()
+                    if (files.isNotEmpty()) model.importMods(files)
+                }
             }, kind = BtnKind.PRIMARY, height = 30.dp, fontSize = 11.5f, icon = Icons.Outlined.Upload)
         }
         Divider()

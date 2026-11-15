@@ -34,6 +34,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,6 +73,7 @@ import launcher.ui.design.ToggleSwitch
 import launcher.ui.design.Tone
 import launcher.ui.design.VScrollColumn
 import launcher.ui.model.*
+import kotlinx.coroutines.launch
 
 private val instanceIcons = listOf(
     "grass" to "草方块",
@@ -388,6 +390,7 @@ private fun VersionPicker(state: State, model: LauncherModel) {
 @Composable
 private fun StepInfo(state: State, model: LauncherModel, modifier: Modifier = Modifier) {
     val wizard = state.wizard
+    val scope = rememberCoroutineScope()
     Column(modifier.padding(horizontal = 30.dp, vertical = 26.dp)) {
         Text("实例信息", color = C.tx1, fontSize = 17.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(5.dp))
@@ -420,9 +423,11 @@ private fun StepInfo(state: State, model: LauncherModel, modifier: Modifier = Mo
                 Box(Modifier.weight(1f)) {
                     SearchField(wizard.dir, { model.wizardSetDir(it) }, "默认目录", height = 38.dp, fontSize = 11.5f)
                 }
-                IconBtn(Icons.Outlined.Folder, "选择目录", {
-                    val picked = FileDialogs.pickDirectory("选择实例目录", wizard.dir)
-                    if (picked != null) model.wizardSetDir(picked.toString())
+                IconBtn(Icons.Outlined.Folder, "浏览目录", {
+                    scope.launch {
+                        val picked = FileDialogs.pickDirectory("选择实例目录", wizard.dir)
+                        if (picked != null) model.wizardSetDir(picked.toString())
+                    }
                 }, bordered = true, size = 38.dp)
             }
         }

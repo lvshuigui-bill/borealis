@@ -109,8 +109,6 @@ enum class ContentTab(val label: String, val projectType: String?) {
     MODPACKS("整合包", "modpack"),
     RESOURCEPACKS("资源包", "resourcepack"),
     SHADERS("光影", "shader"),
-    WORLDS("世界", null),
-    GAME_VERSIONS("游戏版本", null),
 }
 
 enum class StoreSource(val label: String) { DUAL("双源"), MODRINTH("Modrinth"), CURSEFORGE("CurseForge") }

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Download
@@ -25,6 +26,7 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -145,7 +147,6 @@ fun StoreScreen(state: State, model: LauncherModel) {
             Spacer(Modifier.weight(1f))
             Text(
                 when {
-                    store.tab == ContentTab.GAME_VERSIONS -> "来自 Mojang 版本清单 · 共 " + state.manifest.size + " 个版本"
                     store.loading -> "正在搜索…"
                     store.error != null -> "搜索不可用"
                     else -> "找到 " + store.totalHits + " 个结果 · 仅显示兼容 " + (target?.versionId ?: "当前实例")
@@ -162,13 +163,8 @@ fun StoreScreen(state: State, model: LauncherModel) {
             Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     when {
-                        store.tab == ContentTab.GAME_VERSIONS -> GameVersionList(state, model)
                         store.loading && store.items.isEmpty() -> LoadingState()
                         store.error != null -> ErrorState(store.error ?: "", { model.refreshStore(true) })
-                        store.tab == ContentTab.WORLDS -> ErrorState(
-                            "世界文件由游戏内存档管理；请在实例目录的 saves 中查看。",
-                            null,
-                        )
                         else -> ResultGrid(state, model, target)
                     }
                 }
@@ -248,8 +244,14 @@ private fun ResultGrid(state: State, model: LauncherModel, target: Instance?) {
     }
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
         val columns = if (maxWidth >= 720.dp) 3 else 2
-        LazyScrollArea(Modifier.fillMaxSize()) {
-            val rows = items.chunked(columns)
+        val rows = items.chunked(columns)
+        val gridState = rememberLazyListState()
+        // 滚到接近底部时自动续载，符合“下滑浏览”的直觉
+        LaunchedEffect(gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index, rows.size, items.size) {
+            val last = gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: return@LaunchedEffect
+            if (last >= rows.size - 2 && items.size < store.totalHits) model.loadMoreStore()
+        }
+        LazyScrollArea(Modifier.fillMaxSize(), state = gridState) {
             items(rows.size) { ri ->
                 Row(Modifier.fillMaxWidth().padding(bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     rows[ri].forEach { item ->
@@ -327,6 +329,8 @@ private fun StoreCard(item: StoreItem, target: Instance?, model: LauncherModel) 
             item.author + " · " + item.description,
             color = C.tx3,
             fontSize = 10.5.sp,
+            // 描述长短不一，至少占两行，保证同一行卡片高度一致
+            minLines = 2,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             lineHeight = 15.sp,
@@ -357,53 +361,20 @@ private fun StoreCard(item: StoreItem, target: Instance?, model: LauncherModel) 
 @Composable
 private fun StorePager(state: State, model: LauncherModel) {
     val store = state.store
-    if (store.tab == ContentTab.GAME_VERSIONS || store.tab == ContentTab.WORLDS) {
-        Spacer(Modifier.height(2.dp))
-        return
-    }
-    val page = if (store.items.isEmpty()) 1 else (store.items.size + 23) / 24
-    val totalPages = if (store.totalHits <= 0) 1 else (store.totalHits + 23) / 24
     Row(
         Modifier.fillMaxWidth().height(34.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
-            "已加载 " + store.items.size + " / " + store.totalHits + " · 第 " + page + " / " + totalPages + " 页",
+            "已加载 " + store.items.size + " / " + store.totalHits + " 个结果" +
+                if (store.items.size < store.totalHits) " · 继续下滑自动加载" else " · 已全部加载",
             color = C.tx3,
             fontSize = 11.sp,
         )
         Spacer(Modifier.weight(1f))
-        TextAction(if (store.loadingMore) "加载中…" else "加载更多", { model.loadMoreStore() })
-    }
-}
-
-@Composable
-private fun GameVersionList(state: State, model: LauncherModel) {
-    val versions = state.manifest.filter { it.type == "release" }
-    SurfaceCard(Modifier.fillMaxSize(), padding = 0.dp) {
-        Row(
-            Modifier.fillMaxWidth().height(38.dp).background(C.surface2).padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text("版本", color = C.tx3, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = .5.sp, modifier = Modifier.weight(1f))
-            Text("发布日期", color = C.tx3, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = .5.sp, modifier = Modifier.width(120.dp))
-            Text("操作", color = C.tx3, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = .5.sp, modifier = Modifier.width(110.dp), textAlign = androidx.compose.ui.text.style.TextAlign.End)
-        }
-        LazyScrollArea(Modifier.fillMaxSize()) {
-            items(versions) { version ->
-                Row(Modifier.fillMaxWidth().height(46.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(version.id, color = C.tx1, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
-                        if (version.id == state.selected?.versionId) Text("当前实例版本", color = C.blue700, fontSize = 10.sp)
-                    }
-                    Text(version.releaseTime.take(10), color = C.tx3, fontSize = 11.5.sp, modifier = Modifier.width(120.dp))
-                    Row(Modifier.width(110.dp), horizontalArrangement = Arrangement.End) {
-                        Btn("新建实例", { model.openWizardForVersion(version.id) }, kind = BtnKind.SECONDARY, height = 28.dp, fontSize = 10.5f)
-                    }
-                }
-                Divider(color = C.surface3)
-            }
+        if (store.items.size < store.totalHits) {
+            TextAction(if (store.loadingMore) "加载中…" else "加载更多", { model.loadMoreStore() })
         }
     }
 }

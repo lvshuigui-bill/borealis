@@ -53,11 +53,7 @@ fun LauncherModel.setStoreTab(tab: ContentTab) {
             ),
         )
     }
-    if (tab == ContentTab.GAME_VERSIONS) {
-        loadVersionMetas()
-    } else {
-        refreshStore()
-    }
+    refreshStore()
 }
 
 fun LauncherModel.setStoreQuery(query: String) {
@@ -95,24 +91,6 @@ fun LauncherModel.selectStoreItem(item: StoreItem?) = update { it.copy(store = i
 
 fun LauncherModel.refreshStore(initial: Boolean = false) {
     val store = state.value.store
-    if (store.tab == ContentTab.GAME_VERSIONS) {
-        update { it.copy(store = it.store.copy(loading = false, error = null)) }
-        return
-    }
-    if (store.tab == ContentTab.WORLDS) {
-        update {
-            it.copy(
-                store = it.store.copy(
-                    loading = false,
-                    loadingMore = false,
-                    items = emptyList(),
-                    totalHits = 0,
-                    error = "Modrinth 不提供世界下载；请在实例目录的 saves 中管理本地世界。",
-                ),
-            )
-        }
-        return
-    }
     if (store.source == StoreSource.CURSEFORGE) {
         update {
             it.copy(
@@ -177,7 +155,6 @@ fun LauncherModel.refreshStore(initial: Boolean = false) {
 fun LauncherModel.loadMoreStore() {
     val store = state.value.store
     if (store.loading || store.loadingMore || store.items.size >= store.totalHits) return
-    if (store.tab == ContentTab.GAME_VERSIONS || store.tab == ContentTab.WORLDS) return
     val sequence = ++storeSeq
     update { it.copy(store = it.store.copy(loadingMore = true)) }
     scope.launch {

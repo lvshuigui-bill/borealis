@@ -87,8 +87,8 @@ fun HomeScreen(state: State, model: LauncherModel) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth >= 900.dp
         Column(
-            Modifier.fillMaxSize().padding(horizontal = D.pageH, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            Modifier.fillMaxSize().padding(horizontal = D.pageH, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             HeroCard(inst, state, model, Modifier.fillMaxWidth().height(304.dp), wide)
             Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -363,7 +363,7 @@ private fun EnvCard(inst: Instance, state: State, model: LauncherModel, modifier
             Spacer(Modifier.weight(1f))
             TextAction("管理", { model.openPage(Page.SETTINGS) })
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(4.dp))
         EnvRow(
             Icons.Outlined.Memory,
             "Java 运行时",
@@ -374,7 +374,7 @@ private fun EnvCard(inst: Instance, state: State, model: LauncherModel, modifier
         EnvRow(Icons.Outlined.Shield, "文件完整性", if (state.installed) "全部校验通过" else "待下载", if (state.installed) C.ok else C.warn)
         EnvRow(Icons.Outlined.CheckCircle, "上次校验", "启动前自动校验", C.tx3)
         Spacer(Modifier.weight(1f))
-        Divider(Modifier.padding(vertical = 8.dp), color = C.surface3)
+        Divider(Modifier.padding(vertical = 6.dp), color = C.surface3)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("~/.mc-launcher", color = C.tx3, fontSize = 11.5.sp, modifier = Modifier.weight(1f))
             TextAction("打开目录", { model.openInstanceFolder(inst) })
@@ -385,7 +385,7 @@ private fun EnvCard(inst: Instance, state: State, model: LauncherModel, modifier
 @Composable
 private fun EnvRow(icon: ImageVector, key: String, value: String, valueColor: Color = C.tx1) {
     Row(
-        Modifier.fillMaxWidth().height(35.dp),
+        Modifier.fillMaxWidth().height(33.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(9.dp),
     ) {

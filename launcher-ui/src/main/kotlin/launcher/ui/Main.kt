@@ -1,6 +1,8 @@
 package launcher.ui
 
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.painterResource
@@ -15,6 +17,12 @@ import launcher.ui.model.LauncherModel
 
 fun main() = application {
     val model = remember { LauncherModel() }
+    val state by model.state.collectAsState()
+    val consoleWindow = rememberWindowState(
+        width = 980.dp,
+        height = 620.dp,
+        position = WindowPosition(Alignment.Center),
+    )
     Window(
         onCloseRequest = {
             runBlocking { model.close() } // close 会等待最后一笔配置写盘完成，避免退出丢状态
@@ -36,6 +44,21 @@ fun main() = application {
         LauncherApp(model) {
             runBlocking { model.close() }
             exitApplication()
+        }
+    }
+    if (state.consoleExpanded) {
+        Window(
+            onCloseRequest = { model.setConsoleExpanded(false) },
+            state = consoleWindow,
+            title = "控制台 · Aurora",
+            icon = painterResource("aurora-icon.png"),
+            undecorated = true,
+            resizable = true,
+        ) {
+            LaunchedEffect(Unit) {
+                window.minimumSize = Dimension(760, 420)
+            }
+            ConsoleWindow(model)
         }
     }
 }

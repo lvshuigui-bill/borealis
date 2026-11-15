@@ -26,7 +26,6 @@ fun LauncherModel.openWizard() {
                 loader = loader,
                 memoryMb = it.settings.defaultMemoryMb,
             ),
-            consoleExpanded = false,
             accountMenuOpen = false,
             instanceMenuOpen = false,
             playMenuOpen = false,

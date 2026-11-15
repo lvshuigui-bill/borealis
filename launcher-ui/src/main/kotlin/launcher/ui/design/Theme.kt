@@ -67,7 +67,8 @@ object D {
     val pageH = 24.dp
     val gap = 16.dp
     val titlebar = 28.dp
-    val topbar = 56.dp
+    val header = 44.dp
+    val topbar = 52.dp
     val sidebar = 212.dp
     val dock = 68.dp
 }

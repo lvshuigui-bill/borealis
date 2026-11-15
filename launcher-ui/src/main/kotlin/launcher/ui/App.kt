@@ -1,5 +1,18 @@
 package launcher.ui
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
@@ -31,15 +44,14 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CropSquare
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.FilterNone
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Keyboard
 import androidx.compose.material.icons.outlined.Logout
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.PersonAdd
@@ -54,24 +66,23 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -79,18 +90,19 @@ import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.WindowScope
 import launcher.ui.design.Avatar
-import launcher.ui.design.BlockIcon
 import launcher.ui.design.C
 import launcher.ui.design.CubeMark
 import launcher.ui.design.D
@@ -100,16 +112,8 @@ import launcher.ui.design.KeyCap
 import launcher.ui.design.MenuDivider
 import launcher.ui.design.MenuItem
 import launcher.ui.design.PopupMenu
-import launcher.ui.design.SearchField
-import launcher.ui.design.StatusDot
-import launcher.ui.design.T
-import launcher.ui.design.TextAction
-import launcher.ui.design.ToggleSwitch
-import launcher.ui.design.Tone
-import launcher.ui.design.Chip
 import launcher.ui.design.fmtBytes
 import launcher.ui.model.*
-import launcher.ui.model.AccountType
 import launcher.ui.model.Page
 import launcher.ui.model.State
 import launcher.ui.screens.DetailScreen
@@ -144,64 +148,90 @@ fun WindowScope.LauncherApp(model: LauncherModel, onClose: () -> Unit) {
     LaunchedEffect(Unit) { runCatching { rootFocus.requestFocus() } }
     LaunchedEffect(commandOpen) { if (!commandOpen) runCatching { rootFocus.requestFocus() } }
 
-    val baseDensity = LocalDensity.current
-    val density = Density(baseDensity.density, baseDensity.fontScale * state.settings.fontScale.coerceIn(0.9f, 1.35f))
-    CompositionLocalProvider(LocalDensity provides density) {
-        MaterialTheme(colorScheme = AppScheme, typography = TightTypography) {
-            BoxWithConstraints(
-                Modifier
-                    .fillMaxSize()
-                    .background(C.canvas)
-                    .focusRequester(rootFocus)
-                    .focusable()
-                    .onPreviewKeyEvent { e ->
-                        if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                        when {
-                            e.isCtrlPressed && e.key == Key.K -> { commandOpen = !commandOpen; true }
-                            e.isCtrlPressed && e.key == Key.N -> { model.openWizard(); true }
-                            e.key == Key.Escape -> {
-                                if (commandOpen) commandOpen = false
-                                model.closeMenus()
-                                true
-                            }
-                            else -> false
+    LauncherTheme(state) {
+        BoxWithConstraints(
+            Modifier
+                .fillMaxSize()
+                .background(C.canvas)
+                .focusRequester(rootFocus)
+                .focusable()
+                .onPreviewKeyEvent { e ->
+                    if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                    when {
+                        e.isCtrlPressed && e.key == Key.K -> { commandOpen = !commandOpen; true }
+                        e.isCtrlPressed && e.key == Key.N -> { model.openWizard(); true }
+                        e.key == Key.Escape -> {
+                            if (commandOpen) commandOpen = false
+                            model.closeMenus()
+                            true
                         }
-                    },
-            ) {
-                val compact = maxWidth < 1120.dp
-                Row(Modifier.fillMaxSize()) {
-                    Sidebar(state, model, compact, onCommand = { commandOpen = true })
-                    Column(Modifier.weight(1f).fillMaxHeight()) {
-                        WindowTitleBar(onClose)
-                        TopBar(state, model, compact, onCommand = { commandOpen = true })
-                        Box(Modifier.weight(1f).fillMaxWidth()) {
-                            PageHost(state, model)
-                            if (state.trayOpen) {
-                                DownloadTray(state, model, Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 12.dp))
-                            }
-                            if (state.consoleExpanded) {
-                                ConsolePanel(state, model, Modifier.align(Alignment.BottomCenter))
-                            }
-                        }
-                        LaunchDock(state, model, compact)
+                        else -> false
+                    }
+                },
+        ) {
+            val compact = maxWidth < 1120.dp
+            Column(Modifier.fillMaxSize()) {
+                AppHeader(state, model, compact, onClose)
+                TopBar(state, model, compact, onCommand = { commandOpen = true })
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    AnimatedContent(
+                        targetState = state.page,
+                        transitionSpec = { pageTransition(initialState, targetState) },
+                        label = "page",
+                    ) { page ->
+                        PageHost(page, state, model)
                     }
                 }
-                if (state.toast != null) Toast(state.toast ?: "", Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp))
-                if (state.error != null && state.crash == null) {
-                    ErrorBar(state.error ?: "", { model.dismissError() }, Modifier.align(Alignment.TopCenter).padding(top = 92.dp))
-                }
-                GlobalDialogs(state, model)
-                state.store.selectedItem?.let { item -> StoreDialog(item, model.storeTarget(), model) }
-                if (commandOpen) CommandPalette(state, model, onClose = { commandOpen = false })
-                ResizeHandles()
+                LaunchDock(state, model, compact)
             }
+            AnimatedVisibility(
+                visible = state.trayOpen,
+                enter = fadeIn(tween(160)) + slideInVertically(tween(160)) { it / 4 },
+                exit = fadeOut(tween(120)) + slideOutVertically(tween(120)) { it / 4 },
+                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 80.dp),
+            ) {
+                DownloadTray(state, model)
+            }
+            if (state.toast != null) Toast(state.toast ?: "", Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp))
+            if (state.error != null && state.crash == null) {
+                ErrorBar(state.error ?: "", { model.dismissError() }, Modifier.align(Alignment.TopCenter).padding(top = 100.dp))
+            }
+            GlobalDialogs(state, model)
+            state.store.selectedItem?.let { item -> StoreDialog(item, model.storeTarget(), model) }
+            if (commandOpen) CommandPalette(state, model, onClose = { commandOpen = false })
+            ResizeHandles()
         }
     }
 }
 
 @Composable
-private fun PageHost(state: State, model: LauncherModel) {
-    when (state.page) {
+fun LauncherTheme(state: State, content: @Composable () -> Unit) {
+    val baseDensity = LocalDensity.current
+    val density = Density(baseDensity.density, baseDensity.fontScale * state.settings.fontScale.coerceIn(0.9f, 1.35f))
+    CompositionLocalProvider(LocalDensity provides density) {
+        MaterialTheme(colorScheme = AppScheme, typography = TightTypography) {
+            content()
+        }
+    }
+}
+
+private fun pageRank(page: Page): Int = when (page) {
+    Page.HOME -> 0
+    Page.INSTANCES, Page.DETAIL, Page.WIZARD -> 1
+    Page.STORE -> 2
+    Page.SETTINGS -> 3
+}
+
+private fun pageTransition(from: Page, to: Page): ContentTransform {
+    val forward = pageRank(to) >= pageRank(from)
+    val enter = fadeIn(tween(180)) + slideInHorizontally(tween(200)) { if (forward) it / 32 else -it / 32 }
+    val exit = fadeOut(tween(120)) + slideOutHorizontally(tween(160)) { if (forward) -it / 48 else it / 48 }
+    return enter togetherWith exit
+}
+
+@Composable
+private fun PageHost(page: Page, state: State, model: LauncherModel) {
+    when (page) {
         Page.HOME -> HomeScreen(state, model)
         Page.INSTANCES -> InstancesScreen(state, model)
         Page.STORE -> StoreScreen(state, model)
@@ -212,35 +242,110 @@ private fun PageHost(state: State, model: LauncherModel) {
 }
 
 // ---------------------------------------------------------------------------
-// 自绘窗口标题栏（28dp，窗口按钮独占右上角）
+// 顶部导航（与窗口控制按钮同行）
 // ---------------------------------------------------------------------------
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
-private fun WindowScope.WindowTitleBar(onClose: () -> Unit) {
-    val win = window
-    val frame = win as? javax.swing.JFrame
+private fun WindowScope.AppHeader(state: State, model: LauncherModel, compact: Boolean, onClose: () -> Unit) {
+    val frame = window as? javax.swing.JFrame
     var maximized by remember { mutableStateOf((frame?.extendedState ?: 0) and Frame.MAXIMIZED_BOTH != 0) }
     fun toggleMaximize() {
         val f = frame ?: return
         f.extendedState = if (f.extendedState and Frame.MAXIMIZED_BOTH != 0) Frame.NORMAL else Frame.MAXIMIZED_BOTH
         maximized = f.extendedState and Frame.MAXIMIZED_BOTH != 0
     }
-    WindowDraggableArea(
-        Modifier
-            .fillMaxWidth()
-            .height(D.titlebar)
-            .pointerInput(Unit) {
-                detectTapGestures(onDoubleTap = { toggleMaximize() })
-            },
-    ) {
+    var lastPress by remember { mutableStateOf(0L) }
+    WindowDraggableArea(Modifier.fillMaxWidth().height(D.header)) {
         Row(
-            Modifier.fillMaxSize().padding(end = 8.dp),
+            Modifier
+                .fillMaxSize()
+                .background(C.surface)
+                .onPointerEvent(PointerEventType.Press) {
+                    val now = System.currentTimeMillis()
+                    if (now - lastPress < 350) toggleMaximize()
+                    lastPress = now
+                }
+                .padding(start = 14.dp, end = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.End,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
+            Row(
+                Modifier.padding(end = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(9.dp),
+            ) {
+                Box(
+                    Modifier
+                        .size(26.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(C.blue)
+                        .shadow(4.dp, RoundedCornerShape(8.dp), ambientColor = Color(0x472F6BFF), spotColor = Color(0x472F6BFF)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CubeMark(15.dp)
+                }
+                if (!compact) Text("Minecraft", color = C.tx1, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            }
+            HeaderTab("工作台", Icons.Outlined.Home, state.page == Page.HOME) { model.openPage(Page.HOME) }
+            HeaderTab(
+                "实例库",
+                Icons.Outlined.GridView,
+                state.page == Page.INSTANCES || state.page == Page.DETAIL || state.page == Page.WIZARD,
+                badge = state.instances.size.takeIf { it > 0 }?.toString(),
+            ) { model.openPage(Page.INSTANCES) }
+            HeaderTab("内容工坊", Icons.Outlined.Download, state.page == Page.STORE) { model.openPage(Page.STORE) }
+            HeaderTab("偏好设置", Icons.Outlined.Settings, state.page == Page.SETTINGS) { model.openPage(Page.SETTINGS) }
+            Spacer(Modifier.weight(1f))
             TitleBarButton(Icons.Outlined.Remove, "最小化") { frame?.extendedState = Frame.ICONIFIED }
-            TitleBarButton(if (maximized) Icons.Outlined.CropSquare else Icons.Outlined.CropSquare, "最大化") { toggleMaximize() }
+            TitleBarButton(if (maximized) Icons.Outlined.FilterNone else Icons.Outlined.CropSquare, "最大化") { toggleMaximize() }
             TitleBarButton(Icons.Outlined.Close, "关闭", danger = true, onClick = onClose)
+        }
+    }
+}
+
+@Composable
+private fun HeaderTab(label: String, icon: ImageVector, active: Boolean, badge: String? = null, onClick: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    val hovered by interaction.collectIsHoveredAsState()
+    val background by animateColorAsState(
+        targetValue = when {
+            active -> C.blue50
+            hovered -> C.surface3
+            else -> Color.Transparent
+        },
+        animationSpec = tween(140),
+        label = "tab-bg",
+    )
+    Row(
+        Modifier
+            .height(30.dp)
+            .clip(RoundedCornerShape(D.r8))
+            .background(background)
+            .clickableNoIndication(interaction, onClick)
+            .padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(7.dp),
+    ) {
+        Icon(icon, label, tint = if (active) C.blue else C.tx3, modifier = Modifier.size(15.dp))
+        Text(
+            label,
+            color = if (active) C.blue700 else C.tx2,
+            fontSize = 12.5.sp,
+            fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
+        )
+        if (badge != null) {
+            Box(
+                Modifier
+                    .height(17.dp)
+                    .widthIn(min = 17.dp)
+                    .clip(RoundedCornerShape(9.dp))
+                    .background(if (active) C.blue else C.surface3)
+                    .padding(horizontal = 5.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(badge, color = if (active) Color.White else C.tx3, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+            }
         }
     }
 }
@@ -251,7 +356,7 @@ private fun TitleBarButton(icon: ImageVector, description: String, danger: Boole
     val hovered by interaction.collectIsHoveredAsState()
     Box(
         Modifier
-            .size(width = 32.dp, height = 24.dp)
+            .size(width = 34.dp, height = 26.dp)
             .clip(RoundedCornerShape(6.dp))
             .background(if (hovered) (if (danger) C.errBg else C.surface3) else Color.Transparent)
             .pointerInput(Unit) { detectTapGestures { onClick() } },
@@ -326,182 +431,6 @@ private fun ResizeHandle(modifier: Modifier, win: java.awt.Window, edge: ResizeE
     )
 }
 
-// ---------------------------------------------------------------------------
-// 侧栏
-// ---------------------------------------------------------------------------
-
-private data class NavEntry(val page: Page, val label: String, val icon: ImageVector)
-
-private val navGroups = listOf(
-    "浏览" to listOf(
-        NavEntry(Page.HOME, "工作台", Icons.Outlined.Home),
-        NavEntry(Page.INSTANCES, "实例库", Icons.Outlined.GridView),
-        NavEntry(Page.STORE, "内容工坊", Icons.Outlined.Download),
-    ),
-)
-
-@Composable
-private fun Sidebar(state: State, model: LauncherModel, compact: Boolean, onCommand: () -> Unit) {
-    Column(
-        Modifier
-            .width(if (compact) 72.dp else D.sidebar)
-            .fillMaxHeight()
-            .background(C.surface)
-            .drawBehind {
-                drawLine(C.line, Offset(size.width - 0.5f.dp.toPx(), 0f), Offset(size.width - 0.5f.dp.toPx(), size.height), 1.dp.toPx())
-            }
-            .padding(horizontal = if (compact) 10.dp else 12.dp, vertical = 16.dp),
-    ) {
-        Row(
-            Modifier.fillMaxWidth().height(34.dp).padding(horizontal = if (compact) 0.dp else 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = if (compact) Arrangement.Center else Arrangement.spacedBy(9.dp),
-        ) {
-            Box(
-                Modifier
-                    .size(28.dp)
-                    .clip(RoundedCornerShape(9.dp))
-                    .background(C.blue)
-                    .shadow(4.dp, RoundedCornerShape(9.dp), ambientColor = Color(0x472F6BFF), spotColor = Color(0x472F6BFF)),
-                contentAlignment = Alignment.Center,
-            ) {
-                CubeMark(16.dp)
-            }
-            if (!compact) {
-                Text("Minecraft", color = C.tx1, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.weight(1f))
-                Text("v4", color = C.tx3, fontSize = 10.5.sp)
-            }
-        }
-        Spacer(Modifier.height(20.dp))
-        navGroups.forEach { (group, entries) ->
-            if (!compact) NavGroupLabel(group)
-            entries.forEach { entry ->
-                val active = state.page == entry.page ||
-                    (entry.page == Page.INSTANCES && (state.page == Page.DETAIL || state.page == Page.WIZARD))
-                NavItem(
-                    icon = entry.icon,
-                    label = entry.label,
-                    active = active,
-                    compact = compact,
-                    badge = if (entry.page == Page.INSTANCES && state.instances.isNotEmpty()) state.instances.size.toString() else null,
-                    onClick = { model.openPage(entry.page) },
-                )
-            }
-        }
-        if (!compact) NavGroupLabel("系统") else Spacer(Modifier.height(14.dp))
-        NavItem(
-            icon = Icons.Outlined.Terminal,
-            label = "控制台",
-            active = state.consoleExpanded,
-            compact = compact,
-            onClick = { model.toggleConsole() },
-        )
-        NavItem(
-            icon = Icons.Outlined.Settings,
-            label = "偏好设置",
-            active = state.page == Page.SETTINGS,
-            compact = compact,
-            onClick = { model.openPage(Page.SETTINGS) },
-        )
-        Spacer(Modifier.weight(1f))
-        if (!compact) {
-            val paletteInteraction = remember { MutableInteractionSource() }
-            val paletteHovered by paletteInteraction.collectIsHoveredAsState()
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .height(30.dp)
-                    .clip(RoundedCornerShape(D.r8))
-                    .background(if (paletteHovered) C.surface3 else C.surface2)
-                    .clickable(interactionSource = paletteInteraction, indication = null, onClick = onCommand)
-                    .padding(horizontal = 9.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(7.dp),
-            ) {
-                Icon(Icons.Outlined.Bolt, null, tint = C.tx3, modifier = Modifier.size(13.dp))
-                Text("命令面板", color = C.tx3, fontSize = 11.sp, modifier = Modifier.weight(1f))
-                KeyCap("Ctrl K")
-            }
-            Spacer(Modifier.height(8.dp))
-        }
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = if (compact) 0.dp else 10.dp, vertical = 2.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = if (compact) Arrangement.Center else Arrangement.spacedBy(6.dp),
-        ) {
-            StatusDot(C.ok, size = 5.dp)
-            if (!compact) Text("运行正常 · v0.4.0", color = C.tx4, fontSize = 10.5.sp)
-        }
-    }
-}
-
-@Composable
-private fun NavGroupLabel(text: String) {
-    Text(
-        text,
-        color = C.tx4,
-        fontSize = 10.5.sp,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = 1.5.sp,
-        modifier = Modifier.padding(start = 10.dp, top = 16.dp, bottom = 6.dp),
-    )
-}
-
-@Composable
-private fun NavItem(
-    icon: ImageVector,
-    label: String,
-    active: Boolean,
-    compact: Boolean,
-    badge: String? = null,
-    onClick: () -> Unit,
-) {
-    val interaction = remember { MutableInteractionSource() }
-    val hovered by interaction.collectIsHoveredAsState()
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .height(34.dp)
-            .clip(RoundedCornerShape(D.r8))
-            .background(
-                when {
-                    active -> C.blue50
-                    hovered -> C.surface3
-                    else -> Color.Transparent
-                },
-            )
-            .clickableNoIndication(interaction, onClick)
-            .padding(horizontal = if (compact) 0.dp else 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = if (compact) Arrangement.Center else Arrangement.spacedBy(10.dp),
-    ) {
-        Icon(icon, label, tint = if (active) C.blue else C.tx3, modifier = Modifier.size(16.dp))
-        if (!compact) {
-            Text(
-                label,
-                color = if (active) C.blue700 else C.tx2,
-                fontSize = 13.sp,
-                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
-            )
-            if (badge != null) {
-                Spacer(Modifier.weight(1f))
-                Box(
-                    Modifier
-                        .height(18.dp)
-                        .widthIn(min = 18.dp)
-                        .clip(RoundedCornerShape(9.dp))
-                        .background(if (active) C.blue else C.surface3)
-                        .padding(horizontal = 5.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(badge, color = if (active) Color.White else C.tx3, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold)
-                }
-            }
-        }
-    }
-}
-
 private fun Modifier.clickableNoIndication(interaction: MutableInteractionSource, onClick: () -> Unit): Modifier =
     this.clickable(interactionSource = interaction, indication = null, onClick = onClick)
 
@@ -556,7 +485,7 @@ private fun TopBar(state: State, model: LauncherModel, compact: Boolean, onComma
             }
         }
         Spacer(Modifier.weight(1f))
-        if (!compact && (state.page == Page.HOME || state.page == Page.INSTANCES || state.page == Page.SETTINGS)) {
+        if (!compact) {
             SearchTrigger(onCommand)
         }
         AccountChip(state, model)
@@ -716,11 +645,14 @@ fun CommandPalette(state: State, model: LauncherModel, onClose: () -> Unit) {
     }.take(20)
     LaunchedEffect(query) { index = 0 }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { shown = true }
+    val reveal by animateFloatAsState(if (shown) 1f else 0f, tween(160), label = "palette")
 
     Box(
         Modifier
             .fillMaxSize()
-            .background(Color(0x3D161A22))
+            .background(Color(0x161A22).copy(alpha = 0.24f * reveal))
             .pointerInput(Unit) { detectTapGestures { onClose() } },
         contentAlignment = Alignment.TopCenter,
     ) {
@@ -728,6 +660,10 @@ fun CommandPalette(state: State, model: LauncherModel, onClose: () -> Unit) {
             Modifier
                 .padding(top = 84.dp)
                 .width(600.dp)
+                .graphicsLayer {
+                    alpha = reveal
+                    translationY = (1f - reveal) * -10.dp.toPx()
+                }
                 .shadow(36.dp, RoundedCornerShape(D.r14), ambientColor = C.shadowPop, spotColor = C.shadowPop)
                 .clip(RoundedCornerShape(D.r14))
                 .background(C.surface)

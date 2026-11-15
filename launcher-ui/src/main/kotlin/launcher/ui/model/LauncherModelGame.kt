@@ -408,7 +408,6 @@ private suspend fun LauncherModel.launchFlow(instance: Instance) {
         it.copy(
             busy = Busy(BusyKind.LAUNCH, "启动游戏…", null, cancelable = false),
             running = RunningInfo(instance.id, null, started, logFile),
-            consoleExpanded = true,
         )
     }
     appendLine("INFO", ConsoleTab.STDOUT, "[launcher] Java " + java.major + " · -Xmx" + instance.memoryMb + "M · 日志 " + logFile)

@@ -48,6 +48,8 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -63,6 +65,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
@@ -831,10 +834,13 @@ fun Modal(
     dismissOnOutside: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { shown = true }
+    val reveal by animateFloatAsState(if (shown) 1f else 0f, tween(180), label = "modal")
     Box(
         Modifier
             .fillMaxSize()
-            .background(Color(0x4D161A22))
+            .background(Color(0x161A22).copy(alpha = 0.30f * reveal))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -845,6 +851,12 @@ fun Modal(
         Column(
             Modifier
                 .width(width)
+                .graphicsLayer {
+                    alpha = reveal
+                    scaleX = 0.97f + 0.03f * reveal
+                    scaleY = 0.97f + 0.03f * reveal
+                    translationY = (1f - reveal) * 10.dp.toPx()
+                }
                 .shadow(32.dp, RoundedCornerShape(D.r18), ambientColor = C.shadowPop, spotColor = C.shadowPop)
                 .clip(RoundedCornerShape(D.r18))
                 .background(C.surface)

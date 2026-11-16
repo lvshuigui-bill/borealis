@@ -13,17 +13,6 @@ import kotlinx.coroutines.withContext
 import launcher.download.DownloadManager
 import org.json.JSONObject
 
-private val categoryFacets = mapOf(
-    "优化" to "optimization",
-    "科技" to "technology",
-    "魔法" to "magic",
-    "冒险" to "adventure",
-    "农业" to "food",
-    "装饰" to "decoration",
-    "库" to "library",
-    "世界生成" to "worldgen",
-)
-
 private fun bytesLabel(bytes: Long): String = when {
     bytes >= 1L shl 30 -> "%.1f GB".format(bytes / 1073741824.0)
     bytes >= 1L shl 20 -> "%.1f MB".format(bytes / 1048576.0)
@@ -115,7 +104,7 @@ fun LauncherModel.refreshStore(initial: Boolean = false) {
             modrinth.search(
                 query = store.query,
                 projectType = store.tab.projectType,
-                category = categoryFacets[store.category] ?: "全部",
+                category = storeCategoryFacet(store.tab, store.category) ?: "",
                 sort = store.sort,
                 gameVersion = gameVersion,
                 loader = loader,
@@ -164,7 +153,7 @@ fun LauncherModel.loadMoreStore() {
             modrinth.search(
                 query = store.query,
                 projectType = store.tab.projectType,
-                category = categoryFacets[store.category] ?: "全部",
+                category = storeCategoryFacet(store.tab, store.category) ?: "",
                 sort = store.sort,
                 gameVersion = target?.versionId,
                 loader = loader,

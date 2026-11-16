@@ -18,6 +18,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.ScrollbarStyle
+import androidx.compose.foundation.VerticalScrollbar
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.rememberScrollbarAdapter
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Download
@@ -58,7 +63,6 @@ import launcher.ui.design.fmtDownloads
 import launcher.ui.design.relativeFromIso
 import launcher.ui.model.*
 
-private val storeCategories = listOf("全部", "优化", "科技", "魔法", "冒险", "农业", "装饰", "库")
 
 private val coverTones = listOf(
     Color(0xFFEAF3E4) to Color(0xFF5E9B37),
@@ -179,25 +183,43 @@ private fun FilterPanel(state: State, model: LauncherModel, target: Instance?, m
     val store = state.store
     SurfaceCard(modifier, padding = 12.dp) {
         Text("分类", color = C.tx3, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = .6.sp, modifier = Modifier.padding(start = 8.dp, bottom = 6.dp))
-        storeCategories.forEach { category ->
-            val on = store.category == category
+        // 分类数量随项目类型变化，超出可用高度时在面板内滚动
+        val categoryScroll = rememberScrollState()
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+        Column(Modifier.fillMaxSize().padding(end = 4.dp).verticalScroll(categoryScroll)) {
+        launcher.ui.model.storeCategories(store.tab).forEach { category ->
+            val on = store.category == category.label
             Row(
                 Modifier
                     .fillMaxWidth()
                     .height(28.dp)
                     .clip(RoundedCornerShape(6.dp))
                     .background(if (on) C.blue50 else Color.Transparent)
-                    .pointerInput(category) { detectTapGestures { model.setStoreCategory(category) } }
+                    .pointerInput(category.label) { detectTapGestures { model.setStoreCategory(category.label) } }
                     .padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    category,
+                    category.label,
                     color = if (on) C.blue700 else C.tx2,
                     fontSize = 12.sp,
                     fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
                 )
             }
+        }
+        }
+            VerticalScrollbar(
+                adapter = rememberScrollbarAdapter(categoryScroll),
+                modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(5.dp),
+                style = ScrollbarStyle(
+                    minimalHeight = 24.dp,
+                    thickness = 4.dp,
+                    shape = RoundedCornerShape(3.dp),
+                    hoverDurationMillis = 250,
+                    unhoverColor = C.line3,
+                    hoverColor = C.blue.copy(alpha = .55f),
+                ),
+            )
         }
         Spacer(Modifier.height(10.dp))
         Divider()
@@ -227,7 +249,7 @@ private fun FilterPanel(state: State, model: LauncherModel, target: Instance?, m
             ToggleSwitch(!store.showIncompatible, { model.setShowIncompatible(!it) })
             Text("仅显示兼容实例", color = C.tx2, fontSize = 10.5.sp)
         }
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.height(8.dp))
         Text("数据来源 Modrinth", color = C.tx4, fontSize = 9.5.sp, modifier = Modifier.padding(start = 8.dp))
     }
 }
@@ -367,8 +389,12 @@ private fun StorePager(state: State, model: LauncherModel) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
-            "已加载 " + store.items.size + " / " + store.totalHits + " 个结果" +
-                if (store.items.size < store.totalHits) " · 继续下滑自动加载" else " · 已全部加载",
+            when {
+                store.totalHits <= 0 -> "暂无结果"
+                store.items.size < store.totalHits ->
+                    "已加载 " + store.items.size + " / " + store.totalHits + " 个结果 · 继续下滑自动加载"
+                else -> "已加载 " + store.items.size + " / " + store.totalHits + " 个结果 · 已全部加载"
+            },
             color = C.tx3,
             fontSize = 11.sp,
         )

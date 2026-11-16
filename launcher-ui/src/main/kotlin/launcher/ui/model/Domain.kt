@@ -111,6 +111,75 @@ enum class ContentTab(val label: String, val projectType: String?) {
     SHADERS("光影", "shader"),
 }
 
+/**
+ * 内容工坊的分类：label 用于界面，facet 是 Modrinth 的 category 名称。
+ * 不同项目类型（模组 / 整合包 / 资源包 / 光影）的分类互不通用。
+ */
+data class StoreCategory(val label: String, val facet: String?)
+
+private val storeCategoriesByTab: Map<ContentTab, List<StoreCategory>> = mapOf(
+    ContentTab.MODS to listOf(
+        StoreCategory("全部", null),
+        StoreCategory("优化", "optimization"),
+        StoreCategory("科技", "technology"),
+        StoreCategory("魔法", "magic"),
+        StoreCategory("冒险", "adventure"),
+        StoreCategory("农业", "food"),
+        StoreCategory("装饰", "decoration"),
+        StoreCategory("库", "library"),
+        StoreCategory("世界生成", "worldgen"),
+        StoreCategory("存储", "storage"),
+        StoreCategory("装备", "equipment"),
+    ),
+    ContentTab.MODPACKS to listOf(
+        StoreCategory("全部", null),
+        StoreCategory("冒险", "adventure"),
+        StoreCategory("挑战", "challenging"),
+        StoreCategory("战斗", "combat"),
+        StoreCategory("科技", "technology"),
+        StoreCategory("魔法", "magic"),
+        StoreCategory("优化", "optimization"),
+        StoreCategory("任务", "quests"),
+        StoreCategory("轻量", "lightweight"),
+        StoreCategory("多人", "multiplayer"),
+        StoreCategory("综合", "kitchen-sink"),
+    ),
+    ContentTab.RESOURCEPACKS to listOf(
+        StoreCategory("全部", null),
+        StoreCategory("写实", "realistic"),
+        StoreCategory("简约", "simplistic"),
+        StoreCategory("主题", "themed"),
+        StoreCategory("方块", "blocks"),
+        StoreCategory("物品", "items"),
+        StoreCategory("界面", "gui"),
+        StoreCategory("环境", "environment"),
+        StoreCategory("模型", "models"),
+        StoreCategory("音效", "audio"),
+        StoreCategory("字体", "fonts"),
+        StoreCategory("原版风", "vanilla-like"),
+        StoreCategory("微调", "tweaks"),
+    ),
+    ContentTab.SHADERS to listOf(
+        StoreCategory("全部", null),
+        StoreCategory("写实", "realistic"),
+        StoreCategory("半写实", "semi-realistic"),
+        StoreCategory("卡通", "cartoon"),
+        StoreCategory("幻想", "fantasy"),
+        StoreCategory("氛围", "atmosphere"),
+        StoreCategory("阴影", "shadows"),
+        StoreCategory("反射", "reflections"),
+        StoreCategory("泛光", "bloom"),
+        StoreCategory("PBR", "pbr"),
+        StoreCategory("低配", "potato"),
+        StoreCategory("原版风", "vanilla-like"),
+    ),
+)
+
+fun storeCategories(tab: ContentTab): List<StoreCategory> = storeCategoriesByTab[tab].orEmpty()
+
+fun storeCategoryFacet(tab: ContentTab, label: String): String? =
+    storeCategories(tab).firstOrNull { it.label == label }?.facet
+
 enum class StoreSource(val label: String) { DUAL("双源"), MODRINTH("Modrinth"), CURSEFORGE("CurseForge") }
 
 enum class StoreSort(val label: String, val apiIndex: String) {

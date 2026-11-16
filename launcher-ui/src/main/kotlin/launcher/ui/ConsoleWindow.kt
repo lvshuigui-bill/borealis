@@ -29,6 +29,7 @@ import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -60,14 +61,59 @@ import launcher.ui.model.LauncherModel
 import launcher.ui.model.LogLevel
 import launcher.ui.model.State
 import java.awt.Frame
+import java.awt.Window
+import java.awt.event.WindowAdapter
+import java.awt.event.WindowEvent
+import javax.swing.RootPaneContainer
+import kotlinx.coroutines.delay
+import org.jetbrains.skiko.SkiaLayer
+
+private fun forceRedraw(window: Window) {
+    val root = (window as? RootPaneContainer)?.contentPane ?: return
+    fun visit(container: java.awt.Container) {
+        for (child in container.components) {
+            if (child is SkiaLayer) child.needRedraw()
+            if (child is java.awt.Container) visit(child)
+        }
+    }
+    visit(root)
+}
 
 /**
- * 独立控制台窗口：标题栏可拖动，Esc 或右上角关闭。
+ * 独立控制台窗口：标题栏可拖动，右上角可收起或关闭。
  */
 @Composable
 fun WindowScope.ConsoleWindow(model: LauncherModel) {
     val state by model.state.collectAsState()
-    val frame = window as? Frame
+
+    // 显示时取消最小化并强制重绘：预创建的窗口从隐藏转为可见时，
+    // 个别显卡驱动下首帧不会自行刷新，会出现整窗纯黑直到有输入事件。
+    LaunchedEffect(state.consoleExpanded) {
+        if (!state.consoleExpanded) return@LaunchedEffect
+        val f = window as? Frame
+        if (f != null && (f.extendedState and Frame.ICONIFIED) != 0) {
+            f.extendedState = f.extendedState and Frame.ICONIFIED.inv()
+        }
+        window.toFront()
+        window.requestFocus()
+        forceRedraw(window)
+        delay(80)
+        forceRedraw(window)
+    }
+
+    // 被窗口管理器最小化时同步状态，避免底部按钮显示「已打开」却点不开
+    DisposableEffect(window) {
+        val listener = object : WindowAdapter() {
+            override fun windowStateChanged(e: WindowEvent) {
+                if (e.newState and Frame.ICONIFIED != 0 && e.oldState and Frame.ICONIFIED == 0) {
+                    model.setConsoleExpanded(false)
+                }
+            }
+        }
+        window.addWindowStateListener(listener)
+        onDispose { window.removeWindowStateListener(listener) }
+    }
+
     LauncherTheme(state) {
         Column(Modifier.fillMaxSize().background(C.canvas)) {
             WindowDraggableArea(Modifier.fillMaxWidth().height(42.dp)) {
@@ -85,7 +131,7 @@ fun WindowScope.ConsoleWindow(model: LauncherModel) {
                         Chip("已停止", Tone.GRAY, height = 18.dp, fontSize = 9.5f)
                     }
                     Spacer(Modifier.weight(1f))
-                    ConsoleWindowButton(Icons.Outlined.Remove, "最小化") { frame?.extendedState = Frame.ICONIFIED }
+                    ConsoleWindowButton(Icons.Outlined.Remove, "收起控制台") { model.setConsoleExpanded(false) }
                     ConsoleWindowButton(Icons.Outlined.Close, "关闭") { model.setConsoleExpanded(false) }
                 }
             }

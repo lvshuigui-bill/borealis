@@ -4,9 +4,11 @@ import launcher.core.ArtifactInfo
 import launcher.core.Http
 import launcher.core.LibraryEntry
 import launcher.core.VersionInfo
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -18,23 +20,43 @@ object FabricService {
 
     private const val META = "https://meta.fabricmc.net/v2"
 
-    /**
-     * 已知的近期 loader 候选。Fabric meta 的「某游戏全部 loader」接口会返回
-     * 数百 KB 的 launcherMeta 并经常被限速；改为直接探测 profile/json（3 KB），
-     * 既快又只返回真正适用于该版本的 loader。
-     */
+    /** 已知的近期 loader 候选，仅在列表接口不可用时用于探测。 */
     private val knownLoaders = listOf(
         "0.20.1", "0.19.1", "0.18.3", "0.17.3", "0.16.14", "0.16.9",
     )
 
+    /** 每个游戏版本可用的 loader 列表，按 meta 返回顺序（新→旧）。 */
+    private val loaderListCache = java.util.concurrent.ConcurrentHashMap<String, List<String>>()
+
     suspend fun loaderVersions(gameVersion: String, preferred: List<String> = emptyList()): List<String> {
         if (gameVersion.isBlank()) return emptyList()
+        loaderListCache[gameVersion]?.let { return it }
+        val remote = runCatching {
+            kotlinx.coroutines.withTimeoutOrNull(30_000) { fetchLoaderVersions(gameVersion) } ?: emptyList()
+        }.getOrDefault(emptyList())
+        if (remote.isNotEmpty()) {
+            loaderListCache[gameVersion] = remote
+            return remote
+        }
+        // 列表接口不可用时退回逐个探测：能装，但可选项不全
         val candidates = (preferred + knownLoaders).map { it.trim() }.filter { it.isNotBlank() }.distinct()
         return coroutineScope {
-            candidates.take(3).map { candidate ->
+            candidates.map { candidate ->
                 async { if (profileAvailable(gameVersion, candidate)) candidate else null }
             }.awaitAll().filterNotNull()
         }
+    }
+
+    /**
+     * 该游戏版本可用的 loader（meta 的 /versions/loader/{game}，按新→旧返回）。
+     * 每项都带 launcherMeta，用 limit 只取最近 15 个，响应约 60 KB；结果按游戏版本缓存。
+     * 游戏版本不受 Fabric 支持时接口返回空数组，此时不提供任何 loader。
+     */
+    private suspend fun fetchLoaderVersions(gameVersion: String): List<String> = withContext(Dispatchers.IO) {
+        val arr = JSONArray(Http.getString("$META/versions/loader/$gameVersion?limit=15"))
+        (0 until arr.length()).mapNotNull { i ->
+            arr.optJSONObject(i)?.optJSONObject("loader")?.optString("version")?.takeIf { it.isNotBlank() }
+        }.distinct()
     }
 
     private suspend fun profileAvailable(gameVersion: String, loaderVersion: String): Boolean = runCatching {

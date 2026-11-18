@@ -1,0 +1,76 @@
+{
+    // VS Code 任务：通过 "终端 > 运行任务" 或 Gradle 侧边栏一键执行，替代手敲终端命令。
+    // 任务内部调用 gradlew，但全部在 VS Code 任务面板中运行与查看输出。
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "运行启动器 Aurora",
+            "type": "shell",
+            "command": "${workspaceFolder}/gradlew",
+            "args": [":launcher-ui:run"],
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true
+            },
+            "detail": "Compose run 任务（入口 launcher.ui.MainKt），GUI 应用会常驻运行，关闭终端或按 Ctrl+C 停止"
+        },
+        {
+            "label": "构建 (gradle build)",
+            "type": "shell",
+            "command": "${workspaceFolder}/gradlew",
+            "args": ["build"],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": [],
+            "detail": "全部模块编译 + 单元测试，与 Java 扩展导入检查执行同一构建"
+        },
+        {
+            "label": "单元测试 (gradle test)",
+            "type": "shell",
+            "command": "${workspaceFolder}/gradlew",
+            "args": ["test"],
+            "group": "test",
+            "problemMatcher": [],
+            "detail": "core/download/launch/jre 四个逻辑模块的 JUnit5 测试"
+        },
+        {
+            "label": "UI 冒烟测试 (uiFlowTest)",
+            "type": "shell",
+            "command": "${workspaceFolder}/gradlew",
+            "args": [":launcher-ui:uiFlowTest"],
+            "group": "test",
+            "problemMatcher": [],
+            "detail": "无头驱动 Model API：初始化/账号/向导/模组/商店/设置/实例生命周期（40 项断言）"
+        },
+        {
+            "label": "确保 Xvfb :99 运行",
+            "type": "shell",
+            "command": "pgrep -f 'Xvfb :99' >/dev/null 2>&1 || ( setsid nohup Xvfb :99 -screen 0 1600x900x24 -noreset >/dev/null 2>&1 & sleep 1 )",
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "silent",
+                "panel": "shared"
+            },
+            "detail": "E2E 前置：Xvfb :99（1600x900x24，-noreset）；:0 是真实桌面，禁止触碰"
+        },
+        {
+            "label": "玩家完整流程 E2E (DISPLAY=:99)",
+            "type": "shell",
+            "command": "${workspaceFolder}/gradlew",
+            "args": [":launcher-ui:playerE2E"],
+            "options": {
+                "env": {
+                    "DISPLAY": ":99"
+                }
+            },
+            "dependsOn": ["确保 Xvfb :99 运行"],
+            "group": "test",
+            "problemMatcher": [],
+            "detail": "AGENTS.md 最终测试：模拟玩家完整使用流程（41 项断言），全程使用 Xvfb :99"
+        }
+    ]
+}

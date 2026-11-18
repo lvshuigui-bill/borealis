@@ -1,0 +1,36 @@
+{
+    // VS Code 运行/调试配置：不依赖终端命令，直接 F5 或 "运行和调试" 面板启动。
+    // 前提：Extension Pack for Java (redhat.java) 已完成 Gradle 导入（自动）。
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "启动器 Aurora (launcher-ui)",
+            "request": "launch",
+            "mainClass": "launcher.ui.MainKt",
+            "projectName": "launcher-ui",
+            "console": "integratedTerminal"
+            // 不加 env：子进程直接继承 VS Code 的 DISPLAY（真实桌面会话）。
+            // 需要无头跑时用下面带 DISPLAY=:99 的 playerE2E 配置或 tasks.json。
+        },
+        {
+            "type": "java",
+            "name": "UI 冒烟测试 uiFlowTest",
+            "request": "launch",
+            "mainClass": "launcher.ui.UiFlowTestKt",
+            "projectName": "launcher-ui",
+            "console": "integratedTerminal"
+        },
+        {
+            "type": "java",
+            "name": "玩家完整流程 playerE2E (Xvfb :99)",
+            "request": "launch",
+            "mainClass": "launcher.ui.PlayerE2EKt",
+            "projectName": "launcher-ui",
+            "console": "integratedTerminal",
+            "env": {
+                "DISPLAY": ":99"
+            }
+        }
+    ]
+}

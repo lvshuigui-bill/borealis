@@ -9,7 +9,10 @@
             "request": "launch",
             "mainClass": "launcher.ui.MainKt",
             "projectName": "launcher-ui",
-            "console": "integratedTerminal"
+            "console": "integratedTerminal",
+            // JDT 重新导入会清空各模块 bin/main 镜像，F5 前必须先 gradle assemble
+            // 重新镜像 Kotlin 类，否则跨模块 ClassNotFound（launcher.core.LauncherPaths 等）。
+            "preLaunchTask": "准备 F5 类文件 (gradle assemble)"
             // 不加 env：子进程直接继承 VS Code 的 DISPLAY（真实桌面会话）。
             // 需要无头跑时用下面带 DISPLAY=:99 的 playerE2E 配置或 tasks.json。
         },
@@ -19,7 +22,8 @@
             "request": "launch",
             "mainClass": "launcher.ui.UiFlowTestKt",
             "projectName": "launcher-ui",
-            "console": "integratedTerminal"
+            "console": "integratedTerminal",
+            "preLaunchTask": "准备 F5 类文件 (gradle assemble)"
         },
         {
             "type": "java",
@@ -28,9 +32,12 @@
             "mainClass": "launcher.ui.PlayerE2EKt",
             "projectName": "launcher-ui",
             "console": "integratedTerminal",
+            "preLaunchTask": "准备 F5 类文件 (gradle assemble)",
             "env": {
                 "DISPLAY": ":99"
             }
+            // 前置：Xvfb :99 需已运行（tasks.json 的 E2E 任务带"确保 Xvfb :99 运行"依赖；
+            // 本 F5 配置不自动拉起 Xvfb，无 :99 时先手动运行该任务）。
         }
     ]
 }

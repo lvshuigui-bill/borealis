@@ -17,6 +17,18 @@
             "detail": "Compose run 任务（入口 launcher.ui.MainKt），GUI 应用会常驻运行，关闭终端或按 Ctrl+C 停止"
         },
         {
+            "label": "准备 F5 类文件 (gradle assemble)",
+            "type": "shell",
+            "command": "${workspaceFolder}/gradlew",
+            "args": ["assemble"],
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "silent",
+                "panel": "shared"
+            },
+            "detail": "F5 前置：编译全部模块并把 Kotlin 类镜像到各模块 bin/（JDT 重新导入会清空 bin/main，不镜像则跨模块 F5 报 ClassNotFoundException）；已设为 launch.json 三个配置的 preLaunchTask"
+        },
+        {
             "label": "构建 (gradle build)",
             "type": "shell",
             "command": "${workspaceFolder}/gradlew",

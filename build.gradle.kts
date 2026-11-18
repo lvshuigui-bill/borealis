@@ -23,5 +23,22 @@ subprojects {
                 showStandardStreams = false
             }
         }
+        // VS Code（Java 扩展/JDT）兼容：JDT 多模块项目引用把 <模块>/bin/main（bin/test）
+        // 解析为输出文件夹，而 Kotlin 插件实际编译到 build/classes/kotlin/{main,test}，
+        // 导致 F5 运行 launcher-ui 时对跨模块类报 ClassNotFoundException。
+        // 镜像 Gradle 编译产物到 JDT 期望的 bin/ 目录（bin/ 已被 gitignore）。
+        tasks.register("mirrorKotlinClassesMain", Copy::class) {
+            dependsOn("compileKotlin")
+            from(layout.buildDirectory.dir("classes/kotlin/main"))
+            into(layout.projectDirectory.dir("bin/main"))
+        }
+        tasks.register("mirrorKotlinClassesTest", Copy::class) {
+            dependsOn("compileTestKotlin")
+            from(layout.buildDirectory.dir("classes/kotlin/test"))
+            into(layout.projectDirectory.dir("bin/test"))
+        }
+        tasks.named("assemble") {
+            dependsOn("mirrorKotlinClassesMain", "mirrorKotlinClassesTest")
+        }
     }
 }

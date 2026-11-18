@@ -12,7 +12,11 @@
             "console": "integratedTerminal",
             // JDT 重新导入会清空各模块 bin/main 镜像，F5 前必须先 gradle assemble
             // 重新镜像 Kotlin 类，否则跨模块 ClassNotFound（launcher.core.LauncherPaths 等）。
-            "preLaunchTask": "准备 F5 类文件 (gradle assemble)"
+            "preLaunchTask": "准备 F5 类文件 (gradle assemble)",
+            // 与 ./gradlew :launcher-ui:run 对齐（Compose 插件给 run 任务注入的 JVM 参数）：
+            // 启用 AWT 自动 DPI——从 X 资源 Xft.dpi 计算 sun.java2d.uiScale。
+            // 缺它时 F5 窗口恒按 1.0 缩放，比命令启动小一圈（:0 上 Xft.dpi=192 → run 是 2.0 倍）。
+            "vmArgs": "-Dcompose.application.configure.swing.globals=true"
             // 不加 env：子进程直接继承 VS Code 的 DISPLAY（真实桌面会话）。
             // 需要无头跑时用下面带 DISPLAY=:99 的 playerE2E 配置或 tasks.json。
         },

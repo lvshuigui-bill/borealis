@@ -12,7 +12,16 @@
 
     // ===== Kotlin 扩展（fwcd.kotlin，.kt 文件诊断来源）=====
     // 用 JDK 21 跑语言服务。
-    "kotlin.java.home": "/usr/lib/jvm/java-21-openjdk-amd64"
+    "kotlin.java.home": "/usr/lib/jvm/java-21-openjdk-amd64",
+
+    // ===== snap VS Code 环境净化（2026-11-20）=====
+    // snap 版 VS Code 会向本工作区的终端（含任务终端）注入指向 snap core20 的
+    // LD_PRELOAD/LD_LIBRARY_PATH，宿主 java（gradlew 客户端等）因 GLIBC_PRIVATE
+    // 符号不匹配崩溃。置空 = 走系统 glibc，对动态链接器无副作用。
+    "terminal.integrated.env.linux": {
+        "LD_PRELOAD": "",
+        "LD_LIBRARY_PATH": ""
+    }
     // 2026-11-18 收尾：工作区已迁移到 ASCII 路径（~/project/launcher），
     // 上游 kotlin-language-server 1.3.13 的中文路径 parseURI bug 不再触发，
     // 已移除 kotlin.languageServer.path，扩展回落自带的官方服务器。

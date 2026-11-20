@@ -16,8 +16,18 @@
             // 与 ./gradlew :launcher-ui:run 对齐（Compose 插件给 run 任务注入的 JVM 参数）：
             // 启用 AWT 自动 DPI——从 X 资源 Xft.dpi 计算 sun.java2d.uiScale。
             // 缺它时 F5 窗口恒按 1.0 缩放，比命令启动小一圈（:0 上 Xft.dpi=192 → run 是 2.0 倍）。
-            "vmArgs": "-Dcompose.application.configure.swing.globals=true"
-            // 不加 env：子进程直接继承 VS Code 的 DISPLAY（真实桌面会话）。
+            "vmArgs": "-Dcompose.application.configure.swing.globals=true",
+            // snap 版 VS Code 会对子终端注入指向 snap core20 的 LD_PRELOAD/LD_LIBRARY_PATH；
+            // F5 调试终端不等提示符直接 exec，~/.bashrc 的 PROMPT_COMMAND 防护（11-18）兜不住，
+            // JVM 一加载即报 "symbol lookup error: /snap/core20/.../libpthread.so.0: undefined
+            // symbol: __libc_pthread_init, version GLIBC_PRIVATE"（11-20 实测复现）。
+            // 显式置空即可走系统 glibc（空值对动态链接器 = 无预加载/无附加搜索目录）；
+            // integratedTerminal 路径（runInTerminal 合并）与 exec 路径（合并 System.getenv）均生效。
+            "env": {
+                "LD_PRELOAD": "",
+                "LD_LIBRARY_PATH": ""
+            }
+            // DISPLAY 等其余变量未在此覆盖，子进程仍直接继承 VS Code 的环境（真实桌面会话）。
             // 需要无头跑时用下面带 DISPLAY=:99 的 playerE2E 配置或 tasks.json。
         },
         {
@@ -27,7 +37,12 @@
             "mainClass": "launcher.ui.UiFlowTestKt",
             "projectName": "launcher-ui",
             "console": "integratedTerminal",
-            "preLaunchTask": "准备 F5 类文件 (gradle assemble)"
+            "preLaunchTask": "准备 F5 类文件 (gradle assemble)",
+            // 同上：净化 snap 泄漏的 LD_*，否则 F5 调试的 JVM 起不来。
+            "env": {
+                "LD_PRELOAD": "",
+                "LD_LIBRARY_PATH": ""
+            }
         },
         {
             "type": "java",
@@ -38,7 +53,10 @@
             "console": "integratedTerminal",
             "preLaunchTask": "准备 F5 类文件 (gradle assemble)",
             "env": {
-                "DISPLAY": ":99"
+                "DISPLAY": ":99",
+                // 同上：净化 snap 泄漏的 LD_*，否则 F5 调试的 JVM 起不来。
+                "LD_PRELOAD": "",
+                "LD_LIBRARY_PATH": ""
             }
             // 前置：Xvfb :99 需已运行（tasks.json 的 E2E 任务带"确保 Xvfb :99 运行"依赖；
             // 本 F5 配置不自动拉起 Xvfb，无 :99 时先手动运行该任务）。

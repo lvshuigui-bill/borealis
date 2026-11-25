@@ -106,7 +106,7 @@ import launcher.ui.generated.resources.b_planks
 import launcher.ui.generated.resources.b_tnt
 import launcher.ui.generated.resources.m_fabricapi
 import launcher.ui.model.Account
-import java.net.URL
+import java.net.URI
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.roundToInt
 
@@ -756,7 +756,7 @@ private val remoteCache = ConcurrentHashMap<String, ImageBitmap>()
  */
 private suspend fun loadRemote(url: String): ImageBitmap? = withContext(Dispatchers.IO) {
     remoteCache[url] ?: runCatching {
-        val connection = URL(url).openConnection().apply {
+        val connection = URI.create(url).toURL().openConnection().apply {
             connectTimeout = 10_000
             readTimeout = 20_000
             setRequestProperty("User-Agent", "AuroraLauncher/0.4 (local launcher)")

@@ -62,7 +62,6 @@ import launcher.ui.design.IconBtn
 import launcher.ui.design.MenuDivider
 import launcher.ui.design.MenuItem
 import launcher.ui.design.PopupMenu
-import launcher.ui.design.ProgressBar
 import launcher.ui.design.SurfaceCard
 import launcher.ui.design.T
 import launcher.ui.design.TextAction
@@ -93,8 +92,7 @@ fun HomeScreen(state: State, model: LauncherModel) {
             HeroCard(inst, state, model, Modifier.fillMaxWidth().height(304.dp), wide)
             Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 RecentCard(state, model, Modifier.weight(1f).fillMaxHeight())
-                DownloadCard(state, model, Modifier.weight(1f).fillMaxHeight())
-                if (wide) EnvCard(inst, state, model, Modifier.weight(1f).fillMaxHeight())
+                EnvCard(inst, state, model, Modifier.weight(1f).fillMaxHeight())
             }
         }
     }
@@ -289,68 +287,6 @@ private fun RecentCard(state: State, model: LauncherModel, modifier: Modifier = 
             Text(state.instances.size.toString() + " 个实例 · " + fmtBytes(state.instanceSizes.values.sum()), color = C.tx3, fontSize = 11.5.sp)
             Spacer(Modifier.weight(1f))
             TextAction("管理实例", { model.openPage(Page.INSTANCES) })
-        }
-    }
-}
-
-@Composable
-private fun DownloadCard(state: State, model: LauncherModel, modifier: Modifier = Modifier) {
-    SurfaceCard(modifier) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("下载", color = C.tx1, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-            if (state.tasks.isNotEmpty()) {
-                Spacer(Modifier.width(6.dp))
-                Chip(state.tasks.size.toString(), Tone.BLUE)
-            }
-            Spacer(Modifier.weight(1f))
-            TextAction("查看全部", { model.setTrayOpen(true) })
-        }
-        Spacer(Modifier.height(11.dp))
-        val active = state.tasks.filter { it.status == TaskStatus.RUNNING || it.status == TaskStatus.VERIFYING }
-        val shown = if (active.isEmpty()) state.tasks else active
-        if (shown.isEmpty()) {
-            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Icon(Icons.Outlined.Download, null, tint = C.tx4, modifier = Modifier.size(18.dp))
-                    Text("暂无下载任务", color = C.tx3, fontSize = 11.sp)
-                }
-            }
-        } else {
-            shown.take(2).forEach { task ->
-                Column(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(D.r9)).background(C.surface2).padding(10.dp),
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(task.title, color = C.tx1, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                        Text(
-                            if (task.progress != null && task.status != TaskStatus.RUNNING) (task.progress * 100).toInt().toString() + "%" else if (task.status == TaskStatus.RUNNING) (task.progress?.let { (it * 100).toInt().toString() + "%" } ?: "下载中") else "排队中",
-                            color = C.tx3,
-                            fontSize = 11.sp,
-                        )
-                    }
-                    Spacer(Modifier.height(9.dp))
-                    ProgressBar(task.progress ?: 0f, height = 4.dp)
-                    Spacer(Modifier.height(6.dp))
-                    Row(Modifier.fillMaxWidth()) {
-                        Text(task.subtitle, color = C.tx3, fontSize = 10.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                        Text(if (task.progress != null) (task.progress * 100).toInt().toString() + "%" else "—", color = C.tx3, fontSize = 10.5.sp)
-                    }
-                }
-                Spacer(Modifier.height(10.dp))
-            }
-        }
-        Spacer(Modifier.weight(1f))
-        Divider(Modifier.padding(vertical = 10.dp), color = C.surface3)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                "并发 " + state.settings.downloadConcurrency + " · 目标 " + (state.selected?.name ?: "—"),
-                color = C.tx3,
-                fontSize = 11.5.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            TextAction("下载设置", { model.openPage(Page.SETTINGS) })
         }
     }
 }

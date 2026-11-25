@@ -43,7 +43,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CropSquare
 import androidx.compose.material.icons.outlined.Download
@@ -52,7 +52,7 @@ import androidx.compose.material.icons.outlined.FilterNone
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Logout
+import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material.icons.outlined.Remove
@@ -471,11 +471,11 @@ private fun TopBar(state: State, model: LauncherModel, compact: Boolean, onComma
     ) {
         when (state.page) {
             Page.DETAIL -> {
-                IconBtn(Icons.Outlined.ArrowBack, "返回实例库", { model.backToInstances() }, bordered = true, size = 32.dp, tint = C.tx2, iconSize = 14.dp)
+                IconBtn(Icons.AutoMirrored.Outlined.ArrowBack, "返回实例库", { model.backToInstances() }, bordered = true, size = 32.dp, tint = C.tx2, iconSize = 14.dp)
                 Breadcrumb("实例库", state.selected?.name ?: "实例") { model.backToInstances() }
             }
             Page.WIZARD -> {
-                IconBtn(Icons.Outlined.ArrowBack, "返回实例库", { model.closeWizard() }, bordered = true, size = 32.dp, tint = C.tx2, iconSize = 14.dp)
+                IconBtn(Icons.AutoMirrored.Outlined.ArrowBack, "返回实例库", { model.closeWizard() }, bordered = true, size = 32.dp, tint = C.tx2, iconSize = 14.dp)
                 Breadcrumb("实例库", "新建实例") { model.closeWizard() }
             }
             else -> {
@@ -583,7 +583,7 @@ private fun AccountChip(state: State, model: LauncherModel) {
                         Text(a.typeLabel + "账号", color = C.tx3, fontSize = 10.sp, maxLines = 1)
                     }
                     if (active) Icon(Icons.Filled.Check, null, tint = C.blue, modifier = Modifier.size(14.dp))
-                    IconBtn(Icons.Outlined.Logout, "移除账号", { model.removeAccount(a.id) }, size = 22.dp, iconSize = 12.dp)
+                    IconBtn(Icons.AutoMirrored.Outlined.Logout, "移除账号", { model.removeAccount(a.id) }, size = 22.dp, iconSize = 12.dp)
                 }
             }
             if (state.accounts.isEmpty()) {
@@ -595,7 +595,7 @@ private fun AccountChip(state: State, model: LauncherModel) {
             MenuDivider()
             MenuItem("账号与设置", { model.closeAccountMenu(); model.openPage(Page.SETTINGS) }, icon = Icons.Outlined.Settings)
             if (state.activeAccount != null) {
-                MenuItem("登出", { model.logout() }, icon = Icons.Outlined.Logout, danger = true)
+                MenuItem("登出", { model.logout() }, icon = Icons.AutoMirrored.Outlined.Logout, danger = true)
             }
         }
     }

@@ -30,7 +30,7 @@ import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.ViewList
+import androidx.compose.material.icons.automirrored.outlined.ViewList
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -109,7 +109,7 @@ fun InstancesScreen(state: State, model: LauncherModel) {
                 Segmented(
                     listOf(
                         SegOption(InstView.GRID.name, if (narrow) "" else "卡片", Icons.Outlined.GridView),
-                        SegOption(InstView.LIST.name, if (narrow) "" else "列表", Icons.Outlined.ViewList),
+                        SegOption(InstView.LIST.name, if (narrow) "" else "列表", Icons.AutoMirrored.Outlined.ViewList),
                     ),
                     view.name,
                     { view = InstView.valueOf(it) },

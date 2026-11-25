@@ -13,7 +13,10 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import java.awt.Dimension
 import kotlinx.coroutines.runBlocking
+import launcher.ui.generated.resources.Res
+import launcher.ui.generated.resources.aurora_icon
 import launcher.ui.model.LauncherModel
+import org.jetbrains.compose.resources.painterResource
 
 fun main() = application {
     val model = remember { LauncherModel() }
@@ -34,7 +37,7 @@ fun main() = application {
             position = WindowPosition(Alignment.Center),
         ),
         title = "Aurora · Minecraft 启动器",
-        icon = painterResource("aurora-icon.png"),
+        icon = painterResource(Res.drawable.aurora_icon),
         undecorated = true,
         resizable = true,
     ) {
@@ -52,7 +55,7 @@ fun main() = application {
         state = consoleWindow,
         visible = state.consoleExpanded,
         title = "控制台 · Aurora",
-        icon = painterResource("aurora-icon.png"),
+        icon = painterResource(Res.drawable.aurora_icon),
         undecorated = true,
         resizable = true,
     ) {

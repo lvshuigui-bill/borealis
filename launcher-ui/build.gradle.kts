@@ -9,7 +9,14 @@ dependencies {
     implementation(compose.desktop.currentOs)
     implementation("org.jetbrains.compose.material3:material3:1.7.3")
     implementation("org.jetbrains.compose.material:material-icons-extended:1.7.3")
+    // 资源库运行时 + Res 访问器生成(painterResource 新 API 需要)
+    implementation(compose.components.resources)
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.8.1")
+}
+
+// 资源访问器 Res 类的生成包名(纯 JVM 项目无默认 group 可用,显式指定)。
+compose.resources {
+    packageOfResClass = "launcher.ui.generated.resources"
 }
 
 compose.desktop {

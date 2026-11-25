@@ -76,7 +76,6 @@ import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -91,6 +90,21 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.painterResource
+import launcher.ui.generated.resources.Res
+import launcher.ui.generated.resources.a_bob
+import launcher.ui.generated.resources.a_steve
+import launcher.ui.generated.resources.b_anvil
+import launcher.ui.generated.resources.b_blast
+import launcher.ui.generated.resources.b_bookshelf
+import launcher.ui.generated.resources.b_dirt
+import launcher.ui.generated.resources.b_fabric
+import launcher.ui.generated.resources.b_glass
+import launcher.ui.generated.resources.b_glowstone
+import launcher.ui.generated.resources.b_grass
+import launcher.ui.generated.resources.b_planks
+import launcher.ui.generated.resources.b_tnt
+import launcher.ui.generated.resources.m_fabricapi
 import launcher.ui.model.Account
 import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
@@ -683,13 +697,23 @@ fun PopupMenu(
 // 图标 / 头像 / 图片
 // ---------------------------------------------------------------------------
 
-private val blockKeys = setOf("grass", "planks", "glowstone", "bookshelf", "tnt", "dirt", "fabric", "anvil", "blast", "glass")
+private val blockIcons = mapOf(
+    "grass" to Res.drawable.b_grass,
+    "planks" to Res.drawable.b_planks,
+    "glowstone" to Res.drawable.b_glowstone,
+    "bookshelf" to Res.drawable.b_bookshelf,
+    "tnt" to Res.drawable.b_tnt,
+    "dirt" to Res.drawable.b_dirt,
+    "fabric" to Res.drawable.b_fabric,
+    "anvil" to Res.drawable.b_anvil,
+    "blast" to Res.drawable.b_blast,
+    "glass" to Res.drawable.b_glass,
+)
 
 @Composable
 fun BlockIcon(key: String, size: Dp, modifier: Modifier = Modifier, radius: Dp = 10.dp) {
-    val safe = if (key in blockKeys) key else "grass"
     Image(
-        painter = painterResource("icons/b-" + safe + ".png"),
+        painter = painterResource(blockIcons.getOrElse(key) { Res.drawable.b_grass }),
         contentDescription = null,
         modifier = modifier.size(size).clip(RoundedCornerShape(radius)),
         contentScale = ContentScale.Fit,
@@ -702,7 +726,7 @@ fun ModIcon(name: String, modId: String, size: Dp, modifier: Modifier = Modifier
     val fabricApi = modId.contains("fabric-api", true) || name.contains("Fabric API", true)
     if (fabricApi) {
         Image(
-            painter = painterResource("icons/m-fabricapi.png"),
+            painter = painterResource(Res.drawable.m_fabricapi),
             contentDescription = null,
             modifier = modifier.size(size).clip(RoundedCornerShape(8.dp)),
             contentScale = ContentScale.Fit,
@@ -716,9 +740,8 @@ fun ModIcon(name: String, modId: String, size: Dp, modifier: Modifier = Modifier
 
 @Composable
 fun Avatar(account: Account?, size: Dp = 20.dp, modifier: Modifier = Modifier) {
-    val file = if (account?.avatar == "bob") "a-bob" else "a-steve"
     Image(
-        painter = painterResource("icons/" + file + ".png"),
+        painter = painterResource(if (account?.avatar == "bob") Res.drawable.a_bob else Res.drawable.a_steve),
         contentDescription = null,
         modifier = modifier.size(size).clip(CircleShape).background(C.surface3),
         contentScale = ContentScale.Crop,

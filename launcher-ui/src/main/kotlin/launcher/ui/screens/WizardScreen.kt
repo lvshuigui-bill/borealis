@@ -187,9 +187,9 @@ private fun StepLine() {
 private fun StepRuntime(state: State, model: LauncherModel, modifier: Modifier = Modifier) {
     val wizard = state.wizard
     Column(modifier.padding(horizontal = 30.dp, vertical = 26.dp)) {
-        Text("游戏版本与运行环境", color = C.tx1, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        Text("游戏版本与加载器", color = C.tx1, fontSize = 17.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(5.dp))
-        Text("选择要玩的版本。加载器决定能否安装模组，内存与 Java 可在创建后修改。", color = C.tx3, fontSize = 11.5.sp)
+        Text("选择要玩的版本。加载器决定能否安装模组，内存与 Java 由本机自动分配，创建后可在实例详情修改。", color = C.tx3, fontSize = 11.5.sp)
         Spacer(Modifier.height(18.dp))
         WizardRow("游戏版本", "已安装 " + state.installedVersions.size + " 个版本") {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -215,33 +215,6 @@ private fun StepRuntime(state: State, model: LauncherModel, modifier: Modifier =
                     LoaderCard(loader, wizard.loader == loader, loader.supported) { model.wizardSetLoader(loader) }
                 }
             }
-        }
-        WizardRow("内存上限", "建议 4–8 GB · 本机自动分配") {
-            Column {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text((wizard.memoryMb / 1024).toString() + " GB", color = C.tx1, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                    Text("本机按需分配", color = C.tx3, fontSize = 10.5.sp)
-                }
-                Spacer(Modifier.height(4.dp))
-                SimpleSlider(
-                    value = wizard.memoryMb.toFloat(),
-                    range = 2048f..16384f,
-                    steps = 8,
-                    onValueChange = { model.wizardSetMemory(it.toInt()) },
-                )
-            }
-        }
-        WizardRow("Java 运行时", "自动选择已安装的 JRE") {
-            SelectField(
-                text = wizard.javaMajor?.let { "Java " + it } ?: "自动选择",
-                options = buildList {
-                    add(SelectOption("auto", "自动选择"))
-                    state.javaList.map { it.major }.distinct().sorted().forEach { add(SelectOption(it.toString(), "Java " + it)) }
-                },
-                onSelect = { model.wizardSetJava(it.toIntOrNull()) },
-                width = 300.dp,
-                height = 38.dp,
-            )
         }
         WizardRow("附加选项", "创建后仍可修改") {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -453,8 +426,6 @@ private fun StepConfirm(state: State, model: LauncherModel, modifier: Modifier =
             ConfirmRow("实例名称", wizard.name)
             ConfirmRow("游戏版本", wizard.selectedVersion)
             ConfirmRow("模组加载器", wizard.loader.label + (wizard.loaderVersion?.let { " " + it } ?: ""))
-            ConfirmRow("内存上限", (wizard.memoryMb / 1024).toString() + " GB")
-            ConfirmRow("Java 运行时", wizard.javaMajor?.let { "Java " + it } ?: "自动选择")
             ConfirmRow("Fabric API", if (wizard.loader == Loader.FABRIC && wizard.fabricApi) "创建后安装" else "不安装")
             ConfirmRow("实例目录", wizard.dir)
         }

@@ -84,10 +84,6 @@ fun LauncherModel.wizardSetIcon(icon: String) = update { it.copy(wizard = it.wiz
 
 fun LauncherModel.wizardSetDir(dir: String) = update { it.copy(wizard = it.wizard.copy(dir = dir)) }
 
-fun LauncherModel.wizardSetMemory(mb: Int) = update { it.copy(wizard = it.wizard.copy(memoryMb = mb.coerceIn(512, 65536))) }
-
-fun LauncherModel.wizardSetJava(major: Int?) = update { it.copy(wizard = it.wizard.copy(javaMajor = major)) }
-
 fun LauncherModel.wizardSetJvm(args: String) = update { it.copy(wizard = it.wizard.copy(jvmArgs = args)) }
 
 fun LauncherModel.wizardSetFabricApi(value: Boolean) = update { it.copy(wizard = it.wizard.copy(fabricApi = value)) }
@@ -164,7 +160,7 @@ fun LauncherModel.finishWizard() {
             loaderVersion = loaderVersion,
             icon = wizard.icon,
             memoryMb = wizard.memoryMb,
-            javaMajor = wizard.javaMajor,
+            javaMajor = null,
             jvmArgs = wizard.jvmArgs,
             dir = dir,
             fabricApi = loader == Loader.FABRIC && wizard.fabricApi,

@@ -252,7 +252,6 @@ data class WizardState(
     val icon: String = "grass",
     val dir: String = "",
     val memoryMb: Int = 4096,
-    val javaMajor: Int? = null,
     val jvmArgs: String = "",
     val fabricApi: Boolean = true,
     val creating: Boolean = false,

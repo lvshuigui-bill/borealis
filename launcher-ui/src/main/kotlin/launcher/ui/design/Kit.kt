@@ -91,20 +91,6 @@ import androidx.compose.ui.window.PopupProperties
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.painterResource
-import launcher.ui.generated.resources.Res
-import launcher.ui.generated.resources.a_bob
-import launcher.ui.generated.resources.a_steve
-import launcher.ui.generated.resources.b_anvil
-import launcher.ui.generated.resources.b_blast
-import launcher.ui.generated.resources.b_bookshelf
-import launcher.ui.generated.resources.b_dirt
-import launcher.ui.generated.resources.b_fabric
-import launcher.ui.generated.resources.b_glass
-import launcher.ui.generated.resources.b_glowstone
-import launcher.ui.generated.resources.b_grass
-import launcher.ui.generated.resources.b_planks
-import launcher.ui.generated.resources.b_tnt
-import launcher.ui.generated.resources.m_fabricapi
 import launcher.ui.model.Account
 import java.net.URI
 import java.util.concurrent.ConcurrentHashMap
@@ -698,50 +684,60 @@ fun PopupMenu(
 // ---------------------------------------------------------------------------
 
 private val blockIcons = mapOf(
-    "grass" to Res.drawable.b_grass,
-    "planks" to Res.drawable.b_planks,
-    "glowstone" to Res.drawable.b_glowstone,
-    "bookshelf" to Res.drawable.b_bookshelf,
-    "tnt" to Res.drawable.b_tnt,
-    "dirt" to Res.drawable.b_dirt,
-    "fabric" to Res.drawable.b_fabric,
-    "anvil" to Res.drawable.b_anvil,
-    "blast" to Res.drawable.b_blast,
-    "glass" to Res.drawable.b_glass,
+    "grass" to AppIcon.grass,
+    "planks" to AppIcon.planks,
+    "glowstone" to AppIcon.glowstone,
+    "bookshelf" to AppIcon.bookshelf,
+    "tnt" to AppIcon.tnt,
+    "dirt" to AppIcon.dirt,
+    "fabric" to AppIcon.fabric,
+    "anvil" to AppIcon.anvil,
+    "blast" to AppIcon.blast,
+    "glass" to AppIcon.glass,
 )
 
 @Composable
 fun BlockIcon(key: String, size: Dp, modifier: Modifier = Modifier, radius: Dp = 10.dp) {
     Image(
-        painter = painterResource(blockIcons.getOrElse(key) { Res.drawable.b_grass }),
+        painter = painterResource(blockIcons.getOrElse(key) { AppIcon.grass }),
         contentDescription = null,
         modifier = modifier.size(size).clip(RoundedCornerShape(radius)),
         contentScale = ContentScale.Fit,
     )
 }
 
-/** 模组行图标：Fabric API 使用专门图标，其余按名称稳定映射到方块纹理。 */
+/** 模组行图标候选池:顺序即稳定映射顺序,保持历史分配不变。 */
+private val modIconPool = listOf(
+    AppIcon.fabric, AppIcon.grass, AppIcon.anvil, AppIcon.glowstone,
+    AppIcon.bookshelf, AppIcon.blast, AppIcon.glass, AppIcon.planks, AppIcon.dirt,
+)
+
+/** 模组行图标:Fabric API 使用专门图标,其余按名称稳定映射到方块纹理。 */
 @Composable
 fun ModIcon(name: String, modId: String, size: Dp, modifier: Modifier = Modifier) {
     val fabricApi = modId.contains("fabric-api", true) || name.contains("Fabric API", true)
     if (fabricApi) {
         Image(
-            painter = painterResource(Res.drawable.m_fabricapi),
+            painter = painterResource(AppIcon.fabricApi),
             contentDescription = null,
             modifier = modifier.size(size).clip(RoundedCornerShape(8.dp)),
             contentScale = ContentScale.Fit,
         )
         return
     }
-    val keys = listOf("fabric", "grass", "anvil", "glowstone", "bookshelf", "blast", "glass", "planks", "dirt")
-    val key = keys[(name.hashCode().let { if (it == Int.MIN_VALUE) 0 else kotlin.math.abs(it) }) % keys.size]
-    BlockIcon(key, size, modifier, radius = 8.dp)
+    val icon = modIconPool[(name.hashCode().let { if (it == Int.MIN_VALUE) 0 else kotlin.math.abs(it) }) % modIconPool.size]
+    Image(
+        painter = painterResource(icon),
+        contentDescription = null,
+        modifier = modifier.size(size).clip(RoundedCornerShape(8.dp)),
+        contentScale = ContentScale.Fit,
+    )
 }
 
 @Composable
 fun Avatar(account: Account?, size: Dp = 20.dp, modifier: Modifier = Modifier) {
     Image(
-        painter = painterResource(if (account?.avatar == "bob") Res.drawable.a_bob else Res.drawable.a_steve),
+        painter = painterResource(if (account?.avatar == "bob") AppIcon.avatarBob else AppIcon.avatarSteve),
         contentDescription = null,
         modifier = modifier.size(size).clip(CircleShape).background(C.surface3),
         contentScale = ContentScale.Crop,

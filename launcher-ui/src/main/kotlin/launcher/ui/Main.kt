@@ -15,7 +15,6 @@ import java.awt.Dimension
 import kotlinx.coroutines.runBlocking
 import launcher.ui.design.AppIcon
 import launcher.ui.model.LauncherModel
-import org.jetbrains.compose.resources.painterResource
 
 fun main() = application {
     val model = remember { LauncherModel() }
@@ -36,7 +35,7 @@ fun main() = application {
             position = WindowPosition(Alignment.Center),
         ),
         title = "Aurora · Minecraft 启动器",
-        icon = painterResource(AppIcon.aurora),
+        icon = AppIcon.aurora,
         undecorated = true,
         resizable = true,
     ) {
@@ -54,7 +53,7 @@ fun main() = application {
         state = consoleWindow,
         visible = state.consoleExpanded,
         title = "控制台 · Aurora",
-        icon = painterResource(AppIcon.aurora),
+        icon = AppIcon.aurora,
         undecorated = true,
         resizable = true,
     ) {

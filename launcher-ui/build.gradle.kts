@@ -9,17 +9,7 @@ dependencies {
     implementation(compose.desktop.currentOs)
     implementation("org.jetbrains.compose.material3:material3:1.7.3")
     implementation("org.jetbrains.compose.material:material-icons-extended:1.7.3")
-    // 资源库运行时 + Res 访问器生成(painterResource 新 API 需要)
-    implementation(compose.components.resources)
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.8.1")
-}
-
-// 资源访问器 Res 类的生成包名(纯 JVM 项目无默认 group 可用,显式指定)。
-// publicResClass:生成的访问器默认 internal,VS Code 的 Kotlin/JDT 把生成目录当作
-// 独立模块解析,会误报 INVISIBLE_REFERENCE;置 public 后 IDE 与跨模块使用都正常。
-compose.resources {
-    packageOfResClass = "launcher.ui.generated.resources"
-    publicResClass = true
 }
 
 compose.desktop {

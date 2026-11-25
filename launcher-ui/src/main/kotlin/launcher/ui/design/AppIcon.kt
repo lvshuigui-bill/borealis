@@ -1,49 +1,43 @@
 package launcher.ui.design
 
-import launcher.ui.generated.resources.Res
-import launcher.ui.generated.resources.a_bob
-import launcher.ui.generated.resources.a_steve
-import launcher.ui.generated.resources.aurora_icon
-import launcher.ui.generated.resources.b_anvil
-import launcher.ui.generated.resources.b_blast
-import launcher.ui.generated.resources.b_bookshelf
-import launcher.ui.generated.resources.b_dirt
-import launcher.ui.generated.resources.b_fabric
-import launcher.ui.generated.resources.b_glass
-import launcher.ui.generated.resources.b_glowstone
-import launcher.ui.generated.resources.b_grass
-import launcher.ui.generated.resources.b_planks
-import launcher.ui.generated.resources.b_tnt
-import launcher.ui.generated.resources.m_fabricapi
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.toComposeImageBitmap
+import org.jetbrains.skia.Image
 
 /**
- * 设计层图标常量:集中收拢 Compose resources 生成的 snake_case 访问器。
+ * 设计层图标常量:classpath 图标一次性经 Skia 解码为 Painter。
  *
- * 资源文件名按资源库规范只允许小写字母/数字/下划线,与本项目的 camelCase
- * 命名风格不一致;生成的访问器因此只允许出现在本文件,其余代码一律引用
- * 这里的 camelCase 常量。新增图标时同步补一行,不要在业务代码里直接 import
- * launcher.ui.generated.resources。
+ * 资源文件在 src/main/resources/icons(标准 JVM 资源,Gradle 编译与桌面打包
+ * 自动携带),目录即分类(blocks/mods/avatars),文件名与常量统一 camelCase
+ * 语义名,代码中不出现 snake_case。新增图标:放好文件后在这里补一行常量。
  */
 object AppIcon {
+    private fun painter(path: String): Painter = BitmapPainter(
+        Image.makeFromEncoded(
+            AppIcon::class.java.getResourceAsStream(path)?.readBytes() ?: error("图标资源缺失: $path"),
+        ).toComposeImageBitmap(),
+    )
+
     // 应用
-    val aurora = Res.drawable.aurora_icon
+    val aurora = painter("/icons/aurora.png")
 
     // 头像
-    val avatarBob = Res.drawable.a_bob
-    val avatarSteve = Res.drawable.a_steve
+    val avatarBob = painter("/icons/avatars/bob.png")
+    val avatarSteve = painter("/icons/avatars/steve.png")
 
     // 模组
-    val fabricApi = Res.drawable.m_fabricapi
+    val fabricApi = painter("/icons/mods/fabricapi.png")
 
     // 方块纹理(实例/模组行按名称稳定映射)
-    val anvil = Res.drawable.b_anvil
-    val blast = Res.drawable.b_blast
-    val bookshelf = Res.drawable.b_bookshelf
-    val dirt = Res.drawable.b_dirt
-    val fabric = Res.drawable.b_fabric
-    val glass = Res.drawable.b_glass
-    val glowstone = Res.drawable.b_glowstone
-    val grass = Res.drawable.b_grass
-    val planks = Res.drawable.b_planks
-    val tnt = Res.drawable.b_tnt
+    val anvil = painter("/icons/blocks/anvil.png")
+    val blast = painter("/icons/blocks/blast.png")
+    val bookshelf = painter("/icons/blocks/bookshelf.png")
+    val dirt = painter("/icons/blocks/dirt.png")
+    val fabric = painter("/icons/blocks/fabric.png")
+    val glass = painter("/icons/blocks/glass.png")
+    val glowstone = painter("/icons/blocks/glowstone.png")
+    val grass = painter("/icons/blocks/grass.png")
+    val planks = painter("/icons/blocks/planks.png")
+    val tnt = painter("/icons/blocks/tnt.png")
 }

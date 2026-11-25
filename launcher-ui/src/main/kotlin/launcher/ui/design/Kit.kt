@@ -90,7 +90,6 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.jetbrains.compose.resources.painterResource
 import launcher.ui.model.Account
 import java.net.URI
 import java.util.concurrent.ConcurrentHashMap
@@ -699,7 +698,7 @@ private val blockIcons = mapOf(
 @Composable
 fun BlockIcon(key: String, size: Dp, modifier: Modifier = Modifier, radius: Dp = 10.dp) {
     Image(
-        painter = painterResource(blockIcons.getOrElse(key) { AppIcon.grass }),
+        painter = blockIcons.getOrElse(key) { AppIcon.grass },
         contentDescription = null,
         modifier = modifier.size(size).clip(RoundedCornerShape(radius)),
         contentScale = ContentScale.Fit,
@@ -718,7 +717,7 @@ fun ModIcon(name: String, modId: String, size: Dp, modifier: Modifier = Modifier
     val fabricApi = modId.contains("fabric-api", true) || name.contains("Fabric API", true)
     if (fabricApi) {
         Image(
-            painter = painterResource(AppIcon.fabricApi),
+            painter = AppIcon.fabricApi,
             contentDescription = null,
             modifier = modifier.size(size).clip(RoundedCornerShape(8.dp)),
             contentScale = ContentScale.Fit,
@@ -727,7 +726,7 @@ fun ModIcon(name: String, modId: String, size: Dp, modifier: Modifier = Modifier
     }
     val icon = modIconPool[(name.hashCode().let { if (it == Int.MIN_VALUE) 0 else kotlin.math.abs(it) }) % modIconPool.size]
     Image(
-        painter = painterResource(icon),
+        painter = icon,
         contentDescription = null,
         modifier = modifier.size(size).clip(RoundedCornerShape(8.dp)),
         contentScale = ContentScale.Fit,
@@ -737,7 +736,7 @@ fun ModIcon(name: String, modId: String, size: Dp, modifier: Modifier = Modifier
 @Composable
 fun Avatar(account: Account?, size: Dp = 20.dp, modifier: Modifier = Modifier) {
     Image(
-        painter = painterResource(if (account?.avatar == "bob") AppIcon.avatarBob else AppIcon.avatarSteve),
+        painter = if (account?.avatar == "bob") AppIcon.avatarBob else AppIcon.avatarSteve,
         contentDescription = null,
         modifier = modifier.size(size).clip(CircleShape).background(C.surface3),
         contentScale = ContentScale.Crop,

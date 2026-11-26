@@ -624,8 +624,9 @@ internal fun LauncherModel.updateInstances(block: (List<Instance>) -> List<Insta
  *
  * GNOME/Wayland 的 Dock 图标不读窗口内部设置的 icon,而是按窗口 WM_CLASS 匹配
  * desktop 文件的 StartupWMClass;MC 窗口的 WM_CLASS 实测为 "Minecraft <版本号>"。
- * 不写则游戏与启动器一样落成通用齿轮图标。按版本幂等写入,游戏图标与启动器区分;
- * 写入失败只记日志,不影响启动。
+ * 不写则游戏与启动器一样落成通用齿轮图标。注意条目不能加 NoDisplay——Shell 的
+ * 应用数据库会跳过 NoDisplay 条目,窗口匹配随之失效;条目会出现在应用列表。
+ * 按版本幂等写入,写入失败只记日志,不影响启动。
  */
 internal fun LauncherModel.installGameDesktopEntry(versionId: String) {
     if (Os.current() != Os.LINUX) return
@@ -646,7 +647,6 @@ internal fun LauncherModel.installGameDesktopEntry(versionId: String) {
                 "Name=Minecraft " + versionId + " (Aurora)",
                 "Icon=aurora-game",
                 "Exec=true",
-                "NoDisplay=true",
                 "StartupWMClass=Minecraft " + versionId,
                 "",
             ).joinToString("\n"),

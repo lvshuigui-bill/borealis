@@ -2,6 +2,8 @@ package launcher.ui.model
 
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.Paths
+import java.nio.file.StandardCopyOption
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelAndJoin
@@ -11,12 +13,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import launcher.core.JavaVersions
 import launcher.core.LauncherPaths
+import launcher.core.Os
 import launcher.core.TokenContext
 import launcher.core.VersionInfo
 import launcher.jre.JavaInstall
 import launcher.launch.GameLauncher
 import launcher.launch.LaunchBuilder
 import launcher.launch.LauncherLayout
+import launcher.ui.design.AppIcon
 
 private fun bytesLabel(bytes: Long): String = when {
     bytes >= 1L shl 30 -> "%.1f GB".format(bytes / 1073741824.0)
@@ -401,6 +405,7 @@ private suspend fun LauncherModel.launchFlow(instance: Instance) {
             Files.createDirectories(dataDir)
             Files.writeString(dataDir.resolve("launcher.last"), instance.versionId)
         }
+        installGameDesktopEntry(instance.versionId)
     }
     val logFile = GameLauncher.newLogFile(dataDir.resolve("logs"))
     val started = System.currentTimeMillis()
@@ -612,4 +617,39 @@ fun LauncherModel.setFabricApi(enabled: Boolean) {
 
 internal fun LauncherModel.updateInstances(block: (List<Instance>) -> List<Instance>) {
     _state.update { it.copy(instances = block(it.instances)) }
+}
+
+/**
+ * 为游戏窗口写入 .desktop 条目(仅 Linux)。
+ *
+ * GNOME/Wayland 的 Dock 图标不读窗口内部设置的 icon,而是按窗口 WM_CLASS 匹配
+ * desktop 文件的 StartupWMClass;MC 窗口的 WM_CLASS 实测为 "Minecraft <版本号>"。
+ * 不写则游戏与启动器一样落成通用齿轮图标。按版本幂等写入,游戏图标与启动器区分;
+ * 写入失败只记日志,不影响启动。
+ */
+internal fun LauncherModel.installGameDesktopEntry(versionId: String) {
+    if (Os.current() != Os.LINUX) return
+    runCatching {
+        val home = Paths.get(System.getProperty("user.home"))
+        val iconTarget = home.resolve(".local/share/icons/hicolor/256x256/apps/aurora-game.png")
+        Files.createDirectories(iconTarget.parent)
+        AppIcon::class.java.getResourceAsStream("/icons/blocks/grass.png")?.use { input ->
+            Files.copy(input, iconTarget, StandardCopyOption.REPLACE_EXISTING)
+        } ?: error("缺少游戏图标资源 icons/blocks/grass.png")
+        val desktop = home.resolve(".local/share/applications/aurora-game-" + versionId + ".desktop")
+        Files.createDirectories(desktop.parent)
+        Files.writeString(
+            desktop,
+            listOf(
+                "[Desktop Entry]",
+                "Type=Application",
+                "Name=Minecraft " + versionId + " (Aurora)",
+                "Icon=aurora-game",
+                "Exec=true",
+                "NoDisplay=true",
+                "StartupWMClass=Minecraft " + versionId,
+                "",
+            ).joinToString("\n"),
+        )
+    }.onFailure { log("写入游戏桌面条目失败：" + (it.message ?: "未知错误")) }
 }

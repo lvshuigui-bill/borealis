@@ -61,6 +61,7 @@ import launcher.ui.design.BlockIcon
 import launcher.ui.design.Btn
 import launcher.ui.design.BtnKind
 import launcher.ui.design.C
+import launcher.ui.design.iconVerticalAlign
 import launcher.ui.design.Chip
 import launcher.ui.design.D
 import launcher.ui.design.Divider
@@ -233,7 +234,7 @@ private fun DockConsoleButton(state: State, model: LauncherModel) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Icon(Icons.Outlined.Terminal, null, tint = if (active) C.blue else C.tx3, modifier = Modifier.size(14.dp))
+        Icon(Icons.Outlined.Terminal, null, tint = if (active) C.blue else C.tx3, modifier = Modifier.size(14.dp).iconVerticalAlign())
         Text(
             "控制台",
             color = if (active) C.blue700 else C.tx2,
@@ -262,7 +263,7 @@ private fun DownloadChip(state: State, model: LauncherModel) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(7.dp),
     ) {
-        Icon(Icons.Outlined.Download, null, tint = C.blue, modifier = Modifier.size(13.dp))
+        Icon(Icons.Outlined.Download, null, tint = C.blue, modifier = Modifier.size(13.dp).iconVerticalAlign())
         Text(running.toString() + " 项", color = C.tx2, fontSize = 11.sp)
         ProgressBar(p, Modifier.width(46.dp), height = 3.dp)
     }

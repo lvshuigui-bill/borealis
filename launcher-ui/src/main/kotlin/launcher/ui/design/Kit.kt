@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -47,6 +48,7 @@ import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -77,6 +79,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -153,6 +156,14 @@ fun FieldLabel(text: String, modifier: Modifier = Modifier) {
     Text(text, color = C.tx3, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = .6.sp, modifier = modifier)
 }
 
+/**
+ * 图标与文字同行时的图标微调。
+ *
+ * CJK 字体行盒的中心与字形中心不重合(行盒上下边距不对称),垂直居中的文字
+ * 看起来比图标低一两像素;给图标统一加 1dp 下移后二者视觉共线。
+ */
+fun Modifier.iconVerticalAlign(): Modifier = this.offset(y = 1.dp)
+
 // ---------------------------------------------------------------------------
 // 按钮
 // ---------------------------------------------------------------------------
@@ -225,7 +236,7 @@ fun Btn(
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
             if (icon != null) {
-                Icon(icon, null, tint = fg.copy(alpha = if (enabled) 1f else .42f), modifier = Modifier.size(if (height <= 30.dp) 13.dp else 14.dp))
+                Icon(icon, null, tint = fg.copy(alpha = if (enabled) 1f else .42f), modifier = Modifier.size(if (height <= 30.dp) 13.dp else 14.dp).iconVerticalAlign())
                 Spacer(Modifier.width(6.dp))
             }
             Text(
@@ -298,7 +309,7 @@ fun TextAction(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        if (icon != null) Icon(icon, null, tint = tint, modifier = Modifier.size(12.dp))
+        if (icon != null) Icon(icon, null, tint = tint, modifier = Modifier.size(12.dp).iconVerticalAlign())
         Text(text, color = tint, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
     }
 }
@@ -635,7 +646,7 @@ fun MenuItem(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        if (icon != null) Icon(icon, null, tint = if (danger) C.err else C.tx3, modifier = Modifier.size(13.dp))
+        if (icon != null) Icon(icon, null, tint = if (danger) C.err else C.tx3, modifier = Modifier.size(13.dp).iconVerticalAlign())
         Text(
             label,
             color = when {

@@ -104,6 +104,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.WindowScope
 import launcher.ui.design.Avatar
 import launcher.ui.design.C
+import launcher.ui.design.iconVerticalAlign
 import launcher.ui.design.CubeMark
 import launcher.ui.design.D
 import launcher.ui.design.Divider
@@ -328,7 +329,7 @@ private fun HeaderTab(label: String, icon: ImageVector, active: Boolean, badge: 
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(7.dp),
     ) {
-        Icon(icon, label, tint = if (active) C.blue else C.tx3, modifier = Modifier.size(15.dp))
+        Icon(icon, label, tint = if (active) C.blue else C.tx3, modifier = Modifier.size(15.dp).iconVerticalAlign())
         Text(
             label,
             color = if (active) C.blue700 else C.tx2,

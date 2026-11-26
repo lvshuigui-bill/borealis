@@ -241,7 +241,7 @@ class LauncherModel(
         }
         val account = Account(
             name = name,
-            avatar = if (_state.value.accounts.size % 2 == 0) "steve" else "bob",
+            avatar = if (_state.value.accounts.size % 2 == 0) "steve" else "alex",
             type = AccountType.OFFLINE,
         )
         _state.update { it.copy(accounts = it.accounts + account, activeAccountId = account.id, addAccountOpen = false, editAccountName = "") }

@@ -23,7 +23,7 @@ object AppIcon {
     val aurora = painter("/icons/aurora.png")
 
     // 头像
-    val avatarBob = painter("/icons/avatars/bob.png")
+    val avatarAlex = painter("/icons/avatars/alex.png")
     val avatarSteve = painter("/icons/avatars/steve.png")
 
     // 模组

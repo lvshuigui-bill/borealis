@@ -139,7 +139,8 @@ class ConfigRepository(private val dataDir: Path) {
             id = o.optString("id").ifBlank { UUID.randomUUID().toString() },
             name = name,
             type = runCatching { AccountType.valueOf(o.optString("type", "OFFLINE")) }.getOrDefault(AccountType.OFFLINE),
-            avatar = o.optString("avatar", "steve"),
+            // 旧配置里第二人物代号为 "bob"，统一映射为游戏官方的 alex
+            avatar = o.optString("avatar", "steve").let { if (it == "bob") "alex" else it },
             uuid = o.optString("uuid").ifBlank { UUID.nameUUIDFromBytes("OfflinePlayer:$name".toByteArray()).toString() },
         )
     }

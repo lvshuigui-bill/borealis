@@ -736,7 +736,7 @@ fun ModIcon(name: String, modId: String, size: Dp, modifier: Modifier = Modifier
 @Composable
 fun Avatar(account: Account?, size: Dp = 20.dp, modifier: Modifier = Modifier) {
     Image(
-        painter = if (account?.avatar == "bob") AppIcon.avatarBob else AppIcon.avatarSteve,
+        painter = if (account?.avatar == "alex") AppIcon.avatarAlex else AppIcon.avatarSteve,
         contentDescription = null,
         modifier = modifier.size(size).clip(RoundedCornerShape(D.r8)).background(C.surface3),
         contentScale = ContentScale.Crop,

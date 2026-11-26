@@ -41,6 +41,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -200,6 +202,7 @@ private fun JavaPickRow(title: String, subtitle: String, selected: Boolean, onCl
             .fillMaxWidth()
             .height(52.dp)
             .drawBottomLine()
+            .pointerHoverIcon(PointerIcon.Hand)
             .pointerInput(Unit) { detectTapGestures { onClick() } },
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -211,7 +214,7 @@ private fun JavaPickRow(title: String, subtitle: String, selected: Boolean, onCl
             Text(title, color = C.tx1, fontSize = 12.sp, fontWeight = FontWeight.Medium)
             Text(subtitle, color = C.tx3, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        if (selected) Chip("默认", Tone.OK)
+        if (selected) Chip("默认", Tone.OK) else TextAction("设为默认", onClick)
     }
 }
 

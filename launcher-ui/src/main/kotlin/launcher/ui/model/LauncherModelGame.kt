@@ -405,7 +405,7 @@ private suspend fun LauncherModel.launchFlow(instance: Instance) {
             Files.createDirectories(dataDir)
             Files.writeString(dataDir.resolve("launcher.last"), instance.versionId)
         }
-        installGameDesktopEntry(instance.versionId)
+        installGameDesktopEntry()
     }
     val logFile = GameLauncher.newLogFile(dataDir.resolve("logs"))
     val started = System.currentTimeMillis()
@@ -623,12 +623,14 @@ internal fun LauncherModel.updateInstances(block: (List<Instance>) -> List<Insta
  * 为游戏窗口写入 .desktop 条目(仅 Linux)。
  *
  * GNOME/Wayland 的 Dock 图标不读窗口内部设置的 icon,而是按窗口 WM_CLASS 匹配
- * desktop 文件的 StartupWMClass;MC 窗口的 WM_CLASS 实测为 "Minecraft <版本号>"。
- * 不写则游戏与启动器一样落成通用齿轮图标。注意条目不能加 NoDisplay——Shell 的
- * 应用数据库会跳过 NoDisplay 条目,窗口匹配随之失效;条目会出现在应用列表。
- * 按版本幂等写入,写入失败只记日志,不影响启动。
+ * desktop 文件的 StartupWMClass;不写则游戏与启动器一样落成通用齿轮图标。
+ * 新版 MC(GLFW)窗口的 WM_CLASS 实测为固定的 "com.mojang.minecraft"(Dock 提示),
+ * 因此只写一个固定条目,避免按版本生成多个应用列表条目。注意条目不能加
+ * NoDisplay——Shell 的应用数据库会跳过 NoDisplay 条目,窗口匹配随之失效。
+ * 写入失败只记日志,不影响启动。旧版(LWJGL2)窗口的 WM_CLASS 随版本号变化,
+ * 不做覆盖。
  */
-internal fun LauncherModel.installGameDesktopEntry(versionId: String) {
+internal fun LauncherModel.installGameDesktopEntry() {
     if (Os.current() != Os.LINUX) return
     runCatching {
         val home = Paths.get(System.getProperty("user.home"))
@@ -637,17 +639,17 @@ internal fun LauncherModel.installGameDesktopEntry(versionId: String) {
         AppIcon::class.java.getResourceAsStream("/icons/blocks/grass.png")?.use { input ->
             Files.copy(input, iconTarget, StandardCopyOption.REPLACE_EXISTING)
         } ?: error("缺少游戏图标资源 icons/blocks/grass.png")
-        val desktop = home.resolve(".local/share/applications/aurora-game-" + versionId + ".desktop")
+        val desktop = home.resolve(".local/share/applications/com.mojang.minecraft.desktop")
         Files.createDirectories(desktop.parent)
         Files.writeString(
             desktop,
             listOf(
                 "[Desktop Entry]",
                 "Type=Application",
-                "Name=Minecraft " + versionId + " (Aurora)",
+                "Name=Minecraft (Aurora)",
                 "Icon=aurora-game",
                 "Exec=true",
-                "StartupWMClass=Minecraft " + versionId,
+                "StartupWMClass=com.mojang.minecraft",
                 "",
             ).joinToString("\n"),
         )

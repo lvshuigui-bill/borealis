@@ -26,7 +26,6 @@ import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material3.Icon
@@ -67,7 +66,6 @@ import launcher.ui.design.fmtBytes
 import launcher.ui.model.*
 
 private enum class SettingsTab(val label: String) {
-    GENERAL("通用"),
     JAVA("Java 与性能"),
     DOWNLOAD("下载与网络"),
     APPEARANCE("外观"),
@@ -77,7 +75,7 @@ private enum class SettingsTab(val label: String) {
 
 @Composable
 fun SettingsScreen(state: State, model: LauncherModel) {
-    var tab by remember { mutableStateOf(SettingsTab.GENERAL) }
+    var tab by remember { mutableStateOf(SettingsTab.JAVA) }
     Row(
         Modifier.fillMaxSize().padding(horizontal = D.pageH, vertical = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(18.dp),
@@ -98,7 +96,6 @@ fun SettingsScreen(state: State, model: LauncherModel) {
                 ) {
                     Icon(
                         when (t) {
-                            SettingsTab.GENERAL -> Icons.Outlined.Settings
                             SettingsTab.JAVA -> Icons.Outlined.Memory
                             SettingsTab.DOWNLOAD -> Icons.Outlined.Download
                             SettingsTab.APPEARANCE -> Icons.Outlined.Palette
@@ -119,7 +116,6 @@ fun SettingsScreen(state: State, model: LauncherModel) {
             VScrollColumn(Modifier.fillMaxSize()) {
                 Column(Modifier.padding(horizontal = 18.dp, vertical = 4.dp)) {
                     when (tab) {
-                        SettingsTab.GENERAL -> GeneralPanel(state, model)
                         SettingsTab.JAVA -> JavaPanel(state, model)
                         SettingsTab.DOWNLOAD -> DownloadPanel(state, model)
                         SettingsTab.APPEARANCE -> AppearancePanel(state, model)
@@ -172,90 +168,50 @@ private fun Modifier.drawBottomLine(): Modifier = this.drawBehind {
 }
 
 @Composable
-private fun GeneralPanel(state: State, model: LauncherModel) {
-    Group("启动与窗口", "打开启动器时的默认行为") {
-        SettingRow("默认实例", "工作台与启动坞优先展示这个实例") {
-            if (state.instances.isEmpty()) {
-                Text("还没有实例", color = C.tx3, fontSize = 11.5.sp)
-            } else {
-                SelectField(
-                    text = state.selected?.name ?: state.instances.first().name,
-                    options = state.instances.map { SelectOption(it.id, it.name) },
-                    onSelect = { model.selectInstance(it) },
-                    width = 190.dp,
-                    height = 30.dp,
-                )
-            }
-        }
-        SettingRow("启动器启动时", "打开后落在哪个页面") {
-            SelectField("工作台", listOf(SelectOption("home", "工作台")), {}, width = 150.dp, height = 30.dp)
-        }
-        SettingRow("关闭窗口时", "退出前会保存配置与实例状态") {
-            SelectField("退出启动器", listOf(SelectOption("quit", "退出启动器")), {}, width = 150.dp, height = 30.dp)
-        }
-    }
-    Group("通用", "这些选项会立即生效并持久化") {
-        SettingRow("默认内存", "新建实例时使用，已有实例不受影响") {
-            SelectField(
-                text = (state.settings.defaultMemoryMb / 1024).toString() + " GB",
-                options = listOf(2048, 4096, 6144, 8192, 12288, 16384).map { SelectOption(it.toString(), (it / 1024).toString() + " GB") },
-                onSelect = { model.setDefaultMemory(it.toInt()) },
-                width = 120.dp,
-                height = 30.dp,
-            )
-        }
-        SettingRow("向导显示快照版本", "创建实例时版本列表默认包含快照") {
-            ToggleSwitch(state.settings.showSnapshotsInWizard, { model.setShowSnapshots(it) })
-        }
-        SettingRow("控制台自动跟随", "新日志到达时自动滚动到底部") {
-            ToggleSwitch(state.settings.autoScrollConsole, { model.setAutoScroll(it) })
-        }
-    }
-}
-
-@Composable
 private fun JavaPanel(state: State, model: LauncherModel) {
-    Group("Java 运行时", "启动器会优先使用本地 JRE 池，其次系统 Java") {
-        SettingRow("默认 Java", "自动表示跟随版本清单的 javaVersion") {
-            SelectField(
-                text = state.settings.defaultJavaMajor?.let { "Java " + it } ?: "自动（跟随版本清单）",
-                options = buildList {
-                    add(SelectOption("auto", "自动（跟随版本清单）"))
-                    state.javaList.map { it.major }.distinct().sorted().forEach { add(SelectOption(it.toString(), "Java " + it)) }
-                },
-                onSelect = { model.setDefaultJava(it.toIntOrNull()) },
-                width = 250.dp,
-                height = 30.dp,
+    Group("Java 运行时", "默认跟随版本清单自动选择，点选任一项可固定使用") {
+        JavaPickRow(
+            "自动 · 跟随版本清单",
+            "按实例版本要求的 Java 大版本自动匹配",
+            selected = state.settings.defaultJavaMajor == null,
+            onClick = { model.setDefaultJava(null) },
+        )
+        state.javaList.forEach { java ->
+            JavaPickRow(
+                "Java " + java.major,
+                java.versionLine,
+                selected = state.settings.defaultJavaMajor == java.major,
+                onClick = { model.setDefaultJava(java.major) },
             )
         }
         SettingRow("重新检测", "扫描 JRE 池、JAVA_HOME 与系统安装目录") {
             Btn("重新检测", { model.loadJavaList() }, kind = BtnKind.SECONDARY, height = 30.dp, fontSize = 11.5f, icon = Icons.Outlined.Refresh)
         }
-    }
-    Group("已检测到的 Java", "共 " + state.javaList.size + " 个运行时") {
         if (state.javaList.isEmpty()) {
             Text("未检测到 Java。启动时会按需下载 Temurin JRE。", color = C.tx3, fontSize = 11.5.sp, modifier = Modifier.padding(vertical = 12.dp))
-        } else {
-            state.javaList.forEach { java ->
-                Row(Modifier.fillMaxWidth().height(52.dp).drawBottomLine(), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(30.dp).clip(RoundedCornerShape(D.r8)).background(C.surface3), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Outlined.Memory, null, tint = C.tx3, modifier = Modifier.size(15.dp))
-                    }
-                    Spacer(Modifier.width(10.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text("Java " + java.major, color = C.tx1, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                        Text(java.versionLine, color = C.tx3, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                    Chip(if (java.source.name == "POOL") "已托管" else "系统", if (java.source.name == "POOL") Tone.BLUE else Tone.GRAY)
-                    if (state.settings.defaultJavaMajor == java.major) {
-                        Spacer(Modifier.width(6.dp))
-                        Chip("默认", Tone.OK)
-                    } else {
-                        TextAction("设为默认", { model.setDefaultJava(java.major) })
-                    }
-                }
-            }
         }
+    }
+}
+
+@Composable
+private fun JavaPickRow(title: String, subtitle: String, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(52.dp)
+            .drawBottomLine()
+            .pointerInput(Unit) { detectTapGestures { onClick() } },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(30.dp).clip(RoundedCornerShape(D.r8)).background(C.surface3), contentAlignment = Alignment.Center) {
+            Icon(Icons.Outlined.Memory, null, tint = C.tx3, modifier = Modifier.size(15.dp))
+        }
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = C.tx1, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+            Text(subtitle, color = C.tx3, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (selected) Chip("默认", Tone.OK)
     }
 }
 

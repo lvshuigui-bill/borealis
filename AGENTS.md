@@ -79,6 +79,5 @@ if (XTestQueryExtension(dpy, &ev, &er, &major, &minor))
 ## git 提交（强制）
 - 有意的代码/配置修改**验证通过后立即提交**——不攒批、不等用户提醒、不以"会话快结束"为由拖到最后。
 - "验证通过"的标准见上一节：`./gradlew test` + `uiFlowTest` 必绿；涉及实例/下载/启动/停止/删除流程的改动，`playerE2E`（最终测试）也必须通过。
-- 提交信息格式遵循用户全局约束（`~/.dsh/AGENTS.md` 的「Git 提交信息格式约束」一节），此处不再重复。
 - 提交前 `git status` 核对范围：只含本次相关文件；`tmp/` 等 gitignored 的工具/实验产物不入 git。
 - 不改动 `~/.mc-launcher/` 下的用户数据。

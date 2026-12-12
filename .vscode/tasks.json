@@ -4,7 +4,7 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "运行启动器 Aurora",
+            "label": "运行启动器 Borealis",
             "type": "shell",
             "command": "${workspaceFolder}/gradlew",
             "args": [":launcher-ui:run"],

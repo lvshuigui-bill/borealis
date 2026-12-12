@@ -299,7 +299,7 @@ private fun AccountPanel(state: State, model: LauncherModel) {
 
 @Composable
 private fun AboutPanel(state: State, model: LauncherModel) {
-    Group("关于 Aurora", "Kotlin + Compose Desktop 构建的 Minecraft 启动器") {
+    Group("关于 Borealis", "Kotlin + Compose Desktop 构建的 Minecraft 启动器") {
         Row(Modifier.fillMaxWidth().height(48.dp).drawBottomLine(), verticalAlignment = Alignment.CenterVertically) {
             Text("版本", color = C.tx2, fontSize = 12.sp, modifier = Modifier.weight(1f))
             Text("v0.4.0", color = C.tx1, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)

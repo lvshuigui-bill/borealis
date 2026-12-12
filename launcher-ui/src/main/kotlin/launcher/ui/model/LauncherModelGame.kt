@@ -634,7 +634,7 @@ internal fun LauncherModel.installGameDesktopEntry() {
     if (Os.current() != Os.LINUX) return
     runCatching {
         val home = Paths.get(System.getProperty("user.home"))
-        val iconTarget = home.resolve(".local/share/icons/hicolor/256x256/apps/aurora-game.png")
+        val iconTarget = home.resolve(".local/share/icons/hicolor/256x256/apps/borealis-game.png")
         Files.createDirectories(iconTarget.parent)
         AppIcon::class.java.getResourceAsStream("/icons/blocks/grass.png")?.use { input ->
             Files.copy(input, iconTarget, StandardCopyOption.REPLACE_EXISTING)
@@ -646,8 +646,8 @@ internal fun LauncherModel.installGameDesktopEntry() {
             listOf(
                 "[Desktop Entry]",
                 "Type=Application",
-                "Name=Minecraft (Aurora)",
-                "Icon=aurora-game",
+                "Name=Minecraft (Borealis)",
+                "Icon=borealis-game",
                 "Exec=true",
                 "StartupWMClass=com.mojang.minecraft",
                 "",

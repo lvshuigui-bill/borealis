@@ -5,7 +5,7 @@
     "configurations": [
         {
             "type": "java",
-            "name": "启动器 Aurora (launcher-ui)",
+            "name": "启动器 Borealis (launcher-ui)",
             "request": "launch",
             "mainClass": "launcher.ui.MainKt",
             "projectName": "launcher-ui",

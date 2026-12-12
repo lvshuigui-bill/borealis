@@ -209,7 +209,7 @@ object ModInspector {
  */
 object ContentIndex {
 
-    private const val FILE = ".aurora-content.json"
+    private const val FILE = ".borealis-content.json"
 
     fun read(instance: Instance): Map<String, String> = runCatching {
         val path = instance.gameDir.resolve(FILE)

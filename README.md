@@ -1,4 +1,4 @@
-# MC Launcher · Kotlin + Compose Desktop
+# Borealis · Minecraft 启动器（Kotlin + Compose Desktop）
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.x-7F52FF.svg) ![Java](https://img.shields.io/badge/JDK-21-ff8800.svg)

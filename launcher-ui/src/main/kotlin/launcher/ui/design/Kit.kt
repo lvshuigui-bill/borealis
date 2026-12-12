@@ -765,7 +765,7 @@ private suspend fun loadRemote(url: String): ImageBitmap? = withContext(Dispatch
         val connection = URI.create(url).toURL().openConnection().apply {
             connectTimeout = 10_000
             readTimeout = 20_000
-            setRequestProperty("User-Agent", "AuroraLauncher/0.4 (local launcher)")
+            setRequestProperty("User-Agent", "BorealisLauncher/0.4 (local launcher)")
         }
         val bytes = connection.getInputStream().use { it.readBytes() }
         org.jetbrains.skia.Image.makeFromEncoded(bytes).toComposeImageBitmap()

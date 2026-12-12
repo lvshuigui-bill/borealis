@@ -122,7 +122,7 @@ fun GlobalDialogs(state: State, model: LauncherModel) {
     }
     if (state.aboutOpen) {
         Modal(onDismiss = { model.closeAbout() }, width = 460.dp) {
-            DialogHeader("关于 Aurora", "Minecraft 启动器 · v0.4.0", onClose = { model.closeAbout() })
+            DialogHeader("关于 Borealis", "Minecraft 启动器 · v0.4.0", onClose = { model.closeAbout() })
             Column(Modifier.padding(horizontal = 22.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     "使用 Kotlin + Compose Desktop 构建，支持原版与 Fabric 实例、Modrinth 内容安装与离线账号。",

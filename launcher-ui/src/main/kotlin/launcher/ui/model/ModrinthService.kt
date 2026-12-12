@@ -47,7 +47,7 @@ class ModrinthService {
     private suspend fun get(url: String): String = withContext(Dispatchers.IO) {
         val request = HttpRequest.newBuilder(URI.create(url))
             .timeout(Duration.ofSeconds(40))
-            .header("User-Agent", "AuroraLauncher/0.4 (local launcher)")
+            .header("User-Agent", "BorealisLauncher/0.4 (local launcher)")
             .GET()
             .build()
         val response = client.send(request, HttpResponse.BodyHandlers.ofString())
@@ -130,7 +130,7 @@ class ModrinthService {
             val part = dest.resolveSibling(dest.fileName.toString() + ".part")
             val request = HttpRequest.newBuilder(URI.create(file.url))
                 .timeout(Duration.ofMinutes(10))
-                .header("User-Agent", "AuroraLauncher/0.4 (local launcher)")
+                .header("User-Agent", "BorealisLauncher/0.4 (local launcher)")
                 .GET()
                 .build()
             val response = client.send(request, HttpResponse.BodyHandlers.ofInputStream())
